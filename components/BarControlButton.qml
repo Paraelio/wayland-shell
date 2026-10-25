@@ -7,7 +7,7 @@ Rectangle {
     property color foreground: "#ffffff"
     property color accent: "transparent"
     property bool available: true
-    property int size: 24
+    property int size: 32
     property int iconSize: Math.round(size * 0.55)
 
     signal clicked()
@@ -21,8 +21,8 @@ Rectangle {
            : (accent !== "transparent"
               ? (mouse.containsMouse ? Qt.lighter(accent, 1.2) : accent)
               : (mouse.containsMouse
-                 ? Qt.rgba(1, 1, 1, 0.14)
-                 : "transparent"))
+                 ? Qt.rgba(1, 1, 1, 0.18)
+                 : Qt.rgba(1, 1, 1, 0.08)))
     opacity: available ? 1.0 : 0.3
     scale: mouse.pressed && available ? 0.9 : 1.0
 
@@ -37,7 +37,7 @@ Rectangle {
         anchors.centerIn: parent
         anchors.horizontalCenterOffset: btn.icon === "▶" ? 1 : 0
         text: btn.icon
-        color: btn.accent !== "transparent" ? "#000000" : btn.foreground
+        color: "#ffffff"
         font.family: "Noto Sans Symbols 2"
         font.pixelSize: btn.iconSize
         font.weight: Font.Medium
