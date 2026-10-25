@@ -52,8 +52,8 @@ QtObject {
 
 
     // ── Escalas globais ─────────────────────────────
-    property real fontScale: 1.15
-    property real barScale: 1.15
+    property real fontScale: 1.25
+    property real barScale: 1.25
 
     readonly property int fontXs: Math.round(10 * fontScale)
     readonly property int fontSm: Math.round(11 * fontScale)
