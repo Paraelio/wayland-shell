@@ -1,6 +1,10 @@
 import Quickshell
 import Quickshell.Io
-
+import Quickshell
+import Quickshell.Io
+import Quickshell.Wayland          // ← novo (para WlrLayershell e WlrLayer)
+import Quickshell.Services.Mpris   // ← novo (para Mpris.players)
+import "components"                // ← novo (para BarMusicWidget)
 ShellRoot {
     id: root
 
@@ -75,4 +79,22 @@ ShellRoot {
             visible: false
         }
     }
+    PanelWindow {
+    id: testBar
+
+    anchors { top: true; left: true; right: true }
+    implicitHeight: 72
+    color: "transparent"
+    exclusionMode: ExclusionMode.Ignore
+    WlrLayershell.layer: WlrLayer.Top
+
+    BarMusicWidget {
+        anchors {
+            top: parent.top
+            topMargin: 12
+            horizontalCenter: parent.horizontalCenter
+        }
+        player: Mpris.players.values[0] ?? null
+    }
+}
 }
