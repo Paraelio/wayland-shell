@@ -1,0 +1,7 @@
+module services
+
+singleton Colors Colors.qml
+singleton Theme Theme.qml
+ColorExtractor ColorExtractor.qml
+LyricsService LyricsService.qml
+MprisBridge MprisBridge.qml
