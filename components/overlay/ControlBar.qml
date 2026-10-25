@@ -1,7 +1,7 @@
 import QtQuick
 import Quickshell
 import Quickshell.Io
-import "../services"
+import "../../services"
 
 Row {
     id: bar
@@ -22,8 +22,6 @@ Row {
 
     property bool ytmShuffleEnabled: false
 
-    // Navegação por teclado (iniciada pelo Overlay):
-    // 0=shuffle, 1=prev, 2=play/pause, 3=next, 4=fila
     property int focusedIndex: 2
     readonly property int buttonCount: 5
 
@@ -101,31 +99,25 @@ Row {
         onTriggered: shuffleReadProc.running = true
     }
 
-    function playPause(): void {
-        if (!player) return
-        if (player.canTogglePlaying) player.togglePlaying()
-        else if (player.isPlaying && player.canPause) player.pause()
-        else if (!player.isPlaying && player.canPlay) player.play()
-        else if (player.canControl) player.togglePlaying()
-    }
-
-    function next(): void     { player?.next() }
-    function previous(): void { player?.previous() }
+    
+    function playPause(): void { MprisBridge.togglePlay() }
+    function next(): void      { MprisBridge.next() }
+    function previous(): void  { MprisBridge.previous() }
 
     function toggleShuffle(): void {
         if (!player) {
-            toast("Nenhum player ativo")
+            toast("No active player")
             return
         }
 
         if (player.shuffleSupported === true && player.canControl) {
             player.shuffle = !player.shuffle
-            toast(player.shuffle ? "Ordem aleatória ativada" : "Ordem aleatória desativada")
+            toast(player.shuffle ? "Shuffle enabled" : "Shuffle disabled")
             return
         }
 
         shuffleToggleProc.running = true
-        toast("Alternando ordem aleatória...")
+        toast("Toggling shuffle...")
     }
 
     Item {

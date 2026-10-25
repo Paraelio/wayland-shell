@@ -2,6 +2,23 @@ module services
 
 singleton Colors Colors.qml
 singleton Theme Theme.qml
-ColorExtractor ColorExtractor.qml
-LyricsService LyricsService.qml
-MprisBridge MprisBridge.qml
+ColorExtractor media/ColorExtractor.qml
+LyricsService media/LyricsService.qml
+singleton MprisBridge media/MprisBridge.qml
+singleton Notifs media/Notifs.qml
+singleton OSD system/OSD.qml
+singleton Apps system/Apps.qml
+singleton Clipboard system/Clipboard.qml
+singleton BTDevices system/BTDevices.qml
+singleton WifiNetworks system/WifiNetworks.qml
+singleton Audio system/Audio.qml
+singleton Wallpapers system/Wallpapers.qml
+singleton LastPlayed media/LastPlayed.qml
+singleton FileSearch system/FileSearch.qml
+singleton ShellHistory system/ShellHistory.qml
+singleton SystemMonitor system/SystemMonitor.qml
+singleton GitHubService apis/GitHubService.qml
+singleton FreeGames apis/FreeGames.qml
+singleton ArxivService apis/ArxivService.qml
+singleton EulerService apis/EulerService.qml
+singleton CaptureService media/CaptureService.qml

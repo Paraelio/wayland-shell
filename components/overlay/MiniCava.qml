@@ -9,7 +9,7 @@ Item {
     property int bars: 16
     property string cavaConfig: Quickshell.env("HOME") + "/.config/cava/quickmuse-bar.ini"
 
-    // Cada barra em [0, 100]. Zera quando não há áudio.
+    
     property var values: new Array(bars).fill(0)
 
     Process {
@@ -28,9 +28,9 @@ Item {
             }
         }
         onExited: (code) => {
-            // Se o cava morrer (config inválida, sink indisponível), tenta
-            // reiniciar em 1s. Se a config estiver permanentemente quebrada,
-            // o loop só mantém a CPU ocupada — não há crash.
+            
+            
+            
             restartTimer.restart()
         }
     }

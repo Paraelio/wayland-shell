@@ -2,11 +2,11 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 
-// Extrai a cor dominante da capa usando ImageMagick.
-//
-// O processo só roda quando a URL muda (e não está no cache), evitando
-// disparar `magick` a cada frame. URLs http(s) funcionam porque o pacote do
-// ImageMagick desta máquina tem o delegate de curl habilitado.
+
+
+
+
+
 QtObject {
     id: extractor
 
@@ -14,8 +14,8 @@ QtObject {
     property color dominant: "#6c7a9c"
 
     readonly property color accent: {
-        // A cor dominante pode ser quase preta; clareia o suficiente para
-        // manter o botão de play legível sobre o fundo do overlay.
+        
+        
         const h = dominant.hsvHue < 0 ? 0 : dominant.hsvHue
         const s = Math.min(dominant.hsvSaturation, 0.92)
         const v = Math.max(dominant.hsvValue, 0.4)
@@ -30,8 +30,8 @@ QtObject {
     readonly property real dominantLuma: 0.299 * dominant.r + 0.587 * dominant.g + 0.114 * dominant.b
     readonly property bool isLight: dominantLuma > 0.55
 
-    // Gradiente tonal: a cor principal clareada no topo e preto/branco na
-    // base, acompanhando a luminosidade da capa.
+    
+    
     function mixWithWhite(color, amount) {
         return Qt.rgba(color.r + (1 - color.r) * amount,
                        color.g + (1 - color.g) * amount,
@@ -79,7 +79,7 @@ QtObject {
             return
         }
 
-        // Não use shell: a URL é passada como argumento e não há injeção.
+        
         proc.running = false
         proc.command = [
             "magick",

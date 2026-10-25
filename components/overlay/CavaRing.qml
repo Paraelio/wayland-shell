@@ -2,8 +2,8 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 
-// Visualizador CAVA radial. O componente fica no mesmo Item da capa e
-// desenha as barras em volta dela, crescendo para fora.
+
+
 Item {
     id: root
 
@@ -13,9 +13,9 @@ Item {
     property int barCount: 64
     property var values: new Array(64).fill(0)
 
-    // Raio interno do anel (a borda externa da capa + um respiro).
+    
     property real innerRadius: 216
-    // Comprimento máximo de cada barra, para fora do raio interno.
+    
     property real maxBarLength: 64
     property real barWidth: Math.max(4, Math.round(Math.min(width, height) * 0.014))
 
@@ -86,8 +86,8 @@ Item {
                 readonly property real level: Math.max(0, Math.min(100, root.values[index] || 0)) / 100
 
                 width: root.barWidth
-                // A curva realça os valores baixos/médios, que ficariam
-                // quase invisíveis em um anel com barras curtas.
+                
+                
                 height: Math.max(3, root.maxBarLength * Math.pow(level, 0.78))
                 x: (root.width - width) / 2
                 y: root.height / 2 - root.innerRadius - height
@@ -124,7 +124,7 @@ Item {
             bottom: parent.bottom
         }
         visible: root.failed
-        text: "CAVA indisponível — verifique ~/.config/cava/quickshell.ini"
+        text: "CAVA unavailable — check ~/.config/cava/quickshell.ini"
         color: root.messageColor
         font.family: "Noto Sans"
         font.pixelSize: 13

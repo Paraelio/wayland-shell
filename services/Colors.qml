@@ -8,15 +8,15 @@ QtObject {
 
     readonly property string path: Quickshell.env("HOME") + "/.cache/wal/colors.json"
 
-    // FileView recarrega automaticamente quando o pywal regenera o arquivo.
+    
     property FileView file: FileView {
         path: root.path
         watchChanges: true
         onFileChanged: reload()
     }
 
-    // Parse defensivo: se o arquivo não existir ou estiver corrompido,
-    // devolve {} e as propriedades caem nos fallbacks abaixo.
+    
+    
     readonly property var json: {
         try {
             return JSON.parse(file.text() || "{}")

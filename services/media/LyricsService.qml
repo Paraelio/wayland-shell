@@ -2,11 +2,11 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 
-// Busca letras sincronizadas na LRCLIB e expõe a linha correspondente à
-// posição atual do player.
-//
-// A API /api/get retorna 404 quando a faixa não tem letra cadastrada. Nesse
-// caso (e em qualquer falha de rede/parse) a linha exibida fica vazia.
+
+
+
+
+
 QtObject {
     id: root
 
@@ -26,9 +26,9 @@ QtObject {
 
     readonly property bool hasLyrics: lines.length > 0
 
-    // A linha atual é recalculada a cada tick do timer. `player.position` é
-    // lido na hora, então não dependemos de positionChanged (que o Quickshell
-    // não emite continuamente por padrão).
+    
+    
+    
     readonly property string currentLine: {
         tick
 
@@ -112,9 +112,9 @@ QtObject {
         if (applyCached(key))
             return
 
-        // Só existe um processo curl por vez. Se a faixa mudou enquanto uma
-        // requisição antiga ainda estava em andamento, tentamos de novo em
-        // seguida, sem cancelar a requisição atual.
+        
+        
+        
         if (fetchProc.running) {
             root.loading = true
             retryTimer.restart()
@@ -217,8 +217,8 @@ QtObject {
         copy[key] = newLines
         root.cache = copy
 
-        // Uma resposta atrasada de outra faixa não pode alterar o estado da
-        // faixa atual (nem o texto, nem o loading, nem o erro).
+        
+        
         if (key === root.currentKey) {
             root.lastError = error
             root.lines = newLines

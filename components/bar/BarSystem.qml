@@ -10,7 +10,7 @@ Row {
     property string performanceStatusScript: Quickshell.env("HOME") + "/.config/waybar/scripts/performance-status.sh"
     property string performanceCycleScript:  Quickshell.env("HOME") + "/.config/waybar/scripts/performance-cycle.sh"
 
-    // ===== Volume =====
+    
     property int volValue: -1
     property bool volMuted: false
     property string volKind: "speaker"
@@ -115,7 +115,7 @@ Row {
         }
     }
 
-    // ===== CPU =====
+    
     property int cpuValue: -1
 
     Process {
@@ -167,7 +167,7 @@ Row {
         }
     }
 
-    // ===== Memória =====
+    
     property real memValue: -1
     property real memTotal: -1
 
@@ -232,7 +232,7 @@ Row {
         }
     }
 
-    // ===== Performance =====
+    
     property string perfText: "--"
     property string perfClass: ""       
     property string perfTooltip: ""
@@ -243,7 +243,7 @@ Row {
         if (root.perfClass === "low-power")   return Theme.green
         return Theme.text
     }
-
+    readonly property string perfGlyph: ""
 
     Process {
         id: perfProc

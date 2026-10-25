@@ -18,7 +18,7 @@ Item {
 
     onSourceChanged: artFailed = false
 
-    // Sombra suave projetada atrás da capa.
+    
     Rectangle {
         id: shadowShape
         anchors.fill: parent

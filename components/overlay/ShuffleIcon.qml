@@ -1,8 +1,8 @@
 import QtQuick
 import QtQuick.Shapes
 
-// Ícone de shuffle monocromático (path do Material Icons), para acompanhar
-// a cor de destaque sem depender do emoji colorido do sistema.
+
+
 Item {
     id: root
 

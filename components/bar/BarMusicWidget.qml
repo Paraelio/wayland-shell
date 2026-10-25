@@ -2,7 +2,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 import QtQuick.Effects
-import ".."
+import "../overlay"
 import "../../services"
 import "../../services/Thumb.js" as Thumb
 
@@ -11,14 +11,14 @@ Rectangle {
 
     property var player: null
 
-    property int coverSize:  Theme.coverSize
-    property int buttonSize: Theme.buttonSize
-    property int cavaWidth:  Theme.cavaWidth
-    property int cavaHeight: Theme.cavaHeight
-    property int textMaxWidth: Math.round(220 * Theme.barScale)
-    property int hPadding: Theme.pillHPadding
-    property int vPadding: Theme.pillVPadding
-    property int spacing:  Theme.pillSpacing
+    property int coverSize: 38
+    property int buttonSize: 32
+    property int cavaWidth: 60
+    property int cavaHeight: 24
+    property int textMaxWidth: 220
+    property int hPadding: 16
+    property int vPadding: 10
+    property int spacing: 12
 
     readonly property color accent: colorExtractor.accent
     readonly property bool hasPlayer: player !== null
@@ -46,7 +46,6 @@ Rectangle {
         id: contentRow
         anchors.centerIn: parent
         spacing: root.spacing
-        z: 1
 
         Item {
             width: root.coverSize
@@ -71,14 +70,14 @@ Rectangle {
                 id: coverMask
                 width: root.coverSize
                 height: root.coverSize
-                radius: Math.round(6 * Theme.barScale)
+                radius: 6
                 visible: false
                 layer.enabled: true
             }
 
             Rectangle {
                 anchors.fill: parent
-                radius: Math.round(6 * Theme.barScale)
+                radius: 6
                 color: Theme.alpha(Theme.text, 0.08)
                 visible: root.artUrl.length === 0
             }
@@ -90,7 +89,7 @@ Rectangle {
 
             Text {
                 width: Math.min(implicitWidth, root.textMaxWidth)
-                text: root.hasPlayer ? root.title : "Nenhum player ativo"
+                text: root.hasPlayer ? root.title : "No active player"
                 color: Theme.text
                 font.family: "Noto Sans"
                 font.pixelSize: Theme.fontLg
@@ -124,8 +123,8 @@ Rectangle {
                 size: root.buttonSize
                 icon: Theme.glyphPrev
                 foreground: Theme.text
-                available: true
-                onClicked: root.player?.previous()
+                available: root.hasPlayer
+                onClicked: MprisBridge.previous()
             }
 
             BarControlButton {
@@ -134,40 +133,16 @@ Rectangle {
                 foreground: Theme.text
                 accent: root.accent
                 available: root.hasPlayer
-                onClicked: root.player?.togglePlaying()
+                onClicked: MprisBridge.togglePlay() 
             }
 
             BarControlButton {
                 size: root.buttonSize
                 icon: Theme.glyphNext
                 foreground: Theme.text
-                available: true
-                onClicked: root.player?.next()
+                available: root.hasPlayer
+                onClicked: MprisBridge.next()
             }
-        }
-    }
-
-    // MouseArea geral: scroll = volume, clique dir = next, clique meio = prev.
-    // Fica por baixo dos botões (z menor), então cliques nos botões
-    // continuam funcionando normalmente.
-    MouseArea {
-        anchors.fill: parent
-        z: 0
-        acceptedButtons: Qt.RightButton | Qt.MiddleButton | Qt.LeftButton
-        cursorShape: Qt.PointingHandCursor
-
-        onClicked: (mouse) => {
-            if (!root.hasPlayer) return
-            if (mouse.button === Qt.RightButton)
-                root.player?.next()
-            else if (mouse.button === Qt.MiddleButton)
-                root.player?.previous()
-            // LeftButton: delega para os botões internos (não faz nada aqui)
-        }
-
-        onWheel: (wheel) => {
-            const delta = wheel.angleDelta.y > 0 ? "+5%" : "-5%"
-            Quickshell.execDetached(["pactl", "set-sink-volume", "@DEFAULT_SINK@", delta])
         }
     }
 

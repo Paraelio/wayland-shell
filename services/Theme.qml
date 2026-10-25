@@ -11,47 +11,55 @@ QtObject {
         return Qt.rgba(c.r, c.g, c.b, a)
     }
 
-    // ── Nerd Font ───────────────────────────────────
+    
     readonly property string nerdFont: "FiraCode Nerd Font Propo"
 
     
-        // ── Glyphs: controle de mídia ───────────────────
-    readonly property string glyphPlay:           "\uf04b"   // fa-play
-    readonly property string glyphPause:          "\uf04c"   // fa-pause
-    readonly property string glyphPrev:           "\uf048"   // fa-step-backward
-    readonly property string glyphNext:           "\uf051"   // fa-step-forward
-    readonly property string glyphClose:          "\uf00d"   // fa-times
-    readonly property string glyphPower:          "\uf011"   // fa-power-off
-    readonly property string glyphQueue:          "\uf03a"   // fa-bars
+        
+    readonly property string glyphPlay:           "\uf04b"   
+    readonly property string glyphPause:          "\uf04c"   
+    readonly property string glyphPrev:           "\uf048"   
+    readonly property string glyphNext:           "\uf051"   
+    readonly property string glyphClose:          "\uf00d"   
+    readonly property string glyphPower:          "\uf011"   
+    readonly property string glyphQueue:          "\uf03a"   
 
-    // ── Glyphs: sistema ─────────────────────────────
-    readonly property string glyphVolumeHigh:     "\uf028"   // fa-volume-up
-    readonly property string glyphVolumeMute:     "\uf026"   // fa-volume-off
-    readonly property string glyphHeadphones:     "\uf025"   // fa-headphones
-    readonly property string glyphBatteryFull:    "\uf240"   // fa-battery-full
-    readonly property string glyphBatteryQuarter: "\uf243"   // fa-battery-quarter
-    readonly property string glyphBatteryEmpty:   "\uf244"   // fa-battery-empty
-    readonly property string glyphPlug:           "\uf1e6"   // fa-plug
-    readonly property string glyphWifi:           "\uf1eb"   // fa-wifi
-    readonly property string glyphBluetooth:      "\uf293"   // fa-bluetooth-b
-    readonly property string glyphCpu:            "\uf2db"   // fa-microchip
-    readonly property string glyphMemory:         "\uefc5"   // fa-memory
-    readonly property string glyphClock:          "\uf017"   // fa-clock-o
-    readonly property string glyphCalendar:       "\uf073"   // fa-calendar
+    
+    readonly property string glyphVolumeHigh:     "\uf028"   
+    readonly property string glyphVolumeMute:     "\uf026"   
+    readonly property string glyphHeadphones:     "\uf025"   
+    readonly property string glyphBatteryFull:    "\uf240"   
+    readonly property string glyphBatteryQuarter: "\uf243"   
+    readonly property string glyphBatteryEmpty:   "\uf244"   
+    readonly property string glyphPlug:           "\uf1e6"   
+    readonly property string glyphWifi:           "\uf1eb"   
+    readonly property string glyphBluetooth:      "\uf293"   
+    readonly property string glyphCpu:            "\uf2db"   
+    readonly property string glyphMemory:         "\uefc5"   
+    readonly property string glyphClock:          "\uf017"   
+    readonly property string glyphCalendar:       "\uf073"   
      readonly property string glyphPerformance:   "\uf3fd"  
-    // ── Glyphs: workspaces (idênticos ao Waybar) ────
+
+    readonly property string glyphBell:    "\uf0f3"   
+    readonly property string glyphBellOff: "\uf1f6"   
+    readonly property string glyphLock: "\uf023"   
+    
+
     readonly property var workspaceIcons: ({
-        "1": "\uf121",    // fa-code
-        "2": "\uf269",    // fa-firefox-browser
-        "3": "\uf120",    // fa-terminal
-        "4": "\uf075",   // nf-md-music_note (󰝚)
-        "5": "\uf039",   // nf-md-… (󰎞)
-        "6": "\uf11b",    // fa-gamepad
+        "1": "\uf121",    
+        "2": "\uf269",    
+        "3": "\uf120",    
+        "4": "\uf075",   
+        "5": "\uf039",   
+        "6": "\uf11b",    
     })
-    readonly property string workspaceDefaultIcon: "\uf111"   // fa-circle
+    readonly property string workspaceDefaultIcon: "\uf111"   
 
-
-    // ── Escalas globais ─────────────────────────────
+    readonly property string glyphVolumeLow: "\uf027"   
+    readonly property string glyphSun:      "\uf185"   
+    readonly property string glyphSunLow:   "\uf186"
+    readonly property string glyphCoffee: "\uf0f4"   
+    
     property real fontScale: 1.25
     property real barScale: 1.25
 
@@ -75,7 +83,7 @@ QtObject {
     readonly property int workspaceSize:    Math.round(24 * barScale)
     readonly property int trayIconSize:     Math.round(18 * barScale)
 
-    // ── Base ────────────────────────────────────────
+    
     readonly property color background: Colors.background
     readonly property color foreground: Colors.foreground
 
@@ -88,26 +96,26 @@ QtObject {
     readonly property color text:     shade(foreground, 1.5)
     readonly property color subtext0: foreground
 
-    // ── Accent ──────────────────────────────────────
+    
     readonly property color lavender: shade(Colors.color4, 1.4)
     readonly property color blue:     shade(Colors.color4, 1.4)
     readonly property color sky:      shade(Colors.color6, 1.4)
     readonly property color crust:    Colors.color0
 
-    // ── Status ──────────────────────────────────────
+    
     readonly property color red:    "#e06c75"
     readonly property color green:  "#98c379"
     readonly property color yellow: "#e5c07b"
     readonly property color peach:  "#d19a66"
 
-    // ── Superfícies ─────────────────────────────────
+    
     readonly property color pill:       alpha(base, 0.94)
     readonly property color pillHover:  surface0
     readonly property color pillBorder: alpha(text, 0.08)
     readonly property color group:      mantle
     readonly property color groupBorder: alpha(text, 0.05)
 
-    // ── Workspaces ──────────────────────────────────
+    
     readonly property color wsActive:   text
     readonly property color wsActiveBg: alpha(text, 0.10)
     readonly property color wsNormal:   sky
@@ -115,7 +123,7 @@ QtObject {
     readonly property color wsUrgent:   red
     readonly property color wsUrgentFg: crust
 
-    // ── Módulos ─────────────────────────────────────
+    
     readonly property color clockColor:  blue
     readonly property color volColor:    lavender
     readonly property color volMuted:    overlay0

@@ -2,7 +2,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 import QtQuick.Effects
-import "../services/Thumb.js" as Thumb
+import "../../services/Thumb.js" as Thumb
 Rectangle {
     id: root
 
@@ -115,7 +115,7 @@ Rectangle {
     Keys.onEnterPressed:  (event) => { activate(); event.accepted = true }
     Keys.onEscapePressed: (event) => { close(); event.accepted = true }
 
-    // Fila: lista de tracks + fallback de current_index
+    
     Process {
         id: queueQuery
         running: false
@@ -134,7 +134,7 @@ Rectangle {
                         root.queueItems = items
                         root.applyCurrentVideoId()
                     }
-                    // Fallback inicial (antes do status chegar)
+                    
                     if (!root.currentVideoId
                         && typeof data.current_index === "number"
                         && data.current_index >= 0
@@ -152,7 +152,7 @@ Rectangle {
         }
     }
 
-    // Fonte primária do currentIndex: video_id da faixa atual via status
+    
     Process {
         id: statusQuery
         running: false
@@ -161,7 +161,7 @@ Rectangle {
             onStreamFinished: {
                 try {
                     const s = JSON.parse(text || "{}")
-                    // Status do ytm-player: { track: { video_id, ... }, ... }
+                    
                     const vid = (s.track && (s.track.video_id || s.track.videoId))
                              || s.video_id
                              || s.videoId
@@ -188,7 +188,7 @@ Rectangle {
         }
         onExited: (code) => {
             console.log("[queue] play-index exit code: " + code)
-            // Delay pequeno: o servidor leva ~50-100ms pra atualizar o status
+            
             postPlayRefresh.restart()
         }
     }
@@ -235,7 +235,7 @@ Rectangle {
             spacing: 2
 
             Text {
-                text: "Fila de reprodução"
+                text: "Playback Queue"
                 color: "#ffffff"
                 font.family: "Noto Sans"
                 font.pixelSize: 21
@@ -246,7 +246,7 @@ Rectangle {
                 text: root.sourceName.length > 0
                       ? root.sourceName
                       : (root.queueItems.length > 0
-                         ? root.queueItems.length + " faixas"
+                         ? root.queueItems.length + " tracks"
                          : "")
                 color: Qt.rgba(1, 1, 1, 0.4)
                 font.family: "Noto Sans"
@@ -462,9 +462,9 @@ Rectangle {
             anchors.verticalCenter: parent.verticalCenter
             text: root.queueItems.length > 0
                   ? (root.currentIndex >= 0
-                     ? "Tocando " + (root.currentIndex + 1) + " de " + root.queueItems.length
-                     : root.queueItems.length + " faixas na fila")
-                  : "Fila vazia"
+                     ? "Playing " + (root.currentIndex + 1) + " of " + root.queueItems.length
+                     : root.queueItems.length + " tracks in queue")
+                  : "Empty queue"
             color: Qt.rgba(1, 1, 1, 0.55)
             font.family: "Noto Sans"
             font.pixelSize: 12

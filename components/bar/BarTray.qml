@@ -6,7 +6,7 @@ Row {
     id: root
     spacing: Math.round(8 * Theme.barScale)
 
-    // Equivalente ao "show-passive-items: true" do Waybar
+    
     property bool includePassive: true
 
     Repeater {

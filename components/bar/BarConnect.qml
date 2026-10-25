@@ -7,7 +7,8 @@ import "../../services"
 Row {
     id: root
     spacing: Math.round(10 * Theme.barScale)
-
+    signal wifiPickRequested()
+    signal bluetoothPickRequested()
     property string netState: "unknown"
     property int netSignal: -1
     property string netIp: ""
@@ -106,11 +107,11 @@ Row {
             anchors.fill: parent
             hoverEnabled: true
             cursorShape: Qt.PointingHandCursor
-            onClicked: Quickshell.execDetached(["nm-connection-editor"])
+            onClicked: root.wifiPickRequested()
         }
     }
 
-    // Bateria: charging/plugged/discharging/critical com blink
+    
     Item {
         id: batItem
         width: batText.implicitWidth
@@ -227,12 +228,13 @@ Row {
             cursorShape: Qt.PointingHandCursor
             acceptedButtons: Qt.LeftButton | Qt.RightButton
             onClicked: (mouse) => {
-                if (mouse.button === Qt.RightButton)
+                if (mouse.button === Qt.RightButton) {
                     Quickshell.execDetached(["sh", "-c",
                         Quickshell.env("HOME") + "/.config/waybar/scripts/bluetooth-toggle.sh 2>/dev/null || " +
                         "bluetoothctl power toggle"])
-                else
-                    Quickshell.execDetached(["blueman-manager"])
+                } else {
+                    root.bluetoothPickRequested()
+                }
             }
         }
     }
