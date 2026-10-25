@@ -55,8 +55,6 @@ PanelWindow {
 
         BarPill { island: true; BarSystem { } }
         BarPill { island: true; BarConnect { } }
-        BarPill { island: true; BarTray { } }
-
         BarPill {
             hPadding: Math.round(8 * Theme.barScale)
             BarPowerButton {
