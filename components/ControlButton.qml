@@ -1,4 +1,5 @@
 import QtQuick
+import "../services"
 
 Rectangle {
     id: root
@@ -19,9 +20,6 @@ Rectangle {
     height: size
     radius: width / 2
 
-    // Anel de foco (externo). Desenhado antes dos outros filhos para não
-    // interferir no empilhamento interno — a parte visível fica fora do
-    // círculo do botão.
     Rectangle {
         anchors.fill: parent
         anchors.margins: -4
@@ -32,9 +30,7 @@ Rectangle {
         opacity: root.focused ? 1 : 0
         visible: opacity > 0.01
 
-        Behavior on opacity {
-            NumberAnimation { duration: 140; easing.type: Easing.OutCubic }
-        }
+        Behavior on opacity { NumberAnimation { duration: 140; easing.type: Easing.OutCubic } }
     }
 
     color: checked
@@ -53,23 +49,15 @@ Rectangle {
     opacity: available ? 1 : 0.32
     scale: mouse.pressed && available ? 0.93 : (mouse.containsMouse && available ? 1.06 : 1.0)
 
-    Behavior on scale {
-        NumberAnimation {
-            duration: 110
-            easing.type: Easing.OutCubic
-        }
-    }
-
-    Behavior on color {
-        ColorAnimation { duration: 130 }
-    }
+    Behavior on scale { NumberAnimation { duration: 110; easing.type: Easing.OutCubic } }
+    Behavior on color { ColorAnimation { duration: 130 } }
 
     Text {
         anchors.centerIn: parent
-        anchors.horizontalCenterOffset: root.icon === "▶" ? 2 : 0
+        anchors.horizontalCenterOffset: (root.icon === Theme.glyphPlay) ? 2 : 0
         text: root.icon
         color: root.foreground
-        font.family: "Noto Sans Symbols 2"
+        font.family: Theme.nerdFont
         font.pixelSize: root.iconSize
         font.weight: Font.Medium
         visible: root.icon.length > 0

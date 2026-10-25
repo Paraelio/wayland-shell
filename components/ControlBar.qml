@@ -158,7 +158,7 @@ Row {
         ControlButton {
             anchors.centerIn: parent
             size: bar.sizePrevNext
-            icon: "⏮"
+            icon: Theme.glyphPrev
             foreground: bar.animatedContentColor
             available: bar.canPrevious
             focused: bar.focusedIndex === 1
@@ -173,7 +173,7 @@ Row {
         ControlButton {
             anchors.centerIn: parent
             size: bar.sizePlay
-            icon: bar.player && bar.player.isPlaying ? "⏸" : "▶"
+            icon: bar.player && bar.player.isPlaying ? Theme.glyphPause : Theme.glyphPlay
             iconSize: 30
             flat: false
             accent: bar.accent
@@ -191,7 +191,7 @@ Row {
         ControlButton {
             anchors.centerIn: parent
             size: bar.sizePrevNext
-            icon: "⏭"
+            icon: Theme.glyphNext
             foreground: bar.animatedContentColor
             available: bar.canNext
             focused: bar.focusedIndex === 3
