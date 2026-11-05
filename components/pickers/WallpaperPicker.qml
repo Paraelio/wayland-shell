@@ -24,15 +24,14 @@ PanelWindow {
 
     visible: opened
 
-    readonly property real centerWidth: Math.min(width * 0.5, height * 0.6 * 16/9)
-    readonly property real centerHeight: centerWidth * 9 / 16
-    readonly property real sideWidth: centerWidth * 0.65
-    readonly property real sideHeight: centerHeight * 0.65
-    readonly property real sideOffset: centerWidth * 0.55
+    readonly property real cardHeight: height * 0.25
+    readonly property real cardWidth: cardHeight * 16 / 9
+    readonly property real cardSpacing: width * 0.01
+    readonly property real slotStep: cardWidth + cardSpacing
+    readonly property real centerX: width / 2
+    readonly property real centerY: height / 2
 
     readonly property string currentFile: Wallpapers.at(Wallpapers.currentIndex)
-    readonly property string prevFile: Wallpapers.at(Wallpapers.currentIndex - 1)
-    readonly property string nextFile: Wallpapers.at(Wallpapers.currentIndex + 1)
 
     onOpenedChanged: {
         if (opened) {
@@ -51,31 +50,19 @@ PanelWindow {
         anchors.fill: parent
         focus: root.opened
 
-        Keys.onEscapePressed: (event) => {
-            root.closeRequested(); event.accepted = true
-        }
-        Keys.onLeftPressed: (event) => {
-            Wallpapers.prev(); event.accepted = true
-        }
-        Keys.onRightPressed: (event) => {
-            Wallpapers.next(); event.accepted = true
-        }
-        Keys.onReturnPressed: (event) => {
-            root.applyCurrent(); event.accepted = true
-        }
-        Keys.onEnterPressed: (event) => {
-            root.applyCurrent(); event.accepted = true
-        }
+        Keys.onEscapePressed: (event) => { root.closeRequested(); event.accepted = true }
+        Keys.onLeftPressed:   (event) => { Wallpapers.prev(); event.accepted = true }
+        Keys.onRightPressed:  (event) => { Wallpapers.next(); event.accepted = true }
+        Keys.onReturnPressed: (event) => { root.applyCurrent(); event.accepted = true }
+        Keys.onEnterPressed:  (event) => { root.applyCurrent(); event.accepted = true }
 
+        // Fundo clicável = fechar
         MouseArea {
             anchors.fill: parent
             onClicked: root.closeRequested()
         }
 
-        
-        
-        
-        
+        // ---- PRELOAD (mantido) ----
         Repeater {
             model: {
                 const arr = []
@@ -101,82 +88,66 @@ PanelWindow {
                 sourceSize.height: 270
             }
         }
+        Repeater {
+            model: Wallpapers.count
 
-        
-        WallpaperCard {
-            id: leftCard
-            anchors.centerIn: parent
-            anchors.horizontalCenterOffset: -root.sideOffset
-            width: root.sideWidth
-            height: root.sideHeight
-            filePath: root.prevFile
-            cornerRadius: 16
-            shadowBlur: 0.9
-            shadowOffset: 14
-            cardOpacity: root.prevFile.length > 0 ? 0.72 : 0
-            thumbWidth: 480
-            thumbHeight: 270
-            z: 0
-            onClicked: Wallpapers.prev()
-        }
+            WallpaperCard {
+                required property int index
 
-        
-        WallpaperCard {
-            id: rightCard
-            anchors.centerIn: parent
-            anchors.horizontalCenterOffset: root.sideOffset
-            width: root.sideWidth
-            height: root.sideHeight
-            filePath: root.nextFile
-            cornerRadius: 16
-            shadowBlur: 0.9
-            shadowOffset: 14
-            cardOpacity: root.nextFile.length > 0 ? 0.72 : 0
-            thumbWidth: 480
-            thumbHeight: 270
-            z: 0
-            onClicked: Wallpapers.next()
-        }
+                readonly property int  relPos: index - Wallpapers.currentIndex
+                readonly property int  absPos: Math.abs(relPos)
 
-        
-        WallpaperCard {
-            id: centerCard
-            anchors.centerIn: parent
-            anchors.verticalCenterOffset: -20
-            width: root.centerWidth
-            height: root.centerHeight
-            filePath: root.currentFile
-            cornerRadius: 22
-            shadowBlur: 1.0
-            shadowOffset: 24
-            thumbWidth: 960
-            thumbHeight: 540
-            z: 1
-            onClicked: root.applyCurrent()
+                // Posição no "trilho": card central no centro da tela
+                x: root.centerX + relPos * root.slotStep - root.cardWidth / 2
+                y: root.centerY - root.cardHeight / 2
 
-            Text {
-                anchors.centerIn: parent
-                visible: root.currentFile.length === 0
-                text: Wallpapers.loading
-                      ? "Carregando..."
-                      : "No wallpaper found"
-                color: Theme.alpha(Theme.text, 0.5)
-                font.family: "Noto Sans"
-                font.pixelSize: 14
-                horizontalAlignment: Text.AlignHCenter
-                width: parent.width - 40
-                wrapMode: Text.WordWrap
+                width:  root.cardWidth
+                height: root.cardHeight
+
+                filePath: Wallpapers.at(index)
+
+                visible: absPos <= 4
+                enabled: absPos <= 2
+
+                cardOpacity: {
+                    if (absPos === 0) return 1.0
+                    if (absPos === 1) return 0.70
+                    if (absPos === 2) return 0.35
+                    return 0.0
+                }
+                scale: absPos === 0 ? 1.0 : (absPos === 1 ? 0.94 : 0.88)
+
+                skewAmount: 0.15
+                cornerRadius: 4
+                shadowOffset: 8
+
+                // Animações de transição
+                Behavior on x        { NumberAnimation { duration: 320; easing.type: Easing.OutCubic } }
+                Behavior on scale    { NumberAnimation { duration: 320; easing.type: Easing.OutCubic } }
+                Behavior on cardOpacity { NumberAnimation { duration: 320; easing.type: Easing.OutCubic } }
+
+                onClicked: {
+                    if (index === Wallpapers.currentIndex) root.applyCurrent()
+                    else if (index < Wallpapers.currentIndex) Wallpapers.prev()
+                    else Wallpapers.next()
+                }
             }
         }
-
-        
+        Text {
+            anchors.centerIn: parent
+            visible: Wallpapers.count === 0
+            text: Wallpapers.loading ? "Carregando..." : "Nenhum wallpaper encontrado"
+            color: Qt.rgba(1, 1, 1, 0.6)
+            font.family: "Noto Sans"
+            font.pixelSize: 16
+        }
         Column {
             anchors {
-                top: centerCard.bottom
-                topMargin: 28
+                top: parent.top
+                topMargin: root.centerY + root.cardHeight * 0.5 + 40
                 horizontalCenter: parent.horizontalCenter
             }
-            spacing: 8
+            spacing: 10
 
             Text {
                 anchors.horizontalCenter: parent.horizontalCenter
@@ -195,7 +166,7 @@ PanelWindow {
 
             Row {
                 anchors.horizontalCenter: parent.horizontalCenter
-                spacing: 20
+                spacing: 22
 
                 Text {
                     text: Wallpapers.count > 0
@@ -211,7 +182,7 @@ PanelWindow {
 
                 Text {
                     visible: Wallpapers.thumbsGenerating
-                    text: "Preparing cache: "
+                    text: "Preparando cache: "
                           + Wallpapers.thumbsDone + "/" + Wallpapers.thumbsTotal
                     color: Qt.rgba(1, 1, 1, 0.55)
                     style: Text.Outline
@@ -220,15 +191,7 @@ PanelWindow {
                     font.pixelSize: 11
                 }
 
-                Text {
-                    visible: !Wallpapers.thumbsGenerating
-                    text: "← →  ·  Enter to apply  ·  Esc to close"
-                    color: Qt.rgba(1, 1, 1, 0.55)
-                    style: Text.Outline
-                    styleColor: "#000000"
-                    font.family: "Noto Sans"
-                    font.pixelSize: 11
-                }
+                
             }
         }
     }
