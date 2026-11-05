@@ -23,6 +23,7 @@ QtObject {
     property string currentKey: ""
     property string requestKey: ""
     property int tick: 0
+    property int retryCount: 0
 
     readonly property bool hasLyrics: lines.length > 0
 
@@ -74,6 +75,62 @@ QtObject {
         return true
     }
 
+    function pickBestResult(results) {
+        if (!Array.isArray(results))
+            return null
+
+        const wantedArtist = String(root.artist || "").trim().toLowerCase()
+        const wantedTitle = String(root.title || "").trim().toLowerCase()
+
+        let playerDuration = NaN
+        if (root.player) {
+            const value = Number(root.player.length)
+            if (isFinite(value) && value > 0)
+                playerDuration = value
+        }
+
+        let best = null
+        let bestScore = -1
+
+        for (let i = 0; i < results.length; ++i) {
+            const item = results[i]
+            if (!item)
+                continue
+            if (item.instrumental)
+                continue
+            if (typeof item.syncedLyrics !== "string" || item.syncedLyrics.length === 0)
+                continue
+
+            let score = 1
+            const itemArtist = String(item.artistName || "").toLowerCase()
+            const itemTitle = String(item.trackName || "").toLowerCase()
+
+            if (wantedArtist.length > 0) {
+                if (itemArtist === wantedArtist)
+                    score += 3
+                else if (itemArtist.includes(wantedArtist) || wantedArtist.includes(itemArtist))
+                    score += 1
+            }
+            if (wantedTitle.length > 0) {
+                if (itemTitle === wantedTitle)
+                    score += 3
+                else if (itemTitle.includes(wantedTitle) || wantedTitle.includes(itemTitle))
+                    score += 1
+            }
+            if (isFinite(playerDuration) && isFinite(Number(item.duration))) {
+                if (Math.abs(Number(item.duration) - playerDuration) <= 2)
+                    score += 2
+            }
+
+            if (score > bestScore) {
+                bestScore = score
+                best = item
+            }
+        }
+
+        return best
+    }
+
     function refreshTrack() {
         const nextKey = keyFor(root.artist, root.title)
         if (nextKey === root.currentKey)
@@ -83,9 +140,11 @@ QtObject {
         root.lines = []
         root.loading = false
         root.lastError = ""
+        root.retryCount = 0
 
         fetchTimer.stop()
         retryTimer.stop()
+        backoffTimer.stop()
 
         if (!root.player || root.title.trim().length === 0)
             return
@@ -125,16 +184,18 @@ QtObject {
         root.loading = true
         root.lastError = ""
 
-        const url = "https://lrclib.net/api/get?artist_name="
+        const url = "https://lrclib.net/api/search?artist_name="
             + encodeURIComponent(root.artist.trim())
             + "&track_name="
             + encodeURIComponent(root.title.trim())
 
         fetchProc.command = [
             "curl",
-            "-fsS",
+            "-sS",
             "--max-time", "10",
-            "-A", "quickshell-overlay/1.0",
+            "-H", "Accept: application/json",
+            "-A", "Quickshell-Overlay/1.0 (https://github.com/quickshell-overlay/quickshell-overlay)",
+            "-w", "\n<<HTTP_STATUS:%{http_code}>>",
             url
         ]
         fetchProc.running = true
@@ -193,37 +254,96 @@ QtObject {
         return result
     }
 
-    function handleResponse(key, exitCode, body) {
+    function handleResponse(key, exitCode, output) {
         if (key.length === 0)
             return
 
-        let newLines = []
-        let error = ""
+        let body = output || ""
+        let status = 0
 
-        if (exitCode !== 0) {
-            error = "curl exit " + exitCode
-        } else if (body && body.trim().length > 0) {
-            try {
-                const data = JSON.parse(body)
-                if (!data.instrumental && typeof data.syncedLyrics === "string")
-                    newLines = parseLrc(data.syncedLyrics)
-            } catch (parseError) {
-                error = "invalid LRCLIB response"
-                newLines = []
+        const marker = "<<HTTP_STATUS:"
+        const markerIndex = body.lastIndexOf(marker)
+        if (markerIndex >= 0) {
+            const end = body.indexOf(">>", markerIndex + marker.length)
+            if (end >= 0) {
+                status = parseInt(body.substring(markerIndex + marker.length, end), 10) || 0
+                body = body.substring(0, markerIndex).trim()
             }
         }
 
-        const copy = Object.assign({}, root.cache)
-        copy[key] = newLines
-        root.cache = copy
+        let newLines = []
+        let error = ""
+        let retry = false
+        let cacheable = false
+
+        if (exitCode !== 0) {
+            error = "curl exit " + exitCode
+            retry = true
+        } else if (status === 429) {
+            error = "rate limited"
+            retry = true
+        } else if (status >= 500) {
+            error = "server error " + status
+            retry = true
+        } else if (status === 404) {
+            error = "not found"
+            cacheable = true
+        } else if (status === 200 || status === 0) {
+            if (body.length > 0) {
+                try {
+                    const data = JSON.parse(body)
+                    if (Array.isArray(data)) {
+                        cacheable = true
+                        const best = pickBestResult(data)
+                        if (best)
+                            newLines = parseLrc(best.syncedLyrics)
+                    } else if (data && typeof data === "object") {
+                        if (data.code === 404) {
+                            error = "not found"
+                            cacheable = true
+                        } else if (data.code === 429) {
+                            error = "rate limited"
+                            retry = true
+                        } else if (typeof data.code === "number" && data.code >= 500) {
+                            error = "server error " + data.code
+                            retry = true
+                        } else {
+                            error = "unexpected response"
+                        }
+                    }
+                } catch (parseError) {
+                    error = "invalid LRCLIB response"
+                }
+            } else if (status === 200) {
+                cacheable = true
+            }
+        } else {
+            error = "http " + status
+            retry = status === 408 || status === 425
+        }
+
+        if (cacheable) {
+            const copy = Object.assign({}, root.cache)
+            copy[key] = newLines
+            root.cache = copy
+        }
 
         
         
         if (key === root.currentKey) {
             root.lastError = error
             root.lines = newLines
-            root.loading = false
             root.tick++
+
+            if (retry && root.retryCount < 2) {
+                root.retryCount++
+                root.loading = true
+                backoffTimer.interval = 1500 * root.retryCount
+                backoffTimer.restart()
+            } else {
+                root.loading = false
+                root.retryCount = 0
+            }
         }
     }
 
@@ -252,6 +372,12 @@ QtObject {
 
     property Timer retryTimer: Timer {
         interval: 200
+        repeat: false
+        onTriggered: root.startFetch()
+    }
+
+    property Timer backoffTimer: Timer {
+        interval: 1500
         repeat: false
         onTriggered: root.startFetch()
     }
