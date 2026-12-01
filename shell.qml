@@ -1,8 +1,9 @@
+
 //@ pragma IconTheme Papirus-Dark
 import Quickshell
 import Quickshell.Io
-
-import "services" // <-- ADICIONE ESTA LINHA
+import QtQml
+import "services"
 
 import "components/bar"
 import "components/notifications"
@@ -15,7 +16,6 @@ import "components/osd"
 import "components/pickers"
 import "components/printsc"
 
-// ... resto do código
 ShellRoot {
     id: root
 
@@ -30,130 +30,298 @@ ShellRoot {
     property bool contextMenuOpen: false
     property bool apiHubOpen: false
 
-    IpcHandler {
-        target: "overlay"
-        function toggle(): void {
-            const o = overlayLoader.item
-            if (!o) return
-            if (!o.visible) o.prepareShow()
-            o.visible = !o.visible
+    // Controle do overlay sob demanda
+    property bool overlayPendingShow: false
+
+    function showOverlay(): void {
+        overlayPendingShow = true
+        overlayLoader.active = true
+
+        const o = overlayLoader.item
+        if (o) {
+            o.prepareShow()
+            o.visible = true
+            overlayPendingShow = false
         }
-        function show(): void {
-            const o = overlayLoader.item
-            if (!o) return
+    }
+
+    function toggleOverlay(): void {
+        const o = overlayLoader.item
+
+        if (!o) {
+            showOverlay()
+            return
+        }
+
+        if (o.visible) {
+            o.visible = false
+        } else {
             o.prepareShow()
             o.visible = true
         }
+    }
+
+    Connections {
+        target: overlayLoader
+
+        function onItemChanged() {
+            const o = overlayLoader.item
+
+            if (!o || !root.overlayPendingShow)
+                return
+
+            o.prepareShow()
+            o.visible = true
+            root.overlayPendingShow = false
+        }
+    }
+
+    IpcHandler {
+        target: "overlay"
+
+        function toggle(): void {
+            root.toggleOverlay()
+        }
+
+        function show(): void {
+            root.showOverlay()
+        }
+
         function hide(): void {
-            if (overlayLoader.item) overlayLoader.item.visible = false
+            if (overlayLoader.item)
+                overlayLoader.item.visible = false
+
+            root.overlayPendingShow = false
         }
+
         function next(): void {
-            if (overlayLoader.item) overlayLoader.item.invokeNext()
+            if (overlayLoader.item)
+                overlayLoader.item.invokeNext()
         }
+
         function previous(): void {
-            if (overlayLoader.item) overlayLoader.item.invokePrevious()
+            if (overlayLoader.item)
+                overlayLoader.item.invokePrevious()
         }
+
         function playpause(): void {
-            if (overlayLoader.item) overlayLoader.item.invokePlayPause()
+            if (overlayLoader.item)
+                overlayLoader.item.invokePlayPause()
         }
+
         function shuffle(): void {
-            if (overlayLoader.item) overlayLoader.item.invokeShuffle()
+            if (overlayLoader.item)
+                overlayLoader.item.invokeShuffle()
         }
+
         function queue(): void {
-            if (overlayLoader.item) overlayLoader.item.invokeQueue()
+            if (overlayLoader.item)
+                overlayLoader.item.invokeQueue()
         }
+
         function status(): string {
-            if (!overlayLoader.item) return "{\"running\":false}"
+            if (!overlayLoader.item)
+                return "{\"running\":false}"
+
             return overlayLoader.item.debugStatus()
         }
     }
-    
+
     IpcHandler {
         target: "capture"
-        function open_screenshot(): void { CaptureService.openScreenshot() }
-        function open_record(): void { CaptureService.openRecord() }
+
+        function open_screenshot(): void {
+            CaptureService.openScreenshot()
+        }
+
+        function open_record(): void {
+            CaptureService.openRecord()
+        }
     }
 
     IpcHandler {
         target: "apihub"
-        function toggle(): void { root.apiHubOpen = !root.apiHubOpen }
-        function open(): void   { root.apiHubOpen = true }
-        function close(): void  { root.apiHubOpen = false }
+
+        function toggle(): void {
+            root.apiHubOpen = !root.apiHubOpen
+        }
+
+        function open(): void {
+            root.apiHubOpen = true
+        }
+
+        function close(): void {
+            root.apiHubOpen = false
+        }
     }
+
     IpcHandler {
         target: "notifications"
-        function toggle(): void { root.notificationCenterOpen = !root.notificationCenterOpen }
-        function open(): void   { root.notificationCenterOpen = true }
-        function close(): void  { root.notificationCenterOpen = false }
-        function clear(): void  { Notifs.clearHistory() }
-        function dnd(): void    { Notifs.toggleDnd() }
+
+        function toggle(): void {
+            root.notificationCenterOpen = !root.notificationCenterOpen
+        }
+
+        function open(): void {
+            root.notificationCenterOpen = true
+        }
+
+        function close(): void {
+            root.notificationCenterOpen = false
+        }
+
+        function clear(): void {
+            Notifs.clearHistory()
+        }
+
+        function dnd(): void {
+            Notifs.toggleDnd()
+        }
     }
 
     IpcHandler {
         target: "controlcenter"
-        function toggle(): void { root.controlCenterOpen = !root.controlCenterOpen }
-        function open(): void   { root.controlCenterOpen = true }
-        function close(): void  { root.controlCenterOpen = false }
+
+        function toggle(): void {
+            root.controlCenterOpen = !root.controlCenterOpen
+        }
+
+        function open(): void {
+            root.controlCenterOpen = true
+        }
+
+        function close(): void {
+            root.controlCenterOpen = false
+        }
     }
 
     IpcHandler {
         target: "launcher"
-        function toggle(): void { root.launcherOpen = !root.launcherOpen }
-        function open(): void   { root.launcherOpen = true }
-        function close(): void  { root.launcherOpen = false }
+
+        function toggle(): void {
+            root.launcherOpen = !root.launcherOpen
+        }
+
+        function open(): void {
+            root.launcherOpen = true
+        }
+
+        function close(): void {
+            root.launcherOpen = false
+        }
     }
 
     IpcHandler {
         target: "powermenu"
-        function toggle(): void { root.powerMenuVisible = !root.powerMenuVisible }
-        function open(): void   { root.powerMenuVisible = true }
-        function close(): void  { root.powerMenuVisible = false }
+
+        function toggle(): void {
+            root.powerMenuVisible = !root.powerMenuVisible
+        }
+
+        function open(): void {
+            root.powerMenuVisible = true
+        }
+
+        function close(): void {
+            root.powerMenuVisible = false
+        }
     }
 
     IpcHandler {
         target: "clipboard"
-        function toggle(): void { root.clipboardPickerOpen = !root.clipboardPickerOpen }
-        function open(): void   { root.clipboardPickerOpen = true }
-        function close(): void  { root.clipboardPickerOpen = false }
+
+        function toggle(): void {
+            root.clipboardPickerOpen = !root.clipboardPickerOpen
+        }
+
+        function open(): void {
+            root.clipboardPickerOpen = true
+        }
+
+        function close(): void {
+            root.clipboardPickerOpen = false
+        }
     }
 
     IpcHandler {
         target: "wallpaper"
-        function toggle(): void { root.wallpaperPickerOpen = !root.wallpaperPickerOpen }
-        function open(): void   { root.wallpaperPickerOpen = true }
-        function close(): void  { root.wallpaperPickerOpen = false }
+
+        function toggle(): void {
+            root.wallpaperPickerOpen = !root.wallpaperPickerOpen
+        }
+
+        function open(): void {
+            root.wallpaperPickerOpen = true
+        }
+
+        function close(): void {
+            root.wallpaperPickerOpen = false
+        }
     }
 
     IpcHandler {
         target: "btpicker"
-        function toggle(): void { root.bluetoothPickerOpen = !root.bluetoothPickerOpen }
-        function open(): void   { root.bluetoothPickerOpen = true }
-        function close(): void  { root.bluetoothPickerOpen = false }
+
+        function toggle(): void {
+            root.bluetoothPickerOpen = !root.bluetoothPickerOpen
+        }
+
+        function open(): void {
+            root.bluetoothPickerOpen = true
+        }
+
+        function close(): void {
+            root.bluetoothPickerOpen = false
+        }
     }
 
     IpcHandler {
         target: "wifipicker"
-        function toggle(): void { root.wifiPickerOpen = !root.wifiPickerOpen }
-        function open(): void   { root.wifiPickerOpen = true }
-        function close(): void  { root.wifiPickerOpen = false }
+
+        function toggle(): void {
+            root.wifiPickerOpen = !root.wifiPickerOpen
+        }
+
+        function open(): void {
+            root.wifiPickerOpen = true
+        }
+
+        function close(): void {
+            root.wifiPickerOpen = false
+        }
     }
-    
+
     IpcHandler {
         target: "contextmenu"
-        function toggle(): void { root.contextMenuOpen = !root.contextMenuOpen }
-        function open(): void   { root.contextMenuOpen = true }
-        function close(): void  { root.contextMenuOpen = false }
+
+        function toggle(): void {
+            root.contextMenuOpen = !root.contextMenuOpen
+        }
+
+        function open(): void {
+            root.contextMenuOpen = true
+        }
+
+        function close(): void {
+            root.contextMenuOpen = false
+        }
     }
-    
+
     LazyLoader {
         id: overlayLoader
-        active: true
-        component: Overlay { visible: false }
+        active: false
+
+        component: Overlay {
+            visible: false
+        }
     }
 
     BarWindow {
-        onNotificationRequested: root.notificationCenterOpen = !root.notificationCenterOpen
-        onPowerMenuRequested: root.powerMenuVisible = !root.powerMenuVisible 
+        onNotificationRequested:
+            root.notificationCenterOpen = !root.notificationCenterOpen
+
+        onPowerMenuRequested:
+            root.powerMenuVisible = !root.powerMenuVisible
 
         onWifiPickRequested: {
             root.controlCenterOpen = false
@@ -169,51 +337,54 @@ ShellRoot {
             root.bluetoothPickerOpen = true
         }
     }
-    
+
     ApiHub {
         opened: root.apiHubOpen
         onCloseRequested: root.apiHubOpen = false
     }
-    
+
     NotificationToasts { }
 
     NotificationCenter {
         opened: root.notificationCenterOpen
         onCloseRequested: root.notificationCenterOpen = false
     }
-    
+
     Launcher {
         opened: root.launcherOpen
         onCloseRequested: root.launcherOpen = false
     }
-    
+
     PowerMenu {
         opened: root.powerMenuVisible
         onCloseRequested: root.powerMenuVisible = false
     }
-    
+
     ControlCenter {
         opened: root.controlCenterOpen
         onCloseRequested: root.controlCenterOpen = false
+
         onWifiPickRequested: {
             root.controlCenterOpen = false
             root.wifiPickerOpen = true
         }
+
         onBluetoothPickRequested: {
             root.controlCenterOpen = false
             root.bluetoothPickerOpen = true
         }
+
         onClipboardRequested: {
             root.controlCenterOpen = false
             root.clipboardPickerOpen = true
         }
     }
-    
+
     WallpaperPicker {
         opened: root.wallpaperPickerOpen
         onCloseRequested: root.wallpaperPickerOpen = false
     }
-    
+
     ClipboardPicker {
         opened: root.clipboardPickerOpen
         onCloseRequested: root.clipboardPickerOpen = false
@@ -228,13 +399,13 @@ ShellRoot {
         opened: root.wifiPickerOpen
         onCloseRequested: root.wifiPickerOpen = false
     }
-    
+
     ContextMenu {
         opened: root.contextMenuOpen
         onCloseRequested: root.contextMenuOpen = false
     }
-    
+
     CapturePopUp { }
-    
+
     OSDWindow { }
 }
