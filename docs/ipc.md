@@ -1,0 +1,102 @@
+# IPC and keyboard reference
+
+## IPC
+
+All surfaces are controlled through the Quickshell IPC interface:
+
+```bash
+quickshell -c muse ipc call <target> <action>
+```
+
+| Target | Actions | Surface |
+|--------|---------|---------|
+| `overlay` | `toggle`, `show`, `hide`, `next`, `previous`, `playpause`, `shuffle`, `queue`, `status` | Now-playing overlay |
+| `capture` | `open_screenshot`, `open_record` | Capture popup |
+| `apihub` | `toggle`, `open`, `close` | API hub |
+| `notifications` | `toggle`, `open`, `close`, `clear`, `dnd` | Notification center |
+| `controlcenter` | `toggle`, `open`, `close` | Control center |
+| `launcher` | `toggle`, `open`, `close` | Launcher |
+| `powermenu` | `toggle`, `open`, `close` | Power menu |
+| `clipboard` | `toggle`, `open`, `close` | Clipboard picker |
+| `wallpaper` | `toggle`, `open`, `close` | Wallpaper picker |
+| `btpicker` | `toggle`, `open`, `close` | Bluetooth picker |
+| `wifipicker` | `toggle`, `open`, `close` | Wi-Fi picker |
+| `contextmenu` | `toggle`, `open`, `close` | Context menu |
+
+`overlay status` returns JSON with the current player, palette, CAVA state, and lyric state.
+
+`overlay show` collides with the Quickshell CLI `show` subcommand; separate the arguments:
+
+```bash
+quickshell -c muse ipc call overlay -- show
+```
+
+## Keyboard navigation
+
+### Now-playing overlay
+
+| Key | Action |
+|-----|--------|
+| `←` / `→` | Move the focus ring across shuffle, previous, play/pause, next, queue |
+| `Enter` | Activate the focused control |
+| `Esc` | Close the queue popup if open, otherwise close the overlay |
+
+Focus starts on play/pause when the overlay opens.
+
+### Queue popup
+
+| Key | Action |
+|-----|--------|
+| `↑` / `↓` | Move selection |
+| `Enter` | Jump to the selected track (`ytm play-index`) |
+| `Esc` | Close the popup |
+
+### Launcher
+
+| Key | Action |
+|-----|--------|
+| `↑` / `↓` | Move selection |
+| `PageUp` / `PageDown` | Move by five |
+| `Enter` | Launch selection |
+| `Shift+Enter` | Run command in a terminal (command mode) |
+| `Esc` | Close |
+
+Query prefixes:
+
+| Prefix | Mode |
+|--------|------|
+| *(none)* | Application search |
+| `/`, `~`, `file://` | File search |
+| `=` | Calculator (`kalker`); `Enter` copies the result |
+| `>` | Command runner with shell-history suggestions |
+
+### Pickers
+
+| Surface | Keys |
+|---------|------|
+| Wi-Fi | `↑`/`↓`, `Enter` connect/disconnect, `Esc`; password field: `Enter` submit, `Esc` back |
+| Bluetooth | `↑`/`↓`, `Enter` pair/connect/disconnect, `Esc` |
+| Clipboard | `↑`/`↓`, `Enter` copy, `Delete` remove entry, `Esc` |
+| Wallpaper | `←`/`→`, `Enter` apply, `Esc` |
+
+### Other surfaces
+
+| Surface | Keys |
+|---------|------|
+| Power menu | Arrows, `Enter`, `Esc`; reboot/shutdown require confirmation |
+| Context menu | Arrows, `Enter`, `Esc` |
+| API hub | `Tab`/`Shift+Tab` change category, `←`/`→` change API, `↑`/`↓` select item, `Enter` activate, `Esc` close |
+| Control center | `Esc` |
+| Notification center | `Esc` |
+| Capture popup | `Esc` |
+
+## Hyprland bind examples
+
+```ini
+bind = SUPER, Space, exec, quickshell -c muse ipc call launcher toggle
+bind = SUPER, C, exec, quickshell -c muse ipc call controlcenter toggle
+bind = SUPER, N, exec, quickshell -c muse ipc call notifications toggle
+bind = SUPER, M, exec, quickshell -c muse ipc call overlay toggle
+bind = SUPER, V, exec, quickshell -c muse ipc call clipboard toggle
+bind = SUPER, W, exec, quickshell -c muse ipc call wallpaper toggle
+```
