@@ -1,6 +1,6 @@
 # Control center
 
-Right-side panel implemented by `components/cc/ControlCenter.qml` as a `PanelWindow` with keyboard focus only while open.
+Right-side panel implemented by `src/components/cc/ControlCenter.qml` as a `PanelWindow` with keyboard focus only while open.
 
 ## Sections
 
