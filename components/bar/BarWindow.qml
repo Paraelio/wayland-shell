@@ -20,16 +20,16 @@ PanelWindow {
     WlrLayershell.namespace: "quickmuse-bar"
 
     
-    // BarMusicWidget {
-    //     anchors {
-    //         top: parent.top
-    //         topMargin: Theme.barMargin
-    //         left: parent.left
-    //         leftMargin: Theme.barEdgeMargin
-    //     }
-    //     visible: MprisBridge.hasPlayer
-    //     player: MprisBridge.player
-    // }
+    BarMusicWidget {
+        anchors {
+            top: parent.top
+            topMargin: Theme.barMargin
+            left: parent.left
+            leftMargin: Theme.barEdgeMargin
+        }
+        visible: MprisBridge.hasPlayer
+        player: MprisBridge.player
+    }
 
     
     BarPill {
