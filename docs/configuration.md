@@ -4,8 +4,8 @@ QuickMuse has no central config file. Behavior is configured through QML propert
 
 ## Colors and theme
 
-- `services/Colors.qml` reads pywal's `~/.cache/wal/colors.json`. If the file is missing, it falls back to built-in defaults.
-- `services/Theme.qml` centralizes fonts, Nerd Font glyphs, sizes, and semantic colors. `fontScale` and `barScale` control density; both default to `1.25`.
+- `src/services/Colors.qml` reads pywal's `~/.cache/wal/colors.json`. If the file is missing, it falls back to built-in defaults.
+- `src/services/Theme.qml` centralizes fonts, Nerd Font glyphs, sizes, and semantic colors. `fontScale` and `barScale` control density; both default to `1.25`.
 - The shell requests the Papirus-Dark icon theme with `//@ pragma IconTheme Papirus-Dark` in `shell.qml`.
 - Text uses FiraCode Nerd Font Propo for glyphs and Noto Sans for prose.
 
@@ -15,8 +15,8 @@ Two separate CAVA configs are used:
 
 | Config | Consumer | Bars |
 |--------|----------|------|
-| `~/.config/cava/quickshell.ini` | `components/overlay/CavaRing.qml` | 64 |
-| `~/.config/cava/quickmuse-bar.ini` | `components/overlay/MiniCava.qml` | 16 |
+| `~/.config/cava/quickshell.ini` | `src/components/overlay/CavaRing.qml` | 64 |
+| `~/.config/cava/quickmuse-bar.ini` | `src/components/overlay/MiniCava.qml` | 16 |
 
 Both configs must produce raw ASCII frames with values separated by `;` in the 0–100 range. Minimal example:
 
@@ -41,8 +41,8 @@ Set `bars = 16` in `quickmuse-bar.ini`. If the visualizer stays flat, run `cava 
 
 ## Music integration
 
-- `components/overlay/ControlBar.qml` and `QueuePopup.qml` define `ytmBin`, the ytm-player executable.
-- `services/media/MprisBridge.qml` defines `startScript` (`~/.config/hypr/scripts/start_ytm.sh`) for launching the player.
+- `src/components/overlay/ControlBar.qml` and `QueuePopup.qml` define `ytmBin`, the ytm-player executable.
+- `src/services/media/MprisBridge.qml` defines `startScript` (`~/.config/hypr/scripts/start_ytm.sh`) for launching the player.
 - Shuffle is toggled through `hyprctl dispatch sendshortcut` using `ytmWindowClass` (`com.reinhack.ytm` by default), because ytm-player does not expose shuffle over MPRIS.
 - Queue navigation runs `ytm queue`, `ytm status`, and `ytm play-index`.
 
@@ -50,7 +50,7 @@ These paths and the window class are machine-specific.
 
 ## Wallpapers
 
-`services/system/Wallpapers.qml`:
+`src/services/system/Wallpapers.qml`:
 
 - Lists images from `~/.config/hypr/wallpapers`.
 - Generates 440×248 thumbnails under `~/.cache/quickmuse/wallpaper-thumbs-v440`.
@@ -59,7 +59,7 @@ These paths and the window class are machine-specific.
 
 ## Capture
 
-`services/media/CaptureService.qml` and `scripts/capture.sh` coordinate screenshots and recordings:
+`src/services/media/CaptureService.qml` and `scripts/capture.sh` coordinate screenshots and recordings:
 
 - `scripts/capture.sh` selects a region with `slurp`, captures it with `grim`, and writes the image path and geometry to `/tmp/quickmuse_image_path` and `/tmp/quickmuse_geometry`.
 - The popup then reads those files and offers save/copy actions.
@@ -67,7 +67,7 @@ These paths and the window class are machine-specific.
 
 ## Clipboard
 
-`services/system/Clipboard.qml` uses `cliphist` for history and `wl-copy` for copying. Decoded image entries are cached in `/tmp/quickmuse-clipboard`.
+`src/services/system/Clipboard.qml` uses `cliphist` for history and `wl-copy` for copying. Decoded image entries are cached in `/tmp/quickmuse-clipboard`.
 
 ## Persistent state
 
