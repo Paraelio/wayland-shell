@@ -15,7 +15,7 @@ Surfaces communicate upwards with signals such as `closeRequested` and `wifiPick
 
 ## Surfaces
 
-Each directory under `components/` owns one UI area:
+Each directory under `src/components/` owns one UI area:
 
 | Directory | Surface |
 |-----------|---------|
@@ -40,14 +40,14 @@ The overlay is the exception to lazy visibility: it is loaded on demand by `shel
 
 ## Services
 
-`services/` is a QML module declared by `services/qmldir`. Components import it with a relative path (`import "../../services"`), and `shell.qml` imports `"services"`.
+`src/services/` is a QML module declared by `src/services/qmldir`. Components import it with a relative path (`import "../../services"`), and `shell.qml` imports `"src/services"`.
 
 The module contains:
 
 - Singletons for shared state: `Theme`, `Colors`, `Audio`, `MprisBridge`, `Notifs`, `OSD`, `SystemMonitor`, `Apps`, `FileSearch`, `ShellHistory`, `WifiNetworks`, `BTDevices`, `Clipboard`, `Wallpapers`, `LastPlayed`, `GitHubService`, `FreeGames`, `ArxivService`, `EulerService`, and `CaptureService`.
 - Plain QML types: `LyricsService` and `ColorExtractor`.
 
-Adding a file to `services/` is not enough; it must also be registered in `services/qmldir`.
+Adding a file to `src/services/` is not enough; it must also be registered in `src/services/qmldir`.
 
 ## External processes
 
