@@ -13,7 +13,7 @@ There is no automated test suite. Static checks:
 
 ```bash
 qmllint shell.qml
-qmllint components/bar/BarWindow.qml
+qmllint src/components/bar/BarWindow.qml
 qmlformat -i path/to/File.qml
 ```
 
@@ -34,14 +34,14 @@ quickshell -c muse ipc call launcher toggle
 
 ## Adding a service
 
-1. Create the QML file under `services/system`, `services/media`, or `services/apis`.
-2. Register it in `services/qmldir` as `singleton Name File.qml` or `Name File.qml`.
+1. Create the QML file under `src/services/system`, `src/services/media`, or `src/services/apis`.
+2. Register it in `src/services/qmldir` as `singleton Name File.qml` or `Name File.qml`.
 3. Use `pragma Singleton` in the file if it is a singleton.
 4. Import the module from a component with `import "../../services"`.
 
 ## Adding a surface
 
-1. Create a `PanelWindow` under `components/<area>/`.
+1. Create a `PanelWindow` under `src/components/<area>/`.
 2. Expose `property bool opened` and `signal closeRequested()` (or equivalent signals for sub-actions).
 3. Add a boolean and an `IpcHandler` in `shell.qml`.
 4. Instantiate the surface in `shell.qml` and wire `opened`/`closeRequested`.
