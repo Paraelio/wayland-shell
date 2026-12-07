@@ -1,6 +1,6 @@
 # Bar
 
-Top panel implemented by `components/bar/BarWindow.qml` as a `PanelWindow` anchored to the top edge. It uses `Theme.barHeight` and the `quickmuse-bar` layer namespace.
+Top panel implemented by `src/components/bar/BarWindow.qml` as a `PanelWindow` anchored to the top edge. It uses `Theme.barHeight` and the `quickmuse-bar` layer namespace.
 
 ## Layout
 

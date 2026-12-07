@@ -1,10 +1,10 @@
 # Pickers
 
-Modal overlay panels under `components/pickers/`, each backed by a service.
+Modal overlay panels under `src/components/pickers/`, each backed by a service.
 
 ## Wi-Fi
 
-`WifiPicker.qml` + `services/system/WifiNetworks.qml`
+`WifiPicker.qml` + `src/services/system/WifiNetworks.qml`
 
 - Lists networks with `nmcli device wifi list`.
 - Reads saved connections from NetworkManager.
@@ -15,7 +15,7 @@ Keys: `↑`/`↓`, `Enter`, `Esc`; password field: `Enter` submit, `Esc` back.
 
 ## Bluetooth
 
-`BluetoothPicker.qml` + `services/system/BTDevices.qml`
+`BluetoothPicker.qml` + `src/services/system/BTDevices.qml`
 
 - Lists devices with `bluetoothctl`.
 - Scans for 30 seconds via `timeout 30 bluetoothctl scan on`.
@@ -26,7 +26,7 @@ Keys: `↑`/`↓`, `Enter`, `Esc`.
 
 ## Clipboard
 
-`ClipboardPicker.qml` + `services/system/Clipboard.qml`
+`ClipboardPicker.qml` + `src/services/system/Clipboard.qml`
 
 - Reads history from `cliphist`.
 - Copies an entry through `cliphist decode` + `wl-copy`.
@@ -37,7 +37,7 @@ Keys: `↑`/`↓`, `Enter` copy, `Delete` remove, `Esc`.
 
 ## Wallpaper
 
-`WallpaperPicker.qml`, `WallpaperCard.qml`, and `services/system/Wallpapers.qml`.
+`WallpaperPicker.qml`, `WallpaperCard.qml`, and `src/services/system/Wallpapers.qml`.
 
 - Carousel over images in `~/.config/hypr/wallpapers`.
 - Generates and caches thumbnails under `~/.cache/quickmuse`.

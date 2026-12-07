@@ -1,6 +1,6 @@
 # Services
 
-`services/` is a QML module declared by `services/qmldir`. Components import it with `import "../../services"`; `shell.qml` uses `import "services"`.
+`src/services/` is a QML module declared by `src/services/qmldir`. Components import it with `import "../../services"`; `shell.qml` uses `import "src/services"`.
 
 ## Singletons
 
@@ -36,7 +36,7 @@
 
 ## Registration
 
-Every type must be listed in `services/qmldir`:
+Every type must be listed in `src/services/qmldir`:
 
 ```text
 singleton Theme Theme.qml

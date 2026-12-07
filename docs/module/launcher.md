@@ -1,6 +1,6 @@
 # Launcher
 
-Centered command palette implemented by `components/launcher/Launcher.qml`.
+Centered command palette implemented by `src/components/launcher/Launcher.qml`.
 
 ## Modes
 

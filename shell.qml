@@ -3,18 +3,18 @@
 import Quickshell
 import Quickshell.Io
 import QtQml
-import "services"
+import "src/services"
 
-import "components/bar"
-import "components/notifications"
-import "components/cc"
-import "components/apihub"
-import "components/overlay"
-import "components/launcher"
-import "components/menus"
-import "components/osd"
-import "components/pickers"
-import "components/printsc"
+import "src/components/bar"
+import "src/components/notifications"
+import "src/components/cc"
+import "src/components/apihub"
+import "src/components/overlay"
+import "src/components/launcher"
+import "src/components/menus"
+import "src/components/osd"
+import "src/components/pickers"
+import "src/components/printsc"
 
 ShellRoot {
     id: root

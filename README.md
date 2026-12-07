@@ -104,8 +104,9 @@ sudo pacman -S --needed quickshell cava imagemagick curl \
 ```text
 muse/
 ├── shell.qml          # Quickshell entry point and IPC wiring
-├── components/        # UI surfaces and widgets
-├── services/          # QML service module (see services/qmldir)
+├── src/
+│   ├── components/    # UI surfaces and widgets
+│   └── services/      # QML service module (see src/services/qmldir)
 ├── scripts/           # capture.sh
 ├── assets/            # placeholder cover
 ├── docs/              # Technical documentation
