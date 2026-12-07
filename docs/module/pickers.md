@@ -1,0 +1,51 @@
+# Pickers
+
+Modal overlay panels under `components/pickers/`, each backed by a service.
+
+## Wi-Fi
+
+`WifiPicker.qml` + `services/system/WifiNetworks.qml`
+
+- Lists networks with `nmcli device wifi list`.
+- Reads saved connections from NetworkManager.
+- Connects/disconnects; prompts for a password when the network is secured and not saved.
+- Supports filtering.
+
+Keys: `↑`/`↓`, `Enter`, `Esc`; password field: `Enter` submit, `Esc` back.
+
+## Bluetooth
+
+`BluetoothPicker.qml` + `services/system/BTDevices.qml`
+
+- Lists devices with `bluetoothctl`.
+- Scans for 30 seconds via `timeout 30 bluetoothctl scan on`.
+- Pairs, connects, and disconnects.
+- Supports filtering.
+
+Keys: `↑`/`↓`, `Enter`, `Esc`.
+
+## Clipboard
+
+`ClipboardPicker.qml` + `services/system/Clipboard.qml`
+
+- Reads history from `cliphist`.
+- Copies an entry through `cliphist decode` + `wl-copy`.
+- Deletes single entries.
+- Decodes image entries into `/tmp/quickmuse-clipboard`.
+
+Keys: `↑`/`↓`, `Enter` copy, `Delete` remove, `Esc`.
+
+## Wallpaper
+
+`WallpaperPicker.qml`, `WallpaperCard.qml`, and `services/system/Wallpapers.qml`.
+
+- Carousel over images in `~/.config/hypr/wallpapers`.
+- Generates and caches thumbnails under `~/.cache/quickmuse`.
+- Applies the selected wallpaper with `waypaper`.
+- Preloads nearby cards for smooth navigation.
+
+Keys: `←`/`→`, `Enter` apply, `Esc`.
+
+## IPC
+
+Each picker has its own target: `wifipicker`, `btpicker`, `clipboard`, and `wallpaper`, each with `toggle`, `open`, and `close`.
