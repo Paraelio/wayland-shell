@@ -4,7 +4,7 @@ This page covers the remaining surfaces: OSD, menus, API hub, and capture.
 
 ## OSD
 
-`components/osd/OSDWindow.qml` + `services/system/OSD.qml`
+`src/components/osd/OSDWindow.qml` + `src/services/system/OSD.qml`
 
 - Bottom-center pill showing volume or brightness.
 - Volume changes are detected through `pactl subscribe` and read with `wpctl`.
@@ -14,7 +14,7 @@ This page covers the remaining surfaces: OSD, menus, API hub, and capture.
 
 ## Power menu
 
-`components/menus/PowerMenu.qml`
+`src/components/menus/PowerMenu.qml`
 
 - Actions: lock, suspend, reboot, shutdown, logout, cancel.
 - Reboot and shutdown require a confirmation step.
@@ -23,7 +23,7 @@ This page covers the remaining surfaces: OSD, menus, API hub, and capture.
 
 ## Context menu
 
-`components/menus/ContextMenu.qml`
+`src/components/menus/ContextMenu.qml`
 
 - Three-column action grid: browser, files, music, recording, color picker, Wi-Fi, Bluetooth, power menu, notifications.
 - Each action is an array executed with `Quickshell.execDetached`.
@@ -32,7 +32,7 @@ This page covers the remaining surfaces: OSD, menus, API hub, and capture.
 
 ## API hub
 
-`components/apihub/ApiHub.qml` with `FreeGamesWidget.qml`, `ArxivWidget.qml`, and `EulerWidget.qml`.
+`src/components/apihub/ApiHub.qml` with `FreeGamesWidget.qml`, `ArxivWidget.qml`, and `EulerWidget.qml`.
 
 - Categories: Games, Math, Dev (placeholder).
 - APIs: Free Games, arXiv, Project Euler.
@@ -41,7 +41,7 @@ This page covers the remaining surfaces: OSD, menus, API hub, and capture.
 
 ## Capture
 
-`components/printsc/CapturePopUp.qml` + `services/media/CaptureService.qml`
+`src/components/printsc/CapturePopUp.qml` + `src/services/media/CaptureService.qml`
 
 - `scripts/capture.sh` selects a region with `slurp`, captures it with `grim`, and stores the geometry and image path in `/tmp`.
 - The popup previews the capture and offers save/copy actions.
