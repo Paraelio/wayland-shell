@@ -116,21 +116,41 @@ Row {
     }
 
     
-    property int cpuValue: -1
+   property int cpuValue: -1
+    property var cpuPrevious: null
 
     Process {
         id: cpuProc
         running: true
-        command: ["sh", "-c", "awk '{printf \"%.0f\", $1*100/'$(nproc)'}' /proc/loadavg"]
+        command: ["cat", "/proc/stat"]
+
         stdout: StdioCollector {
             onStreamFinished: {
-                const v = parseInt(text.trim())
-                if (!isNaN(v)) root.cpuValue = v
+                const line = text.trim().split("\n")[0]
+                const values = line.trim().split(/\s+/).slice(1).map(Number)
+
+                if (values.length < 8) return
+
+                const total = values.slice(0, 8).reduce((a, b) => a + b, 0)
+                const idle = values[3]
+
+                if (root.cpuPrevious !== null) {
+                    const deltaTotal = total - root.cpuPrevious.total
+                    const deltaIdle = idle - root.cpuPrevious.idle
+
+                    if (deltaTotal > 0) {
+                        root.cpuValue = Math.round(
+                            100 * (deltaTotal - deltaIdle) / deltaTotal
+                        )
+                    }
+                }
+
+                root.cpuPrevious = { total, idle }
             }
         }
     }
     Timer {
-        interval: 5000; running: true; repeat: true; triggeredOnStart: true
+        interval: 1000; running: true; repeat: true; triggeredOnStart: true
         onTriggered: cpuProc.running = true
     }
 
