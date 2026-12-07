@@ -4,7 +4,7 @@ Notification handling is split between the `Notifs` service and two surfaces.
 
 ## Service
 
-`services/media/Notifs.qml` is a singleton that owns a Quickshell `NotificationServer`:
+`src/services/media/Notifs.qml` is a singleton that owns a Quickshell `NotificationServer`:
 
 - Tracks active notifications.
 - Keeps a history (up to 100 entries).
