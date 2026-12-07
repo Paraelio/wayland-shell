@@ -1,8 +1,8 @@
+import "../../services"
 import QtQuick
 import Quickshell
-import Quickshell.Wayland
 import Quickshell.Services.Mpris
-import "../../services"
+import Quickshell.Wayland
 
 PanelWindow {
     id: root
@@ -10,61 +10,81 @@ PanelWindow {
     signal notificationRequested()
     signal wifiPickRequested()
     signal bluetoothPickRequested()
-    signal powerMenuRequested() 
+    signal powerMenuRequested()
 
-    anchors { top: true; left: true; right: true }
     implicitHeight: Theme.barHeight
     color: "transparent"
     exclusionMode: ExclusionMode.Auto
     WlrLayershell.layer: WlrLayer.Top
     WlrLayershell.namespace: "quickmuse-bar"
 
-    
+    anchors {
+        top: true
+        left: true
+        right: true
+    }
+
     BarMusicWidget {
+        visible: MprisBridge.hasPlayer
+        player: MprisBridge.player
+
         anchors {
             top: parent.top
             topMargin: Theme.barMargin
             left: parent.left
             leftMargin: Theme.barEdgeMargin
         }
-        visible: MprisBridge.hasPlayer
-        player: MprisBridge.player
+
     }
 
-    
     BarPill {
+        hPadding: Math.round(10 * Theme.barScale)
+        spacing: Math.round(4 * Theme.barScale)
+
         anchors {
             top: parent.top
             topMargin: Theme.barMargin
             horizontalCenter: parent.horizontalCenter
-            horizontalCenterOffset: -parent.width * 0.04 
+            horizontalCenterOffset: -parent.width * 0.04
         }
-        hPadding: Math.round(10 * Theme.barScale)
-        spacing: Math.round(4 * Theme.barScale)
 
-        BarWorkspaces { }
+        BarWorkspaces {
+        }
+
     }
 
-    
     Row {
+        spacing: Theme.barGap
+
         anchors {
             top: parent.top
             topMargin: Theme.barMargin
             right: parent.right
             rightMargin: Theme.barEdgeMargin
         }
-        spacing: Theme.barGap
 
-        BarPill { BarClock { } }
+        BarPill {
+            BarClock {
+            }
 
-        BarPill { island: true; BarSystem { } }
+        }
 
         BarPill {
             island: true
+
+            BarSystem {
+            }
+
+        }
+
+        BarPill {
+            island: true
+
             BarConnect {
                 onWifiPickRequested: root.wifiPickRequested()
                 onBluetoothPickRequested: root.bluetoothPickRequested()
             }
+
         }
 
         BarPill {
@@ -72,13 +92,18 @@ PanelWindow {
                 onClicked: root.notificationRequested()
                 onRightClicked: Notifs.toggleDnd()
             }
+
         }
 
         BarPill {
             hPadding: Math.round(8 * Theme.barScale)
+
             BarPowerButton {
-                onClicked: root.powerMenuRequested() 
+                onClicked: root.powerMenuRequested()
             }
+
         }
+
     }
+
 }
