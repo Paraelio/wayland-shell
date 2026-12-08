@@ -5,7 +5,8 @@
     "externalPalettePath": "~/.cache/wal/colors.json",
     "fontFamily": "",
     "fontScale": 1.25,
-    "barScale": 1.25
+    "barScale": 1.25,
+    "transitionDuration": 500
   },
   "modules": {
     "bar": true,
@@ -27,7 +28,9 @@
   },
   "wallpaper": {
     "directory": "~/Pictures/Wallpapers",
-    "applyCommand": ""
+    "applyCommand": "",
+    "applyCommandPhase": "transition",
+    "transitionDuration": 720
   },
   "media": {
     "playerDesktopEntry": ""
