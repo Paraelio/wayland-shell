@@ -129,4 +129,5 @@ history.
 
 ## License
 
-MIT.
+MIT. See [LICENSE](LICENSE); third-party components are listed in
+[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
