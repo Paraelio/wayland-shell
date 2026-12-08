@@ -7,17 +7,24 @@ import "."
 QtObject {
     id: root
 
-    // The shipped palette below is the default. An external palette file
-    // (pywal or any JSON with the same shape) is entirely optional.
+    // The shipped palette below is the default. An explicitly configured
+    // palette wins; otherwise pywal's palette is picked up when it exists.
+    // Any JSON with the same shape works, so pywal is optional, not required.
+    readonly property string pywalPath:
+        Quickshell.env("HOME") + "/.cache/wal/colors.json"
     readonly property string path: Config.theme.externalPalettePath.length > 0
                                      ? Config.expandPath(Config.theme.externalPalettePath)
-                                     : ""
+                                     : pywalPath
 
-    
     property FileView file: FileView {
         path: root.path
         watchChanges: true
+        printErrors: false
         onFileChanged: reload()
+        onLoadFailed: (error) => {
+            if (error !== FileViewError.FileNotFound)
+                console.warn("[Colors] palette load failed", FileViewError.toString(error))
+        }
     }
 
     
