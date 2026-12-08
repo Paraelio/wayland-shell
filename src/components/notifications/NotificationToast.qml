@@ -10,22 +10,10 @@ Rectangle {
 
     property var notification: null
 
-    // ===== Heurística para identificar WhatsApp via LibreWolf =====
-    readonly property bool isWhatsApp: {
-        if (!notification) return false
-        
-        const app = (notification.appName || "").toLowerCase()
-        const title = (notification.summary || "").toLowerCase()
-        const body = (notification.body || "").toLowerCase()
-        
-        return (app.includes("librewolf") || app.includes("firefox")) && 
-               (title.includes("whatsapp") || body.includes("whatsapp") || title.includes("mensagem") || !!notification.image)
-    }
-
     width: 340
     height: mainColumn.implicitHeight + 24
     radius: 16
-    color: isWhatsApp ? "#111b15" : Theme.pill 
+    color: Theme.pill
     border.width: 2
     border.color: Theme.pillBorder 
 
@@ -45,7 +33,7 @@ Rectangle {
             id: normalImage
             width: parent.width
             height: visible ? 160 : 0
-            visible: !root.isWhatsApp && status === Image.Ready
+            visible: status === Image.Ready
             source: root.notification?.image || ""
             fillMode: Image.PreserveAspectCrop
             asynchronous: true
@@ -68,38 +56,8 @@ Rectangle {
             width: parent.width
             spacing: 12
 
-            Item {
-                id: avatarContainer
-                width: 48
-                height: 48
-                visible: root.isWhatsApp && avatarImage.status === Image.Ready
-                anchors.top: parent.top
-                
-                Image {
-                    id: avatarImage
-                    anchors.fill: parent
-                    source: root.notification?.image || ""
-                    fillMode: Image.PreserveAspectCrop
-                    asynchronous: true
-                    
-                    layer.enabled: true
-                    layer.effect: MultiEffect {
-                        maskEnabled: true
-                        maskSource: avatarMask
-                    }
-                }
-                
-                Rectangle {
-                    id: avatarMask
-                    anchors.fill: parent
-                    radius: 8
-                    visible: false
-                    layer.enabled: true
-                }
-            }
-
             Column {
-                width: parent.width - (avatarContainer.visible ? avatarContainer.width + parent.spacing : 0)
+                width: parent.width
                 spacing: 6
 
                 Row {
@@ -110,24 +68,12 @@ Rectangle {
                         width: 16
                         height: 16
                         source: IconSource.resolve(root.notification?.appIcon)
-                        visible: !root.isWhatsApp && source.toString().length > 0
-                    }
-                    Image {
-                        width: 16
-                        height: 16
-                        source: root.isWhatsApp 
-                                ? "file://" + Quickshell.env("HOME") + "/.local/share/icons/Whatsapp/32x32.webp" 
-                                : ""
-                        visible: root.isWhatsApp && status === Image.Ready
-                        fillMode: Image.PreserveAspectFit
-                        asynchronous: true
+                        visible: source.toString().length > 0
                     }
 
                     Text {
-                        text: root.isWhatsApp 
-                              ? "WhatsApp" 
-                              : (root.notification?.appName || "Notificação")
-                        color: root.isWhatsApp ? "#25D366" : Theme.alpha(Theme.text, 0.7)
+                        text: root.notification?.appName || "Notificação"
+                        color: Theme.alpha(Theme.text, 0.7)
                         font.family: "Noto Sans"
                         font.pixelSize: 12
                         font.weight: Font.DemiBold
