@@ -9,7 +9,7 @@ TestCase {
 
     ColorExtractor {
         id: extractor
-        source: "file:///home/reinhack/.config/quickshell/muse/assets/placeholder.png"
+        source: Qt.resolvedUrl("../../assets/placeholder.png")
     }
 
     function test_extracts_without_external_tools() {
