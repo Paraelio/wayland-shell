@@ -1,7 +1,4 @@
 import QtQuick
-import Quickshell
-import Quickshell.Hyprland
-import Quickshell.Io
 import "../../services"
 
 Row {
@@ -10,18 +7,11 @@ Row {
     property var player: null
     property string coverSource: ""
 
-    property string ytmBin: Quickshell.env("HOME") + "/Projects/ytm-player/.venv/bin/ytm"
-    property string ytmWindowClass: "com.reinhack.ytm"
-    property string shuffleShortcutMod: "CTRL"
-    property string shuffleShortcutKey: "S"
-
     readonly property bool hasPlayer: player !== null
     readonly property bool canPrevious: hasPlayer && (player.canGoPrevious || player.canControl)
     readonly property bool canNext: hasPlayer && (player.canGoNext || player.canControl)
-    readonly property bool canShuffle: hasPlayer
-    readonly property bool shuffleEnabled: ytmShuffleEnabled
-
-    property bool ytmShuffleEnabled: false
+    readonly property bool canShuffle: hasPlayer && MprisBridge.shuffleSupported
+    readonly property bool shuffleEnabled: MprisBridge.shuffleEnabled
 
     property int focusedIndex: 2
     readonly property int buttonCount: 5
@@ -60,43 +50,6 @@ Row {
         }
     }
 
-    Process {
-        id: shuffleReadProc
-        running: false
-        command: [bar.ytmBin, "status"]
-        stdout: StdioCollector {
-            onStreamFinished: {
-                try {
-                    const s = JSON.parse(text || "{}")
-                    if (typeof s.shuffle === "boolean")
-                        bar.ytmShuffleEnabled = s.shuffle
-                } catch (e) {}
-            }
-        }
-    }
-
-    function toggleShuffleShortcut(): void {
-        Hyprland.dispatch("sendshortcut "
-            + bar.shuffleShortcutMod + ", " + bar.shuffleShortcutKey
-            + ", class:^(" + bar.ytmWindowClass + ")$")
-        shuffleRefreshTimer.restart()
-    }
-
-    Timer {
-        id: shuffleRefreshTimer
-        interval: 400
-        onTriggered: shuffleReadProc.running = true
-    }
-
-    Timer {
-        interval: 4000
-        running: true
-        repeat: true
-        triggeredOnStart: true
-        onTriggered: shuffleReadProc.running = true
-    }
-
-    
     function playPause(): void { MprisBridge.togglePlay() }
     function next(): void      { MprisBridge.next() }
     function previous(): void  { MprisBridge.previous() }
@@ -106,15 +59,13 @@ Row {
             toast("No active player")
             return
         }
-
-        if (player.shuffleSupported === true && player.canControl) {
-            player.shuffle = !player.shuffle
-            toast(player.shuffle ? "Shuffle enabled" : "Shuffle disabled")
+        if (!MprisBridge.shuffleSupported) {
+            toast("Shuffle is not supported by this player")
             return
         }
-
-        toggleShuffleShortcut()
-        toast("Toggling shuffle...")
+        const next = !MprisBridge.shuffleEnabled
+        MprisBridge.toggleShuffle()
+        toast(next ? "Shuffle enabled" : "Shuffle disabled")
     }
 
     Item {

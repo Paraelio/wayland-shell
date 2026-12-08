@@ -14,7 +14,8 @@ QtObject {
     readonly property var tools: [
         "cava", "magick", "cliphist", "wl-copy", "wl-paste", "grim", "slurp",
         "wf-recorder", "hyprlock", "swaylock", "brightnessctl",
-        "canberra-gtk-play", "paplay", "powerprofilesctl", "kalker", "fd", "waypaper"
+        "canberra-gtk-play", "paplay", "powerprofilesctl",
+        "xdg-terminal-exec", "foot", "kitty", "alacritty", "wezterm"
     ]
 
     property var detected: ({})
@@ -43,9 +44,6 @@ QtObject {
     readonly property bool canberra: has("canberra-gtk-play")
     readonly property bool paplay: has("paplay")
     readonly property bool powerProfiles: has("powerprofilesctl")
-    readonly property bool kalker: has("kalker")
-    readonly property bool fd: has("fd")
-    readonly property bool waypaper: has("waypaper")
 
     readonly property bool clipboardAvailable: cliphist && wlCopy
     readonly property bool screenshotAvailable: grim && slurp

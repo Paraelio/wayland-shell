@@ -8,15 +8,16 @@ Centered command palette implemented by `src/components/launcher/Launcher.qml`.
 |-------|------|---------|
 | *(empty or text)* | Application search | `Apps.search()` |
 | `/`, `~`, `file://` | File search | `FileSearch.search()` |
-| `=` | Calculator | `kalker` |
+| `=` | Calculator | built-in `src/lib/expression.js` |
 | `>` | Command runner | `ShellHistory.search()` |
 
 ## Behavior
 
 - Application search uses subsequence scoring over desktop entries.
-- File search debounces input before querying the filesystem.
-- Calculator shows the result and copies it to the clipboard with `wl-copy` on `Enter`.
-- Command mode lists shell history; `Shift+Enter` runs the command in `ghostty`, otherwise it runs in the background and posts the output with `notify-send`.
+- File search debounces input and runs `find` with an explicit argument list (no shell).
+- Calculator evaluates locally without `eval()` and copies the result to the clipboard with `wl-copy` on `Enter`.
+- Command mode lists the shell's own history plus `$HISTFILE` when set; `Shift+Enter` runs the command in a resolved terminal, otherwise it runs in the background and posts the output through the internal notification channel.
+- Executed commands are recorded in `$XDG_STATE_HOME/quickmuse/launcher-history.json`.
 - Clicking a result activates it; hovering updates the selection.
 
 ## Keys
@@ -32,9 +33,8 @@ Centered command palette implemented by `src/components/launcher/Launcher.qml`.
 ## Dependencies
 
 - `xdg-open` for files.
-- `kalker` for calculator mode.
-- `ghostty` for terminal commands.
-- `wl-copy` and `notify-send` for output handling.
+- `wl-copy` for copying calculator results.
+- A terminal for terminal mode: `xdg-terminal-exec`, `$TERMINAL`, or one of `foot`, `kitty`, `alacritty`, `wezterm`.
 
 ## IPC
 

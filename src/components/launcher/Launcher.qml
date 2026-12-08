@@ -5,6 +5,8 @@ import Quickshell.Wayland
 import Quickshell.Io
 import QtQuick.Effects
 import "../../services"
+import "../../lib/expression.js" as Expression
+import "../../lib/terminal.js" as Terminal
 
 PanelWindow {
     id: root
@@ -67,8 +69,7 @@ PanelWindow {
             calcResult = ""
             calcError = ""
             selectedIndex = -1
-            if (calcExpression.length > 0) calcDebounce.restart()
-            else calcProc.running = false
+            evaluateCalc()
         } 
         else if (fileMode) {
             results = []
@@ -94,9 +95,28 @@ PanelWindow {
         resultsList.positionViewAtIndex(0, ListView.Beginning)
     }
 
+    function evaluateCalc(): void {
+        if (calcExpression.length === 0) {
+            calcResult = ""
+            calcError = ""
+            return
+        }
+        const result = Expression.evaluate(calcExpression)
+        calcResult = result.ok ? result.value : ""
+        calcError = result.ok ? "" : result.error
+    }
+
     function executeScript(cmd, inTerminal) {
+        ShellHistory.record(cmd)
         if (inTerminal) {
-            Quickshell.execDetached(["ghostty", "-e", "sh", "-c", cmd + "; exec zsh"])
+            const command = Terminal.resolve(Capabilities.detected,
+                { "TERMINAL": Quickshell.env("TERMINAL"), "SHELL": Quickshell.env("SHELL") },
+                cmd)
+            if (command.length === 0) {
+                Notifs.notify("No terminal found", "Set $TERMINAL or install a terminal.", "utilities-terminal")
+            } else {
+                Quickshell.execDetached(command)
+            }
         } else {
             bgRunner._cmdName = cmd
             bgRunner.command = ["sh", "-c", cmd + " 2>&1"]
@@ -167,47 +187,9 @@ PanelWindow {
     }
 
     Timer {
-        id: calcDebounce
-        interval: 150
-        onTriggered: {
-            if (root.calcExpression.length > 0) {
-                if (calcProc.running) calcProc.running = false
-                calcProc.command = ["kalker", root.calcExpression]
-                calcProc.running = true
-            }
-        }
-    }
-
-    Timer {
         id: fileDebounce
         interval: 100
         onTriggered: FileSearch.search(root.query)
-    }
-
-    Process {
-        id: calcProc
-        running: false
-        command: []
-        stdout: StdioCollector {
-            onStreamFinished: {
-                let out = text.trim()
-                if (out.startsWith("= ")) out = out.substring(2)
-                else if (out.startsWith("=")) out = out.substring(1)
-                
-                if (out.length > 0) {
-                    root.calcResult = out
-                    root.calcError = ""
-                }
-            }
-        }
-        stderr: StdioCollector {
-            onStreamFinished: {
-                const err = text.trim()
-                if (err.length > 0) {
-                    root.calcError = err.split("\n")[0]
-                }
-            }
-        }
     }
 
     Process {

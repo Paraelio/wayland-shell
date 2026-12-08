@@ -55,7 +55,7 @@ There is no backend service. QML `Process` objects invoke system tools directly 
 
 Consequences:
 
-- `Process` does not inherit shell aliases. Binaries must be on `PATH` or referenced by absolute path (for example `ytmBin`).
+- `Process` does not inherit shell aliases. Binaries must be on `PATH` or referenced by absolute path.
 - A missing tool usually fails silently or leaves the affected widget empty.
 - State is kept in QML properties, with small JSON caches on disk for lyrics, colors, last-played tracks, and wallpaper thumbnails.
 

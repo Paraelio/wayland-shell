@@ -2,6 +2,7 @@ pragma Singleton
 import QtQuick
 import Quickshell
 import Quickshell.Io
+import "../../lib/search.js" as SearchLib
 
 QtObject {
     id: root
@@ -10,9 +11,8 @@ QtObject {
     property bool searching: false
 
     function search(query) {
-        if (searchProc.running) {
+        if (searchProc.running)
             searchProc.running = false
-        }
 
         let dir = ""
         let term = ""
@@ -26,16 +26,15 @@ QtObject {
             term = parts.pop()
             dir = parts.join("/") || "/"
         } else if (query.startsWith("file://")) {
-            
-            const realPath = query.substring(7)
-            search(realPath)
+            search(query.substring(7))
             return
         }
 
         if (dir === "") dir = Quickshell.env("HOME")
         if (dir === "") dir = "/"
-        searchProc.command = ["sh", "-c", 
-            "fd --color=never --max-results 40 --absolute-path '" + term + "' '" + dir + "' 2>/dev/null"]
+
+        // Explicit argv: user input never reaches a shell.
+        searchProc.command = SearchLib.buildFindArgs(dir, term, 3)
         searching = true
         searchProc.running = true
     }
@@ -44,19 +43,10 @@ QtObject {
         running: false
         stdout: StdioCollector {
             onStreamFinished: {
-                const lines = text.split("\n").filter(l => l.length > 0)
-                const out = []
-                for (let i = 0; i < lines.length; i++) {
-                    out.push({
-                        path: lines[i],
-                        name: lines[i].split("/").pop() || lines[i],
-                        isFile: true
-                    })
-                }
-                root.results = out
+                root.results = SearchLib.parseFindOutput(text, 40)
                 root.searching = false
             }
         }
-        onExited: searching = false
+        onExited: root.searching = false
     }
 }

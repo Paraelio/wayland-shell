@@ -2,51 +2,102 @@ pragma Singleton
 import QtQuick
 import Quickshell
 import Quickshell.Io
+import "../../services"
 
 QtObject {
     id: root
 
-    property var history: []
+    property var shellHistory: []
+    property var ownHistory: []
     property bool loaded: false
 
+    readonly property var history: ownHistory.concat(shellHistory)
+    readonly property string ownPath: Config.paths.stateDir + "/launcher-history.json"
+
     function load() {
-        if (loaded || proc.running) return
-        proc.running = true
+        if (loaded)
+            return
+        loaded = true
+
+        if (store.path.length === 0 && Config.paths.stateDir.length > 0) {
+            initProc.command = ["mkdir", "-p", Config.paths.stateDir]
+            initProc.running = true
+        }
+
+        const histFile = Quickshell.env("HISTFILE")
+        if (histFile && histFile.length > 0 && !histProc.running) {
+            // Fixed pipeline; the history path is passed as a positional argument.
+            histProc.command = ["sh", "-c",
+                "sed 's/^: [0-9]*:[0-9]*;//' \"$1\" | grep -v '^ ' | tac | head -n 5000",
+                "quickmuse-history", histFile]
+            histProc.running = true
+        }
+    }
+
+    function record(command) {
+        if (!command || command.length === 0)
+            return
+        const next = ownHistory.filter(c => c !== command)
+        next.unshift(command)
+        ownHistory = next.slice(0, Config.launcher.maxHistory)
+        if (store.path.length > 0)
+            store.setText(JSON.stringify(ownHistory))
     }
 
     function search(query) {
-        if (!loaded) return []
-        
+        if (!loaded)
+            return []
+
         const q = (query || "").toLowerCase().trim()
-        if (q.length === 0) return history.slice(0, 50)
+        if (q.length === 0)
+            return history.slice(0, 50)
 
         const results = []
         const seen = new Set()
-        
+
         for (let i = 0; i < history.length; i++) {
             const cmd = history[i]
             if (cmd.toLowerCase().includes(q) && !seen.has(cmd)) {
                 results.push(cmd)
                 seen.add(cmd)
-                if (results.length >= 50) break
+                if (results.length >= 50)
+                    break
             }
         }
         return results
     }
 
-    property Process proc: Process {
+    property Process initProc: Process {
         running: false
-        command: ["sh", "-c", 
-            "if [ -f ~/.zsh_history ]; then " +
-            "  sed 's/^: [0-9]*:[0-9]*;//' ~/.zsh_history | grep -v '^ ' | tac | head -n 5000; " +
-            "elif [ -f ~/.bash_history ]; then " +
-            "  tac ~/.bash_history | head -n 5000; " +
-            "fi"]
+        onExited: (code) => {
+            if (code === 0)
+                store.path = root.ownPath
+        }
+    }
+
+    property FileView store: FileView {
+        id: store
+        path: ""
+        printErrors: false
+        onLoaded: {
+            try {
+                const data = JSON.parse(text() || "[]")
+                root.ownHistory = Array.isArray(data) ? data : []
+            } catch (e) {
+                root.ownHistory = []
+            }
+        }
+        onLoadFailed: (error) => {
+            if (error !== FileViewError.FileNotFound)
+                console.warn("[history] load failed", FileViewError.toString(error))
+        }
+    }
+
+    property Process histProc: Process {
+        running: false
         stdout: StdioCollector {
             onStreamFinished: {
-                const lines = text.split("\n").filter(l => l.trim().length > 0)
-                root.history = lines
-                root.loaded = true
+                root.shellHistory = text.split("\n").filter(l => l.trim().length > 0)
             }
         }
     }

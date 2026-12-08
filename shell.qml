@@ -1,11 +1,11 @@
 
-//@ pragma IconTheme Papirus-Dark
 import Quickshell
 import Quickshell.Io
 import QtQml
 import "src/services"
 
 import "src/components/bar"
+import "src/components/background"
 import "src/components/notifications"
 import "src/components/cc"
 import "src/components/apihub"
@@ -326,6 +326,8 @@ ShellRoot {
             visible: false
         }
     }
+
+    WallpaperWindow { }
 
     BarWindow {
         onNotificationRequested:

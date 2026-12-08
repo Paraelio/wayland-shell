@@ -76,17 +76,27 @@ QtObject {
         adapter.wasPlaying = state.wasPlaying
     }
 
-    // Defer writes to the next event loop turn so they never overlap a FileView load.
+    // Coalesce position updates into at most one write per second.
+    property Timer flushTimer: Timer {
+        interval: 1000
+        onTriggered: {
+            root._flushQueued = false
+            if (view.path.length > 0)
+                view.writeAdapter()
+        }
+    }
+
     function scheduleFlush() {
         if (root._flushQueued)
             return
 
         root._flushQueued = true
-        Qt.callLater(() => {
-            root._flushQueued = false
-            if (view.path.length > 0)
-                view.writeAdapter()
-        })
+        flushTimer.restart()
+    }
+
+    Component.onDestruction: {
+        if (view.path.length > 0)
+            view.writeAdapter()
     }
 
     function markReady() {

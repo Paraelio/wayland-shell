@@ -35,64 +35,45 @@ rules are in `src/lib/config.js`.
 
 Audio, Bluetooth, networking, power profiles and Hyprland dispatch use Quickshell's native `Pipewire`, `Bluetooth`, `Networking`, `UPower` and `Hyprland` modules. No `pactl`, `wpctl`, `nmcli`, `bluetoothctl` or `hyprctl` process is spawned by the shell.
 
-CLI tools remain only where there is no native API: `cava` (spectrum), ImageMagick (palette and thumbnails), capture tools, `cliphist`/`wl-clipboard`, `brightnessctl`, `waypaper`, `kalker`, `fd`, and the ytm-player binary.
+CLI tools remain only where there is no native API: `cava` (spectrum), ImageMagick (cover palette), capture tools, `cliphist`/`wl-clipboard` and `brightnessctl`.
 
 ## Colors and theme
 
-- `src/services/Colors.qml` reads the palette from `theme.externalPalettePath`
-  when set, otherwise pywal's `~/.cache/wal/colors.json`. If neither exists, it
-  falls back to built-in defaults.
+- `src/services/Colors.qml` ships a default palette. If `theme.externalPalettePath`
+  is set, it reads that JSON file instead (pywal or any file with the same shape).
 - `src/services/Theme.qml` centralizes fonts, Nerd Font glyphs, sizes, and semantic colors. `fontScale` and `barScale` control density; both default to `1.25`.
-- The shell requests the Papirus-Dark icon theme with `//@ pragma IconTheme Papirus-Dark` in `shell.qml`.
-- Text uses FiraCode Nerd Font Propo for glyphs and Noto Sans for prose.
+- `theme.fontFamily` overrides the glyph font; the fallback is FiraCode Nerd Font Propo.
+- The shell uses the system icon theme through `Quickshell.iconPath()`; no icon theme is forced.
+- Text uses the configured glyph font and Noto Sans for prose.
 
 ## CAVA
 
-Two separate CAVA configs are used:
+CAVA is optional. Two configs ship with the project:
 
 | Config | Consumer | Bars |
 |--------|----------|------|
-| `~/.config/cava/quickshell.ini` | `src/components/overlay/CavaRing.qml` | 64 |
-| `~/.config/cava/quickmuse-bar.ini` | `src/components/overlay/MiniCava.qml` | 16 |
+| `assets/cava/quickshell.ini` | `src/components/overlay/CavaRing.qml` | 64 |
+| `assets/cava/quickmuse-bar.ini` | `src/components/overlay/MiniCava.qml` | 16 |
 
-Both configs must produce raw ASCII frames with values separated by `;` in the 0–100 range. Minimal example:
-
-```ini
-[general]
-bars = 64
-framerate = 60
-sensitivity = 100
-
-[output]
-method = raw
-raw_target = /dev/stdout
-data_format = ascii
-ascii_max_range = 100
-
-[input]
-method = pipewire
-source = auto
-```
-
-Set `bars = 16` in `quickmuse-bar.ini`. If the visualizer stays flat, run `cava -p <config>` in a terminal and adjust `[input] source` (inspect nodes with `pw-cli ls Node`).
+No file in `~/.config/cava` is required. Both configs produce raw ASCII frames with values separated by `;` in the 0–100 range. Tune `sensitivity` or `[input] source` in the bundled files if the visualizer stays flat (inspect nodes with `pw-cli ls Node`).
 
 ## Music integration
 
-- `src/components/overlay/ControlBar.qml` and `QueuePopup.qml` define `ytmBin`, the ytm-player executable.
-- `src/services/media/MprisBridge.qml` defines `startScript` (`~/.config/hypr/scripts/start_ytm.sh`) for launching the player.
-- Shuffle is toggled through `hyprctl dispatch sendshortcut` using `ytmWindowClass` (`com.reinhack.ytm` by default), because ytm-player does not expose shuffle over MPRIS.
-- Queue navigation runs `ytm queue`, `ytm status`, and `ytm play-index`.
-
-These paths and the window class are machine-specific.
+- `src/services/media/MprisBridge.qml` uses the generic Quickshell MPRIS API. Any MPRIS player is treated equally.
+- No player is required or launched by the shell. Play/pause/next/previous and metadata are enabled by the player's MPRIS capabilities.
+- Shuffle is available only when the player exposes `shuffleSupported`.
+- Queue browsing is not implemented because MPRIS does not expose a portable queue; the queue popup explains this instead of depending on a specific player.
+- `LastPlayed` restores the last track's metadata when no player is active; its writes are coalesced.
 
 ## Wallpapers
 
-`src/services/system/Wallpapers.qml`:
+`src/services/system/Wallpapers.qml` and `src/components/background/WallpaperWindow.qml`:
 
-- Lists images from `~/.config/hypr/wallpapers`.
-- Generates 440×248 thumbnails under `$XDG_CACHE_HOME/quickmuse/wallpaper-thumbs-v440`.
-- Reads the current wallpaper from `~/.config/waypaper/config.ini`.
-- Applies the selection with `waypaper --wallpaper <path>`.
+- List images from `wallpaper.directory`, defaulting to `$XDG_PICTURES_DIR/Wallpapers`.
+- Show the selected image on a background layer-shell surface.
+- Persist the applied wallpaper in `$XDG_STATE_HOME/quickmuse/wallpaper.json`.
+- Optionally delegate application to `wallpaper.applyCommand`, which receives the path as `$1`.
+- Thumbnails are rendered by Qt at display size; no thumbnail cache is generated.
 
 ## Capture
 
@@ -108,25 +89,18 @@ These paths and the window class are machine-specific.
 
 ## Persistent state
 
-- Last played track: `$XDG_STATE_HOME/quickmuse/last-played.json` (default `~/.local/state/quickmuse`).
-- Wallpaper thumbnails: `$XDG_CACHE_HOME/quickmuse`.
+- Last played track: `$XDG_STATE_HOME/quickmuse/last-played.json`.
+- Launcher command history: `$XDG_STATE_HOME/quickmuse/launcher-history.json`.
+- Applied wallpaper: `$XDG_STATE_HOME/quickmuse/wallpaper.json`.
 - Lyrics and cover colors are cached in memory per session.
 
 ## External scripts
 
-Several actions call scripts outside this repository:
-
-- `~/.config/waybar/scripts/performance-status.sh`
-- `~/.config/waybar/scripts/performance-cycle.sh`
-- `~/.config/waybar/scripts/bluetooth-toggle.sh`
-- `~/.config/waybar/scripts/powermenu.sh`
-- `~/.config/hypr/scripts/start_ytm.sh`
-
-If a script is missing, the corresponding action is empty or falls back to a direct command where the QML defines one.
+No external script is required. `wallpaper.applyCommand` is an optional user-provided command, and the launcher runs commands only when the user explicitly asks for them.
 
 ## API sources
 
-- GitHub contributions: `GitHubService` queries `github-contributions-api.jogruber.de` for the configured username (`caetanoag` by default).
+- GitHub contributions: `GitHubService` queries `github-contributions-api.jogruber.de` for `modules.gitHubContributions` (empty by default, which hides the calendar).
 - Free games: `FreeGames` queries the GamerPower API.
 - arXiv: `ArxivService` queries the arXiv Atom API for the configured category (`math.AG` by default).
 - Project Euler: `EulerService` fetches a random problem page.
