@@ -12,7 +12,10 @@ QtObject {
     }
 
     
-    readonly property string nerdFont: "FiraCode Nerd Font Propo"
+    readonly property string nerdFont:
+        Config.theme.fontFamily.length > 0
+        ? Config.theme.fontFamily
+        : "FiraCode Nerd Font Propo"
 
     
         
