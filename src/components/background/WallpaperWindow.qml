@@ -92,6 +92,7 @@ PanelWindow {
         loadTimer.stop()
         phase = "fading"
         fadeAnimation.restart()
+        Wallpapers.markTransitionStarted(loadingPath)
     }
 
     function maybeFailLoad() {
@@ -182,7 +183,7 @@ PanelWindow {
         property: "opacity"
         from: 0
         to: 1
-        duration: 720
+        duration: Wallpapers.crossfadeDuration
         easing.type: Easing.InOutQuad
         onFinished: root.finishFade()
     }
