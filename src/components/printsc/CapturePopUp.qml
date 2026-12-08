@@ -131,7 +131,7 @@ Item {
                             spacing: 8
 
                             Rectangle {
-                                width: 36; height: 36; radius: 8
+                                Layout.preferredWidth: 36; Layout.preferredHeight: 36; radius: 8
                                 color: CaptureService.micEnabled ? Theme.alpha(Theme.text, 0.15) : "transparent"
                                 border.width: 1
                                 border.color: CaptureService.micEnabled ? Theme.text : Theme.alpha(Theme.text, 0.2)
@@ -140,7 +140,7 @@ Item {
                             }
 
                             Rectangle {
-                                width: 36; height: 36; radius: 8
+                                Layout.preferredWidth: 36; Layout.preferredHeight: 36; radius: 8
                                 color: CaptureService.sysAudioEnabled ? Theme.alpha(Theme.text, 0.15) : "transparent"
                                 border.width: 1
                                 border.color: CaptureService.sysAudioEnabled ? Theme.text : Theme.alpha(Theme.text, 0.2)
@@ -149,7 +149,7 @@ Item {
                             }
 
                             Rectangle {
-                                width: 36; height: 36; radius: 8
+                                Layout.preferredWidth: 36; Layout.preferredHeight: 36; radius: 8
                                 color: CaptureService.mouseEnabled ? Theme.alpha(Theme.text, 0.15) : "transparent"
                                 border.width: 1
                                 border.color: CaptureService.mouseEnabled ? Theme.text : Theme.alpha(Theme.text, 0.2)
@@ -158,7 +158,7 @@ Item {
                             }
                         }
 
-                        Rectangle { width: 1; height: 24; color: Theme.alpha(Theme.text, 0.15) }
+                        Rectangle { Layout.preferredWidth: 1; Layout.preferredHeight: 24; color: Theme.alpha(Theme.text, 0.15) }
 
                         Rectangle {
                             Layout.preferredWidth: 110
@@ -221,7 +221,7 @@ Item {
                     spacing: 12
 
                     Rectangle {
-                        width: 12; height: 12; radius: 6
+                        Layout.preferredWidth: 12; Layout.preferredHeight: 12; radius: 6
                         color: Theme.red
                         
                         SequentialAnimation on opacity {
@@ -241,7 +241,7 @@ Item {
                     }
 
                     Rectangle {
-                        width: 32; height: 32; radius: 16
+                        Layout.preferredWidth: 32; Layout.preferredHeight: 32; radius: 16
                         color: stopHover.hovered ? Theme.red : Theme.alpha(Theme.red, 0.2)
                         
                         Text {

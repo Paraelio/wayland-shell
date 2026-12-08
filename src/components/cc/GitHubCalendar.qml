@@ -60,7 +60,7 @@ Item {
                                 if (hovered && dayData) {
                                     root.hoveredDay = dayData
                                     // Pega a posição absoluta do mouse na janela
-                                    var pos = root.mapToItem(null, point.position.x, point.position.y)
+                                    const pos = root.mapToItem(null, point.position.x, point.position.y)
                                     root.hoverPos = pos
                                 } else if (!hovered && root.hoveredDay === dayData) {
                                     root.hoveredDay = null

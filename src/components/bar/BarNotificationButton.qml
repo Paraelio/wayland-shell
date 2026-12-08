@@ -46,8 +46,8 @@ Rectangle {
 
     TapHandler {
         acceptedButtons: Qt.LeftButton | Qt.RightButton
-        onTapped: (event) => {
-            if (event.button === Qt.RightButton)
+        onTapped: (eventPoint, button) => {
+            if (button === Qt.RightButton)
                 root.rightClicked()
             else
                 root.clicked()

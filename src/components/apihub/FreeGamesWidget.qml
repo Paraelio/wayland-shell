@@ -62,8 +62,8 @@ ListView {
             }
             Rectangle {
                 id: imgMask
-                width: 150
-                height: 90
+                Layout.preferredWidth: 150
+                Layout.preferredHeight: 90
                 radius: 8
                 visible: false
                 layer.enabled: true
@@ -100,8 +100,8 @@ ListView {
 
                     Rectangle {
                         visible: modelData.worth !== "N/A"
-                        width: worthText.implicitWidth + 12
-                        height: 20
+                        Layout.preferredWidth: worthText.implicitWidth + 12
+                        Layout.preferredHeight: 20
                         radius: 4
                         color: Theme.alpha(Theme.green, 0.2)
                         
