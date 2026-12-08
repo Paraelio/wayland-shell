@@ -279,6 +279,7 @@ PanelWindow {
                                 clip: true
 
                                 Image {
+                                    id: previewImage
                                     anchors.fill: parent
                                     source: modelData.isImage ? "file://" + modelData.previewPath : ""
                                     fillMode: Image.PreserveAspectCrop
@@ -292,7 +293,7 @@ PanelWindow {
                                     color: Theme.text
                                     font.family: Theme.nerdFont
                                     font.pixelSize: 16
-                                    visible: !modelData.isImage || status !== Image.Ready
+                                    visible: !modelData.isImage || previewImage.status !== Image.Ready
                                 }
                             }
 
