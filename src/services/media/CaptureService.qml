@@ -4,6 +4,7 @@ import Quickshell
 import Quickshell.Io
 import Quickshell.Services.Pipewire
 import "../../services"
+import "../../lib/capture.js" as CaptureLib
 
 QtObject {
     id: root
@@ -137,8 +138,7 @@ QtObject {
 
     property Process copyProc: Process {
         running: false
-        command: ["sh", "-c", 'wl-copy --type image/png < "$1"',
-            "quickmuse-capture", root.tempImagePath]
+        command: CaptureLib.screenshotCopyCommand(root.tempImagePath)
         
         stderr: StdioCollector {
             onStreamFinished: {
@@ -173,7 +173,7 @@ QtObject {
     }
 
     property Process checkFileProc: Process {
-        command: ["sh", "-c", 'test -s "$1"', "quickmuse-capture", root.recordPath]
+        command: ["test", "-s", root.recordPath]
         onExited: (code) => {
             const ok = code === 0
             Notifs.notify(
@@ -185,10 +185,6 @@ QtObject {
     }
 
     function startRecording() {
-        let cmd = "wf-recorder -g \"$1\" -f \"$2\""
-        const args = ["quickmuse-capture", root.geometry, root.recordPath]
-        
-        if (mouseEnabled) cmd += " -C"
         if (micEnabled && root.defaultMic.length === 0) {
             console.warn("[Capture] defaultMic vazio, áudio ignorado")
             micEnabled = false
@@ -197,15 +193,15 @@ QtObject {
             console.warn("[Capture] defaultMonitor vazio, áudio ignorado")
             sysAudioEnabled = false
         }
-        if (micEnabled && sysAudioEnabled) {
-            cmd += " --audio=" + root.defaultMic + " --audio=" + root.defaultMonitor
-        } else if (micEnabled) {
-            cmd += " --audio=" + root.defaultMic
-        } else if (sysAudioEnabled) {
-            cmd += " --audio=" + root.defaultMonitor
-        }
-        
-        recordProc.command = ["sh", "-c", cmd].concat(args)
+
+        recordProc.command = CaptureLib.recordingCommand({
+            "geometry": root.geometry,
+            "geometryFile": root.geometryFile,
+            "outputPath": root.recordPath,
+            "mouse": mouseEnabled,
+            "mic": micEnabled ? root.defaultMic : "",
+            "monitor": sysAudioEnabled ? root.defaultMonitor : ""
+        })
         recordProc.running = true
         isRecording = true
         recordTime = 0

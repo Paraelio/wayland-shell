@@ -4,13 +4,18 @@
 // device names) is passed as a positional argument. The shell script text is
 // fixed.
 
-function recordingCommand(geometryFile, outputPath, options) {
+// `geometry` comes from the native region selector. The legacy handshake flow
+// leaves it empty and writes the geometry to `geometryFile` instead.
+function recordingCommand(options) {
     options = options || {}
-    const script = 'geometry=$1; output=$2; shift 2; '
-        + 'wf-recorder -g "$(cat "$geometry")" -f "$output" "$@"'
+    const script = 'geometry=$1; output=$2; geometryFile=$3; shift 3; '
+        + 'if [ -z "$geometry" ]; then geometry=$(cat "$geometryFile"); fi; '
+        + 'wf-recorder -g "$geometry" -f "$output" "$@"'
     const argv = [
         "sh", "-c", script, "quickmuse-capture",
-        String(geometryFile || ""), String(outputPath || "")
+        String(options.geometry || ""),
+        String(options.outputPath || ""),
+        String(options.geometryFile || "")
     ]
     if (options.mouse)
         argv.push("-C")
