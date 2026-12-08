@@ -26,18 +26,17 @@ Top panel implemented by `src/components/bar/BarWindow.qml` as a `PanelWindow` a
 
 ## Data sources
 
-- `Hyprland` QML API for workspaces.
+- `Hyprland` QML API for workspaces and dispatch.
 - `MprisBridge` for media metadata and controls.
 - `/proc/stat` and `/proc/meminfo` for CPU and memory.
-- `pactl` for volume and sink type.
-- `nmcli` for network state.
-- `bluetoothctl` for Bluetooth state.
-- `UPower` for battery.
-- `~/.config/waybar/scripts/performance-status.sh` and `performance-cycle.sh` for the performance profile.
+- `Pipewire` for volume, mute and sink type.
+- `Networking` for network state.
+- `Bluetooth` for Bluetooth state.
+- `UPower` for battery and power profile.
 
 ## Interactions
 
-- Volume: click opens `pavucontrol`, right-click mutes, wheel changes volume.
+- Volume: click opens the control center, right-click mutes, wheel changes volume.
 - Workspaces: click switches, wheel cycles.
 - Clock: click toggles time/date.
 - Network: click opens the Wi-Fi picker.
