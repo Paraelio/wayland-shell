@@ -48,9 +48,9 @@ Focus starts on play/pause when the overlay opens.
 
 | Key | Action |
 |-----|--------|
-| `↑` / `↓` | Move selection |
-| `Enter` | Jump to the selected track (`ytm play-index`) |
 | `Esc` | Close the popup |
+
+The queue panel is informational: MPRIS has no portable queue API, so there is no track selection.
 
 ### Launcher
 
