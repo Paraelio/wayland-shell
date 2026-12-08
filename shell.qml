@@ -327,9 +327,7 @@ ShellRoot {
         }
     }
 
-    WallpaperWindow {
-        visible: Config.modules.wallpaper
-    }
+    WallpaperWindow { }
 
     BarWindow {
         onNotificationRequested:
