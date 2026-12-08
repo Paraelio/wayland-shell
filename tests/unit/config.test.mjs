@@ -15,6 +15,50 @@ test("defaults are stable and versioned", () => {
     assert.equal(value.modules.cava, "auto")
     assert.equal(value.theme.fontScale, 1.25)
     assert.equal(value.launcher.maxHistory, 200)
+    assert.equal(value.notifications.expireTimeout, 8000)
+    assert.equal(value.notifications.maxToasts, 3)
+    assert.equal(value.notifications.historyLimit, 100)
+    assert.equal(value.notifications.animationDuration, 180)
+})
+
+test("notification settings validate, round and clamp their ranges", () => {
+    const accepted = Config.validate({
+        notifications: {
+            expireTimeout: 12000,
+            maxToasts: 5,
+            historyLimit: 250,
+            animationDuration: 300
+        }
+    })
+    assert.deepEqual(accepted.errors, [])
+    assert.equal(accepted.value.notifications.expireTimeout, 12000)
+    assert.equal(accepted.value.notifications.maxToasts, 5)
+    assert.equal(accepted.value.notifications.historyLimit, 250)
+    assert.equal(accepted.value.notifications.animationDuration, 300)
+
+    const clamped = Config.validate({
+        notifications: {
+            expireTimeout: 90000,
+            maxToasts: 20,
+            historyLimit: -5
+        }
+    })
+    assert.equal(clamped.value.notifications.expireTimeout, 60000)
+    assert.equal(clamped.value.notifications.maxToasts, 10)
+    assert.equal(clamped.value.notifications.historyLimit, 0)
+    assert.equal(clamped.errors.length, 3)
+
+    const rounded = Config.validate({
+        notifications: { expireTimeout: 1500.4, maxToasts: 2.6 }
+    })
+    assert.equal(rounded.value.notifications.expireTimeout, 1500)
+    assert.equal(rounded.value.notifications.maxToasts, 3)
+
+    const invalidDuration = Config.validate({
+        notifications: { animationDuration: 5001 }
+    })
+    assert.equal(invalidDuration.value.notifications.animationDuration, 180)
+    assert.equal(invalidDuration.errors.length, 1)
 })
 
 test("empty input returns defaults without errors", () => {
