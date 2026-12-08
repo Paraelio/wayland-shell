@@ -33,6 +33,44 @@ QtObject {
     readonly property bool screenshotAvailable: Capabilities.screenshotAvailable
     readonly property bool recordingAvailable: Capabilities.recordingAvailable
 
+    // Native region selection (no grim/slurp). The selector saves the frame to
+    // selectionPath and reports the geometry in global coordinates.
+    property bool selecting: false
+    property string selectionMode: "screenshot"
+    readonly property string selectionPath:
+        runtimeDir + (selectionMode === "record" ? "/native-preview.png" : "/native-capture.png")
+
+    function beginSelection(mode): void {
+        if (mode === "record" && !recordingAvailable) {
+            Notifs.notify("Recording unavailable", "Install wf-recorder to record the screen.", "media-record")
+            return
+        }
+        popupOpen = false
+        selectionMode = mode
+        isScreenshotMode = mode !== "record"
+        isRecording = false
+        recordTimer.stop()
+        if (mode === "record") {
+            const now = new Date()
+            captureDate = now
+            recordPath = Config.paths.videosDir + "/quickmuse-"
+                + Qt.formatDateTime(now, "yyyy-MM-dd_HH-mm-ss") + ".mp4"
+        }
+        selecting = true
+    }
+
+    function completeSelection(path, geometryText): void {
+        selecting = false
+        tempImagePath = path
+        geometry = geometryText
+        captureDate = new Date()
+        popupOpen = true
+    }
+
+    function cancelSelection(): void {
+        selecting = false
+    }
+
     function ensureOutputDirs(): void {
         const dirs = []
         if (Config.paths.picturesDir.length > 0) dirs.push(Config.paths.picturesDir)
@@ -99,7 +137,8 @@ QtObject {
 
     property Process copyProc: Process {
         running: false
-        command: ["sh", "-c", "wl-copy --type image/png < " + root.tempImagePath]
+        command: ["sh", "-c", 'wl-copy --type image/png < "$1"',
+            "quickmuse-capture", root.tempImagePath]
         
         stderr: StdioCollector {
             onStreamFinished: {
@@ -134,7 +173,7 @@ QtObject {
     }
 
     property Process checkFileProc: Process {
-        command: ["sh", "-c", "test -s \"" + root.recordPath + "\""]
+        command: ["sh", "-c", 'test -s "$1"', "quickmuse-capture", root.recordPath]
         onExited: (code) => {
             const ok = code === 0
             Notifs.notify(
@@ -146,8 +185,8 @@ QtObject {
     }
 
     function startRecording() {
-        let cmd = "wf-recorder -g \"$(cat \"$1\")\" -f \"$2\""
-        const args = ["quickmuse-capture", root.geometryFile, root.recordPath]
+        let cmd = "wf-recorder -g \"$1\" -f \"$2\""
+        const args = ["quickmuse-capture", root.geometry, root.recordPath]
         
         if (mouseEnabled) cmd += " -C"
         if (micEnabled && root.defaultMic.length === 0) {
