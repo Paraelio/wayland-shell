@@ -1,5 +1,6 @@
 import QtQuick
 import Quickshell
+import Quickshell.Hyprland
 import Quickshell.Io
 import "../../services"
 
@@ -74,15 +75,11 @@ Row {
         }
     }
 
-    Process {
-        id: shuffleToggleProc
-        running: false
-        command: [
-            "hyprctl", "dispatch", "sendshortcut",
-            bar.shuffleShortcutMod + ", " + bar.shuffleShortcutKey
-                + ", class:^(" + bar.ytmWindowClass + ")$"
-        ]
-        onExited: shuffleRefreshTimer.restart()
+    function toggleShuffleShortcut(): void {
+        Hyprland.dispatch("sendshortcut "
+            + bar.shuffleShortcutMod + ", " + bar.shuffleShortcutKey
+            + ", class:^(" + bar.ytmWindowClass + ")$")
+        shuffleRefreshTimer.restart()
     }
 
     Timer {
@@ -116,7 +113,7 @@ Row {
             return
         }
 
-        shuffleToggleProc.running = true
+        toggleShuffleShortcut()
         toast("Toggling shuffle...")
     }
 

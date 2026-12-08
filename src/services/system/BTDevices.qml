@@ -1,19 +1,48 @@
 pragma Singleton
 import QtQuick
-import Quickshell
-import Quickshell.Io
+import Quickshell.Bluetooth
 
 QtObject {
     id: root
 
-    property var devices: []
-    property bool loading: false
-    property bool scanning: false
     property string filter: ""
+
+    readonly property var adapter: Bluetooth.defaultAdapter
+    readonly property bool available: adapter !== null
+    readonly property bool scanning: adapter ? adapter.discovering : false
+    readonly property bool loading: false
+
+    readonly property var devices: {
+        const out = []
+        const list = adapter && adapter.devices ? adapter.devices.values : []
+        for (let i = 0; i < list.length; i++) {
+            const d = list[i]
+            if (!d)
+                continue
+            out.push({
+                mac: d.address,
+                name: d.name || "",
+                alias: d.deviceName || d.name || "",
+                connected: d.connected === true,
+                paired: d.paired === true,
+                trusted: d.trusted === true,
+                icon: d.icon || "",
+                battery: d.batteryAvailable ? Math.round(d.battery * 100) : -1
+            })
+        }
+        out.sort((a, b) => {
+            if (a.connected !== b.connected) return a.connected ? -1 : 1
+            const na = (a.alias || a.name || "").toLowerCase()
+            const nb = (b.alias || b.name || "").toLowerCase()
+            return na.localeCompare(nb)
+        })
+        return out
+    }
 
     readonly property var filtered: {
         const f = (filter || "").toLowerCase()
-        if (f.length === 0) return devices
+        if (f.length === 0)
+            return devices
         return devices.filter(d =>
             (d.name || "").toLowerCase().includes(f)
             || (d.alias || "").toLowerCase().includes(f)
@@ -21,155 +50,39 @@ QtObject {
         )
     }
 
-    function refresh() {
-        if (devicesProc.running) return
-        loading = true
-        devicesProc.running = true
+    function deviceByMac(mac) {
+        const list = adapter && adapter.devices ? adapter.devices.values : []
+        for (let i = 0; i < list.length; i++) {
+            if (list[i] && list[i].address === mac)
+                return list[i]
+        }
+        return null
     }
 
+    // Models are reactive; these entry points keep the picker API stable.
+    function refresh() {}
+
     function connect(mac) {
-        actionProc.command = ["bluetoothctl", "connect", mac]
-        actionProc.running = true
+        const d = deviceByMac(mac)
+        if (d) d.connect()
     }
 
     function disconnect(mac) {
-        actionProc.command = ["bluetoothctl", "disconnect", mac]
-        actionProc.running = true
+        const d = deviceByMac(mac)
+        if (d) d.disconnect()
     }
 
     function pair(mac) {
-        actionProc.command = ["sh", "-c",
-            "bluetoothctl pair " + mac + " && bluetoothctl trust " + mac]
-        actionProc.running = true
+        const d = deviceByMac(mac)
+        if (d) {
+            d.trusted = true
+            d.pair()
+        }
     }
 
     function toggleScan() {
-        if (scanning) {
-            scanStop()
-        } else {
-            startScan()
-        }
-    }
-
-    function startScan() {
-        if (scanProc.running) return
-        scanning = true
-        scanProc.running = true
-        scanPollTimer.start()
-    }
-
-    function scanStop() {
-        if (scanStopProc.running) return
-        scanStopProc.command = ["bluetoothctl", "scan", "off"]
-        scanStopProc.running = true
-        scanning = false
-        scanPollTimer.stop()
-        refresh()
-    }
-
-    
-    
-    
-    property Process devicesProc: Process {
-        running: false
-        command: ["sh", "-c", [
-            'export LC_ALL=C',
-            'bluetoothctl devices 2>/dev/null | while read -r line; do',
-            '    mac=$(echo "$line" | awk \'{print $2}\')',
-            '    [ -z "$mac" ] && continue',
-            '    info=$(bluetoothctl info "$mac" 2>/dev/null)',
-            '    name=$(echo "$info" | awk -F\': \' \'/^\\s+Name:/{print $2; exit}\')',
-            '    alias=$(echo "$info" | awk -F\': \' \'/^\\s+Alias:/{print $2; exit}\')',
-            '    connected=$(echo "$info" | awk -F\': \' \'/^\\s+Connected:/{print $2; exit}\')',
-            '    paired=$(echo "$info" | awk -F\': \' \'/^\\s+Paired:/{print $2; exit}\')',
-            '    trusted=$(echo "$info" | awk -F\': \' \'/^\\s+Trusted:/{print $2; exit}\')',
-            '    icon=$(echo "$info" | awk -F\': \' \'/^\\s+Icon:/{print $2; exit}\')',
-            '    echo "$mac|$name|$alias|$connected|$paired|$trusted|$icon"',
-            'done'
-        ].join("\n")]
-        stdout: StdioCollector {
-            onStreamFinished: {
-                const out = []
-                const lines = text.split("\n")
-                for (let i = 0; i < lines.length; i++) {
-                    const line = lines[i].trim()
-                    if (!line) continue
-                    const parts = line.split("|")
-                    if (parts.length < 7) continue
-                    out.push({
-                        mac: parts[0],
-                        name: parts[1],
-                        alias: parts[2],
-                        connected: parts[3] === "yes",
-                        paired: parts[4] === "yes",
-                        trusted: parts[5] === "yes",
-                        icon: parts[6]
-                    })
-                }
-                out.sort((a, b) => {
-                    if (a.connected !== b.connected) return a.connected ? -1 : 1
-                    const na = (a.alias || a.name || "").toLowerCase()
-                    const nb = (b.alias || b.name || "").toLowerCase()
-                    return na.localeCompare(nb)
-                })
-                root.devices = out
-                root.loading = false
-            }
-        }
-        onExited: root.loading = false
-    }
-
-    
-    property Process scanProc: Process {
-        running: false
-        
-        
-        command: ["timeout", "30", "bluetoothctl", "scan", "on"]
-        stdout: SplitParser {
-            onRead: (line) => {
-                
-                if (line.indexOf("[NEW] Device") >= 0) {
-                    
-                    if (!devicesProc.running) {
-                        devicesProc.running = true
-                    }
-                }
-            }
-        }
-        onExited: {
-            if (root.scanning) {
-                
-                root.scanning = false
-                scanPollTimer.stop()
-                root.refresh()
-            }
-        }
-    }
-
-    property Process scanStopProc: Process {
-        running: false
-        
-        onExited: root.refresh()
-    }
-
-    
-    property Timer scanPollTimer: Timer {
-        interval: 2000
-        repeat: true
-        onTriggered: {
-            if (root.scanning && !devicesProc.running)
-                devicesProc.running = true
-        }
-    }
-
-    
-    property Process actionProc: Process {
-        running: false
-        onExited: actionTimer.restart()
-    }
-
-    property Timer actionTimer: Timer {
-        interval: 600
-        onTriggered: refresh()
+        if (!adapter)
+            return
+        adapter.discovering = !adapter.discovering
     }
 }

@@ -2,7 +2,9 @@ pragma Singleton
 import QtQuick
 import Quickshell
 import Quickshell.Io
+import Quickshell.Services.Pipewire
 import "../../services"
+
 QtObject {
     id: root
 
@@ -11,9 +13,29 @@ QtObject {
     property bool muted: false
     property bool active: false
 
-    
+    readonly property var sink: Pipewire.defaultAudioSink
+    readonly property var sinkAudio: sink ? sink.audio : null
+    readonly property int liveValue: sinkAudio
+                                     ? Math.round((sinkAudio.volume || 0) * 100)
+                                     : -1
+    readonly property bool liveMuted: sinkAudio ? sinkAudio.muted === true : false
+
     property bool firstVolRead: true
     property bool firstBrightnessRead: true
+
+    onLiveValueChanged: root.maybeShowVolume()
+    onLiveMutedChanged: root.maybeShowVolume()
+
+    function maybeShowVolume(): void {
+        if (liveValue < 0)
+            return
+        if (root.firstVolRead) {
+            root.firstVolRead = false
+            return
+        }
+        if (root.kind !== "brightness" || !root.active)
+            root.showVolume(root.liveValue, root.liveMuted)
+    }
 
     readonly property string icon: {
         if (kind === "brightness")
@@ -50,80 +72,6 @@ QtObject {
         hideTimer.restart()
     }
 
-    
-    property Process volSubscribe: Process {
-        id: volSub
-        running: true
-        command: ["pactl", "subscribe"]
-        stdout: SplitParser {
-            onRead: (line) => {
-                
-                if (line.indexOf("'change'") !== -1
-                        && line.indexOf(" on sink ") !== -1) {
-                    volDebounce.restart()
-                }
-            }
-        }
-        onExited: volSubRestart.restart()
-    }
-
-    property Timer volSubRestart: Timer {
-        interval: 2000
-        onTriggered: volSub.running = true
-    }
-
-    
-    
-    property Timer volDebounce: Timer {
-        interval: 50
-        onTriggered: {
-            if (volReader.running) {
-                volDebounce.restart()
-            } else {
-                volReader.running = true
-            }
-        }
-    }
-
-    
-    property Timer volPoll: Timer {
-        interval: 2000
-        running: true
-        repeat: true
-        onTriggered: if (!volReader.running) volReader.running = true
-    }
-
-    property Process volReader: Process {
-        id: volRead
-        running: false
-        command: ["wpctl", "get-volume", "@DEFAULT_AUDIO_SINK@"]
-        stdout: StdioCollector {
-            onStreamFinished: {
-                const raw = text.trim()
-                if (!raw) return
-
-                const m = raw.match(/Volume:\s+([\d.]+)/)
-                if (!m) return
-
-                const v = Math.round(parseFloat(m[1]) * 100)
-                const isMuted = raw.indexOf("[MUTED]") !== -1
-
-                if (root.firstVolRead) {
-                    root.firstVolRead = false
-                    root.value = v
-                    root.muted = isMuted
-                    return
-                }
-
-                if (v !== root.value || isMuted !== root.muted || root.kind !== "volume") {
-                    if (root.kind !== "brightness" || !root.active)
-                        root.showVolume(v, isMuted)
-                }
-            }
-        }
-    }
-
-    
     property string backlightDev: ""
     property int brightnessValue: -1
     property int brightnessMax: -1

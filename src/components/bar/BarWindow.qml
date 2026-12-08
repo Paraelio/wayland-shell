@@ -3,6 +3,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Services.Mpris
 import Quickshell.Wayland
+import Quickshell.Wayland._IdleInhibitor
 
 PanelWindow {
     id: root
@@ -17,6 +18,11 @@ PanelWindow {
     exclusionMode: ExclusionMode.Auto
     WlrLayershell.layer: WlrLayer.Top
     WlrLayershell.namespace: "quickmuse-bar"
+
+    IdleInhibitor {
+        window: root
+        enabled: Audio.idleInhibited
+    }
 
     anchors {
         top: true

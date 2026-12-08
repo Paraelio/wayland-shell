@@ -9,7 +9,7 @@ with a warning, and the file is never created automatically.
 {
   "version": 1,
   "theme": { "fontScale": 1.25, "barScale": 1.25, "externalPalettePath": "" },
-  "modules": { "apiHub": false, "cava": "auto", "clipboard": "auto", "capture": "auto" },
+  "modules": { "apiHub": true, "cava": "auto", "clipboard": "auto", "capture": "auto" },
   "launcher": { "shellHistory": true, "maxHistory": 200 },
   "wallpaper": { "directory": "", "applyCommand": "" },
   "capture": { "screenshotDirectory": "", "videoDirectory": "" }
@@ -30,6 +30,12 @@ rules are in `src/lib/config.js`.
 | Runtime | `${XDG_RUNTIME_DIR:-/tmp}/quickmuse/` (mode 0700) |
 | Screenshots | `$XDG_PICTURES_DIR` or `~/Pictures` |
 | Recordings | `$XDG_VIDEOS_DIR` or `~/Videos` |
+
+## Native system services
+
+Audio, Bluetooth, networking, power profiles and Hyprland dispatch use Quickshell's native `Pipewire`, `Bluetooth`, `Networking`, `UPower` and `Hyprland` modules. No `pactl`, `wpctl`, `nmcli`, `bluetoothctl` or `hyprctl` process is spawned by the shell.
+
+CLI tools remain only where there is no native API: `cava` (spectrum), ImageMagick (palette and thumbnails), capture tools, `cliphist`/`wl-clipboard`, `brightnessctl`, `waypaper`, `kalker`, `fd`, and the ytm-player binary.
 
 ## Colors and theme
 
@@ -68,7 +74,7 @@ method = pipewire
 source = auto
 ```
 
-Set `bars = 16` in `quickmuse-bar.ini`. If the visualizer stays flat, run `cava -p <config>` in a terminal and adjust `[input] source` (see `pactl list sources short`).
+Set `bars = 16` in `quickmuse-bar.ini`. If the visualizer stays flat, run `cava -p <config>` in a terminal and adjust `[input] source` (inspect nodes with `pw-cli ls Node`).
 
 ## Music integration
 
@@ -125,4 +131,4 @@ If a script is missing, the corresponding action is empty or falls back to a dir
 - arXiv: `ArxivService` queries the arXiv Atom API for the configured category (`math.AG` by default).
 - Project Euler: `EulerService` fetches a random problem page.
 
-All of these require network access and `curl`; arXiv and Project Euler also run `python3`.
+All of these require network access and use Qt's `XMLHttpRequest`; no `curl` or `python3` is needed. GitHub contributions also require `modules.gitHubContributions` to be set.

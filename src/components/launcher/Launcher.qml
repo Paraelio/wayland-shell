@@ -220,7 +220,7 @@ PanelWindow {
                 if (out.length > 200) out = out.substring(0, 197) + "..."
                 const title = "Comando: " + bgRunner._cmdName
                 const body = out.length > 0 ? out : "Executado com sucesso (sem saída)."
-                Quickshell.execDetached(["notify-send", "-a", "Launcher", title, body])
+                Notifs.notify(title, body, "utilities-terminal")
             }
         }
     }

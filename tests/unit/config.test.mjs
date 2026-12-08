@@ -8,7 +8,7 @@ const Config = require("../../src/lib/config.js")
 test("defaults are stable and versioned", () => {
     const value = Config.defaults()
     assert.equal(value.version, Config.CONFIG_VERSION)
-    assert.equal(value.modules.apiHub, false)
+    assert.equal(value.modules.apiHub, true)
     assert.equal(value.modules.cava, "auto")
     assert.equal(value.theme.fontScale, 1.25)
     assert.equal(value.launcher.maxHistory, 200)

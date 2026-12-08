@@ -7,7 +7,7 @@ This page covers the remaining surfaces: OSD, menus, API hub, and capture.
 `src/components/osd/OSDWindow.qml` + `src/services/system/OSD.qml`
 
 - Bottom-center pill showing volume or brightness.
-- Volume changes are detected through `pactl subscribe` and read with `wpctl`.
+- Volume changes come from `Pipewire.defaultAudioSink` signals; no polling or `pactl` subscription.
 - Brightness changes are detected from `/sys/class/backlight`.
 - Muted state changes the icon and color.
 - No keyboard focus; hides automatically after a short timeout.
@@ -18,7 +18,7 @@ This page covers the remaining surfaces: OSD, menus, API hub, and capture.
 
 - Actions: lock, suspend, reboot, shutdown, logout, cancel.
 - Reboot and shutdown require a confirmation step.
-- Uses `hyprlock`/`loginctl`, `systemctl`, and `hyprctl dispatch exit`.
+- Uses `hyprlock`/`loginctl`, `systemctl`, and `Hyprland.dispatch("exit")`.
 - Keys: arrows, `Enter`, `Esc`.
 
 ## Context menu
