@@ -2,7 +2,10 @@ import QtQuick
 import QtQuick.Layouts
 import Quickshell
 import Quickshell.Wayland
+import Quickshell.Bluetooth
 import Quickshell.Io
+import Quickshell.Networking
+import Quickshell.Services.Pipewire
 import QtQuick.Effects
 import "../../services"
 import "."
@@ -28,41 +31,22 @@ PanelWindow {
 
     visible: opened
 
-    property int volValue: 0
-    property bool volMuted: false
+    readonly property var sink: Pipewire.defaultAudioSink
+    readonly property var sinkAudio: sink ? sink.audio : null
+    readonly property int volValue: sinkAudio
+                                     ? Math.round((sinkAudio.volume || 0) * 100)
+                                     : 0
+    readonly property bool volMuted: sinkAudio ? sinkAudio.muted === true : false
     property int brightValue: 50
     property int brightMax: 0
     property bool brightAvailable: false
     property string backlightDev: ""
-    property bool wifiOn: false
-    property bool btOn: false
-
-    
-    Process {
-        id: volRead
-        running: false
-        command: ["wpctl", "get-volume", "@DEFAULT_AUDIO_SINK@"]
-        stdout: StdioCollector {
-            onStreamFinished: {
-                const raw = text.trim()
-                if (!raw) return
-                const m = raw.match(/Volume:\s+([\d.]+)/)
-                if (!m) return
-                root.volValue = Math.round(parseFloat(m[1]) * 100)
-                root.volMuted = raw.indexOf("[MUTED]") !== -1
-            }
-        }
+    readonly property bool wifiOn: Networking.wifiEnabled
+    readonly property var btAdapter: {
+        const adapters = Bluetooth.adapters ? Bluetooth.adapters.values : []
+        return adapters.length > 0 ? adapters[0] : null
     }
-    Process { id: volSet; running: false; command: []; onExited: volRead.running = true }
-    Timer {
-        id: volDebounce; interval: 40; property int pending: 0
-        onTriggered: {
-            volSet.command = ["wpctl", "set-volume", "@DEFAULT_AUDIO_SINK@",
-                              (pending / 100).toFixed(2)]
-            volSet.running = true
-        }
-    }
-    Process { id: volMuteSet; running: false; command: []; onExited: volRead.running = true }
+    readonly property bool btOn: btAdapter ? btAdapter.enabled : false
 
     
     Process {
@@ -108,27 +92,8 @@ PanelWindow {
     }
 
     
-    Process {
-        id: wifiRead; running: false
-        command: ["sh", "-c", "nmcli -t -f WIFI g 2>/dev/null"]
-        stdout: StdioCollector { onStreamFinished: root.wifiOn = text.trim() === "enabled" }
-    }
-    Process { id: wifiSet; running: false; command: []; onExited: wifiRead.running = true }
-
-    
-    Process {
-        id: btRead; running: false
-        command: ["sh", "-c",
-            "export LC_ALL=C; bluetoothctl show 2>/dev/null | grep -oP '(?<=Powered: )(yes|no)'"]
-        stdout: StdioCollector { onStreamFinished: root.btOn = text.trim() === "yes" }
-    }
-    Process { id: btSet; running: false; command: []; onExited: btRead.running = true }
-
     function refresh() {
-        volRead.running = true
         backlightFind.running = true
-        wifiRead.running = true
-        btRead.running = true
         Audio.refreshAll()
     }
 
@@ -197,11 +162,13 @@ PanelWindow {
                     value: root.volValue
                     muted: root.volMuted
                     accent: Theme.lavender
-                    onMoved: (v) => { volDebounce.pending = v; volDebounce.restart() }
+                    onMoved: (v) => {
+                        if (root.sinkAudio)
+                            root.sinkAudio.volume = v / 100
+                    }
                     onMuteToggled: {
-                        volMuteSet.command = ["wpctl", "set-mute",
-                                              "@DEFAULT_AUDIO_SINK@", "toggle"]
-                        volMuteSet.running = true
+                        if (root.sinkAudio)
+                            root.sinkAudio.muted = !root.sinkAudio.muted
                     }
                 }
 
@@ -243,11 +210,7 @@ PanelWindow {
                                 label: "WiFi"
                                 active: root.wifiOn
                                 accent: Theme.blue
-                                onToggled: {
-                                    wifiSet.command = ["nmcli", "radio", "wifi",
-                                                       root.wifiOn ? "off" : "on"]
-                                    wifiSet.running = true
-                                }
+                                onToggled: Networking.wifiEnabled = !root.wifiOn
                             }
                             Toggle {
                                 width: (parent.width - 10) / 2
@@ -257,9 +220,8 @@ PanelWindow {
                                 active: root.btOn
                                 accent: Theme.blue
                                 onToggled: {
-                                    btSet.command = ["bluetoothctl", "power",
-                                                     root.btOn ? "off" : "on"]
-                                    btSet.running = true
+                                    if (root.btAdapter)
+                                        root.btAdapter.enabled = !root.btOn
                                 }
                             }
                         }
@@ -390,8 +352,9 @@ PanelWindow {
                                 // ===== GitHub Calendar =====
                 Item {
                     width: parent.width
-                    height: gitCol.implicitHeight + 16
-                    
+                    visible: GitHubService.username.length > 0
+                    height: visible ? gitCol.implicitHeight + 16 : 0
+
                     Column {
                         id: gitCol
                         anchors.centerIn: parent
@@ -407,7 +370,8 @@ PanelWindow {
                 }
                 Rectangle {
                     width: parent.width
-                    height: 1
+                    visible: GitHubService.username.length > 0
+                    height: visible ? 1 : 0
                     color: Theme.pillBorder
                 }
                 Item {
@@ -435,7 +399,7 @@ PanelWindow {
                             accent: Theme.red
                             onClicked: {
                                 Quickshell.execDetached(["sh", "-c",
-                                    Quickshell.env("HOME") + "/.config/waybar/scripts/powermenu.sh"])
+                                    "hyprlock || loginctl lock-session"])
                                 root.closeRequested()
                             }
                         }
