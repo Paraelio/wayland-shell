@@ -23,8 +23,13 @@ Item {
 
     opacity: cardOpacity
 
-    // A recycled slot must show its new item, never the previous one.
-    onImageSourceChanged: _lastGood = ""
+    // Keep the previous frame visible while the new item decodes. A recycled
+    // slot is only ever at the edge of the carousel, so it never replaces the
+    // focused wallpaper. Clear it only when the slot is unloaded.
+    onImageSourceChanged: {
+        if (imageSource.length === 0)
+            _lastGood = ""
+    }
 
     Item {
         anchors.fill: parent
@@ -62,7 +67,7 @@ Item {
         ClippingRectangle {
             anchors.fill: parent
             radius: root.cornerRadius
-            color: Theme.mantle
+            color: root._lastGood.length > 0 ? Theme.mantle : "transparent"
 
             Image {
                 anchors.fill: parent
