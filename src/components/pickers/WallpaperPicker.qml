@@ -25,10 +25,15 @@ PanelWindow {
 
     visible: opened
 
-    readonly property int maxCards: 5
-    readonly property int slotCount: Math.min(maxCards, Math.max(1, Wallpapers.count))
+    // Five visible cards plus one preload buffer on each side. The buffers sit
+    // at ±3, where opacity is zero, so an entering card is already decoded
+    // before it becomes visible.
+    readonly property int maxSlots: 7
+    readonly property int slotCount: Wallpapers.count >= 5
+                                     ? maxSlots
+                                     : Math.max(1, Wallpapers.count)
     readonly property int centerSlot: Math.floor(slotCount / 2)
-    readonly property bool canSlide: Wallpapers.count >= maxCards
+    readonly property bool canSlide: Wallpapers.count >= 5
 
     readonly property real cardHeight: height * 0.25
     readonly property real cardWidth: cardHeight * 16 / 9
