@@ -1,6 +1,7 @@
 import QtQuick
 import Quickshell
 import Quickshell.Io
+import "../../services"
 
 Item {
     id: root
@@ -8,13 +9,15 @@ Item {
     property color barColor: "#ffffff"
     property int bars: 16
     property string cavaConfig: Quickshell.env("HOME") + "/.config/cava/quickmuse-bar.ini"
+    readonly property bool enabled: (Config.moduleEnabled("cava") || Config.moduleAuto("cava"))
+                                      && Capabilities.cava
 
     
     property var values: new Array(bars).fill(0)
 
     Process {
         id: cavaProc
-        running: true
+        running: root.enabled
         command: ["cava", "-p", root.cavaConfig]
         stdout: SplitParser {
             onRead: (line) => {
@@ -28,17 +31,18 @@ Item {
             }
         }
         onExited: (code) => {
-            
-            
-            
-            restartTimer.restart()
+            if (root.enabled)
+                restartTimer.restart()
         }
     }
 
     Timer {
         id: restartTimer
         interval: 1000
-        onTriggered: cavaProc.running = true
+        onTriggered: {
+            if (root.enabled)
+                cavaProc.running = true
+        }
     }
 
     Row {

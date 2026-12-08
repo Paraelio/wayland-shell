@@ -2,11 +2,15 @@ pragma Singleton
 import QtQuick
 import Quickshell
 import Quickshell.Io
+import "."
 
 QtObject {
     id: root
 
-    readonly property string path: Quickshell.env("HOME") + "/.cache/wal/colors.json"
+    readonly property string defaultPalettePath: Quickshell.env("HOME") + "/.cache/wal/colors.json"
+    readonly property string path: Config.theme.externalPalettePath.length > 0
+                                     ? Config.expandPath(Config.theme.externalPalettePath)
+                                     : defaultPalettePath
 
     
     property FileView file: FileView {

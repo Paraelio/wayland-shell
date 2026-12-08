@@ -5,19 +5,36 @@
 - Quickshell 0.3.2 (tested version)
 - Qt 6 with `QtQuick.Effects`
 - Hyprland for a real runtime session
-- `qmllint` and `qmlformat` from the Qt tooling package
+- Qt 6 `qmllint` and `qmlformat` (on Arch, `/usr/lib/qt6/bin/`)
+- Node.js 20+ for the pure-JS unit tests
+- `shellcheck` for the shell scripts
 
 ## Validation
 
-There is no automated test suite. Static checks:
+There is no automated QML test suite yet. Run:
 
 ```bash
-qmllint shell.qml
-qmllint src/components/bar/BarWindow.qml
-qmlformat -i path/to/File.qml
+scripts/qml-lint.sh          # Qt 6 qmllint; import-only diagnostics are non-fatal
+node --test tests/unit       # pure-JS config helpers
+shellcheck scripts/*.sh src/components/cc/*.sh
+scripts/bench.sh             # only in a running Hyprland session
 ```
 
-`qmllint` must run from the repository root so relative QML imports resolve. `qmlformat` sorts imports by default; pass `-n` to preserve their order.
+The `qmllint` on `PATH` may be Qt 5 (on Arch it comes from `qt5-declarative`)
+and exits silently with code 255 on this project. Use the Qt 6 binary:
+
+```bash
+/usr/lib/qt6/bin/qmllint shell.qml
+/usr/lib/qt6/bin/qmlformat -i path/to/File.qml
+```
+
+`qmllint` must run from the repository root so relative QML imports resolve.
+The current baseline is 0 errors and 371 warnings across all tracked QML files;
+warning cleanup is QM-053. `qmlformat` sorts imports by default; pass `-n` to
+preserve their order.
+
+CI (`.github/workflows/ci.yml`) runs ShellCheck, Gitleaks, Qt 6 QML lint, an
+advisory formatting report, and the Node unit tests.
 
 Runtime changes need a Hyprland session with the relevant services running:
 

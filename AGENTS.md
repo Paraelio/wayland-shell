@@ -6,9 +6,10 @@ Quickshell desktop shell written in QML for Hyprland/Wayland. There is no build 
 
 - Run: `quickshell -c muse` (this repo is `~/.config/quickshell/muse`; the config name is `muse`, not `quickmuse`).
 - IPC: `quickshell -c muse ipc call <target> <action>`. Targets are the `IpcHandler`s in `shell.qml`: `overlay`, `capture`, `apihub`, `notifications`, `controlcenter`, `launcher`, `powermenu`, `clipboard`, `wallpaper`, `btpicker`, `wifipicker`, `contextmenu`. Example: `quickshell -c muse ipc call controlcenter toggle`.
-- Validate QML with `qmllint <file>` from the repo root (relative imports resolve there; currently clean).
-- Format changed files with `qmlformat -i <file>` (the project uses qmlformat; it sorts imports unless `-n` is passed).
-- No automated tests exist. Runtime behavior must be checked manually in a Hyprland session.
+- Validate QML with the Qt 6 binary from the repo root: `/usr/lib/qt6/bin/qmllint <file>` or `scripts/qml-lint.sh`. The `qmllint` on `PATH` may be Qt 5 and exits 255 silently. Baseline: 0 errors, 371 warnings.
+- Format changed files with `/usr/lib/qt6/bin/qmlformat -i <file>` (it sorts imports unless `-n` is passed).
+- Run pure-JS tests with `node --test tests/unit`.
+- No QML automated tests exist yet. Runtime behavior must be checked manually in a Hyprland session.
 
 ## Architecture
 
@@ -17,6 +18,7 @@ Quickshell desktop shell written in QML for Hyprland/Wayland. There is no build 
 - `src/services/` is a QML module declared by `src/services/qmldir`. It holds singletons (`Theme`, `Colors`, `Audio`, `SystemMonitor`, `MprisBridge`, `Notifs`, …) plus non-singleton services (`LyricsService`, `ColorExtractor`). Components import it as `import "../../services"`; `shell.qml` uses `import "src/services"`.
 - Adding a service file is not enough: register it in `src/services/qmldir` (as `singleton` or a plain type) or imports will not resolve.
 - Use `Theme.*` and `Colors.*` instead of hardcoding sizes, fonts, glyphs, or colors.
+- Use `Config.paths` for XDG config/state/cache/runtime paths and `Capabilities` for optional tools or services. Do not add new hardcoded `~/.cache`, `~/.local/share`, or `/tmp` paths.
 
 ## Gotchas
 

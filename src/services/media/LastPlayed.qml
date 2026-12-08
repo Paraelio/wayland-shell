@@ -2,18 +2,12 @@ pragma Singleton
 import QtQuick
 import Quickshell
 import Quickshell.Io
+import "../../services"
 
 QtObject {
     id: root
 
-    readonly property string stateDir: {
-        const xdg = Quickshell.env("XDG_DATA_HOME")
-        if (xdg && xdg.length > 0)
-            return xdg + "/quickmuse"
-
-        const home = Quickshell.env("HOME")
-        return home ? home + "/.local/share/quickmuse" : ""
-    }
+    readonly property string stateDir: Config.paths.stateDir
     readonly property string statePath: stateDir.length > 0
                                          ? stateDir + "/last-played.json"
                                          : ""

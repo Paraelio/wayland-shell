@@ -3,6 +3,9 @@ module services
 singleton Colors Colors.qml
 singleton Theme Theme.qml
 singleton IconSource IconSource.qml
+singleton Config config/Config.qml
+singleton Defaults config/Defaults.qml
+singleton Capabilities config/Capabilities.qml
 ColorExtractor media/ColorExtractor.qml
 LyricsService media/LyricsService.qml
 singleton MprisBridge media/MprisBridge.qml

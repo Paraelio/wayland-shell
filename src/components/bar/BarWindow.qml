@@ -25,7 +25,6 @@ PanelWindow {
     }
 
     BarMusicWidget {
-        visible: MprisBridge.hasPlayer
         player: MprisBridge.player
 
         anchors {

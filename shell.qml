@@ -29,6 +29,7 @@ ShellRoot {
     property bool wallpaperPickerOpen: false
     property bool contextMenuOpen: false
     property bool apiHubOpen: false
+    readonly property bool apiHubEnabled: Config.modules.apiHub
 
     // Controle do overlay sob demanda
     property bool overlayPendingShow: false
@@ -143,15 +144,25 @@ ShellRoot {
         target: "apihub"
 
         function toggle(): void {
-            root.apiHubOpen = !root.apiHubOpen
+            if (root.apiHubEnabled)
+                root.apiHubOpen = !root.apiHubOpen
         }
 
         function open(): void {
-            root.apiHubOpen = true
+            if (root.apiHubEnabled)
+                root.apiHubOpen = true
         }
 
         function close(): void {
             root.apiHubOpen = false
+        }
+    }
+
+    IpcHandler {
+        target: "capabilities"
+
+        function status(): string {
+            return Capabilities.statusJson()
         }
     }
 
@@ -339,7 +350,7 @@ ShellRoot {
     }
 
     ApiHub {
-        opened: root.apiHubOpen
+        opened: root.apiHubOpen && root.apiHubEnabled
         onCloseRequested: root.apiHubOpen = false
     }
 

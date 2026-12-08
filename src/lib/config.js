@@ -1,0 +1,283 @@
+// Pure configuration helpers shared by QML and Node unit tests.
+// No QML imports here: keep it valid JavaScript so tests can run without a compositor.
+
+var CONFIG_VERSION = 1
+
+function defaults() {
+    return {
+        "version": CONFIG_VERSION,
+        "theme": {
+            "palette": "default",
+            "externalPalettePath": "",
+            "fontFamily": "",
+            "fontScale": 1.25,
+            "barScale": 1.25
+        },
+        "modules": {
+            "bar": true,
+            "controlCenter": true,
+            "launcher": true,
+            "notifications": true,
+            "media": true,
+            "wallpaper": true,
+            "apiHub": false,
+            "clipboard": "auto",
+            "cava": "auto",
+            "capture": "auto",
+            "gitHubContributions": ""
+        },
+        "launcher": {
+            "terminal": "auto",
+            "shellHistory": true,
+            "maxHistory": 200
+        },
+        "wallpaper": {
+            "directory": "",
+            "applyCommand": ""
+        },
+        "media": {
+            "playerDesktopEntry": ""
+        },
+        "capture": {
+            "screenshotDirectory": "",
+            "videoDirectory": ""
+        }
+    }
+}
+
+function isPlainObject(value) {
+    return value !== null && typeof value === "object" && !Array.isArray(value)
+}
+
+function clone(value) {
+    return value === undefined ? undefined : JSON.parse(JSON.stringify(value))
+}
+
+function merge(base, override) {
+    if (!isPlainObject(base) || !isPlainObject(override))
+        return clone(override)
+
+    var out = clone(base)
+    for (var key in override) {
+        if (!Object.prototype.hasOwnProperty.call(override, key))
+            continue
+        if (isPlainObject(out[key]) && isPlainObject(override[key]))
+            out[key] = merge(out[key], override[key])
+        else
+            out[key] = clone(override[key])
+    }
+    return out
+}
+
+function readString(section, key, fallback, errors, prefix) {
+    var value = section[key]
+    if (value === undefined)
+        return fallback
+    if (typeof value !== "string") {
+        errors.push(prefix + key + ": expected a string; using the default")
+        return fallback
+    }
+    return value
+}
+
+function readBool(section, key, fallback, errors, prefix) {
+    var value = section[key]
+    if (value === undefined)
+        return fallback
+    if (typeof value !== "boolean") {
+        errors.push(prefix + key + ": expected a boolean; using the default")
+        return fallback
+    }
+    return value
+}
+
+function readAutoBool(section, key, fallback, errors, prefix) {
+    var value = section[key]
+    if (value === undefined)
+        return fallback
+    if (value === "auto" || typeof value === "boolean")
+        return value
+    errors.push(prefix + key + ": expected true, false or \"auto\"; using the default")
+    return fallback
+}
+
+function readNumber(section, key, fallback, min, max, errors, prefix) {
+    var value = section[key]
+    if (value === undefined)
+        return fallback
+    if (typeof value !== "number" || !isFinite(value)) {
+        errors.push(prefix + key + ": expected a number; using the default")
+        return fallback
+    }
+    if (value < min || value > max) {
+        errors.push(prefix + key + ": out of range [" + min + ", " + max + "]; clamped")
+        return Math.max(min, Math.min(max, value))
+    }
+    return value
+}
+
+function readInt(section, key, fallback, min, max, errors, prefix) {
+    var value = readNumber(section, key, fallback, min, max, errors, prefix)
+    return Math.round(value)
+}
+
+function readEnum(section, key, allowed, fallback, errors, prefix) {
+    var value = section[key]
+    if (value === undefined)
+        return fallback
+    if (typeof value !== "string" || allowed.indexOf(value) < 0) {
+        errors.push(prefix + key + ": expected one of " + allowed.join(", ") + "; using the default")
+        return fallback
+    }
+    return value
+}
+
+function warnUnknown(section, known, errors, prefix) {
+    if (!isPlainObject(section))
+        return
+    for (var key in section) {
+        if (!Object.prototype.hasOwnProperty.call(section, key))
+            continue
+        if (known.indexOf(key) < 0)
+            errors.push(prefix + key + ": unknown key ignored")
+    }
+}
+
+function validate(raw) {
+    var errors = []
+    var result = defaults()
+
+    if (raw === undefined || raw === null || raw === "")
+        return { "value": result, "errors": errors }
+
+    if (!isPlainObject(raw)) {
+        errors.push("config: expected a JSON object; using defaults")
+        return { "value": result, "errors": errors }
+    }
+
+    if (raw.version !== undefined && raw.version !== CONFIG_VERSION)
+        errors.push("version: unsupported value " + raw.version + "; expected " + CONFIG_VERSION)
+    result.version = CONFIG_VERSION
+
+    if (raw.theme !== undefined) {
+        if (!isPlainObject(raw.theme))
+            errors.push("theme: expected an object; using defaults")
+        else {
+            warnUnknown(raw.theme, ["palette", "externalPalettePath", "fontFamily", "fontScale", "barScale"], errors, "theme.")
+            result.theme.palette = readString(raw.theme, "palette", result.theme.palette, errors, "theme.")
+            result.theme.externalPalettePath = readString(raw.theme, "externalPalettePath", result.theme.externalPalettePath, errors, "theme.")
+            result.theme.fontFamily = readString(raw.theme, "fontFamily", result.theme.fontFamily, errors, "theme.")
+            result.theme.fontScale = readNumber(raw.theme, "fontScale", result.theme.fontScale, 0.75, 2.0, errors, "theme.")
+            result.theme.barScale = readNumber(raw.theme, "barScale", result.theme.barScale, 0.75, 2.0, errors, "theme.")
+        }
+    }
+
+    if (raw.modules !== undefined) {
+        if (!isPlainObject(raw.modules))
+            errors.push("modules: expected an object; using defaults")
+        else {
+            var moduleKeys = ["bar", "controlCenter", "launcher", "notifications", "media", "wallpaper", "apiHub", "clipboard", "cava", "capture", "gitHubContributions"]
+            warnUnknown(raw.modules, moduleKeys, errors, "modules.")
+            result.modules.bar = readBool(raw.modules, "bar", result.modules.bar, errors, "modules.")
+            result.modules.controlCenter = readBool(raw.modules, "controlCenter", result.modules.controlCenter, errors, "modules.")
+            result.modules.launcher = readBool(raw.modules, "launcher", result.modules.launcher, errors, "modules.")
+            result.modules.notifications = readBool(raw.modules, "notifications", result.modules.notifications, errors, "modules.")
+            result.modules.media = readBool(raw.modules, "media", result.modules.media, errors, "modules.")
+            result.modules.wallpaper = readBool(raw.modules, "wallpaper", result.modules.wallpaper, errors, "modules.")
+            result.modules.apiHub = readBool(raw.modules, "apiHub", result.modules.apiHub, errors, "modules.")
+            result.modules.clipboard = readAutoBool(raw.modules, "clipboard", result.modules.clipboard, errors, "modules.")
+            result.modules.cava = readAutoBool(raw.modules, "cava", result.modules.cava, errors, "modules.")
+            result.modules.capture = readAutoBool(raw.modules, "capture", result.modules.capture, errors, "modules.")
+            result.modules.gitHubContributions = readString(raw.modules, "gitHubContributions", result.modules.gitHubContributions, errors, "modules.")
+        }
+    }
+
+    if (raw.launcher !== undefined) {
+        if (!isPlainObject(raw.launcher))
+            errors.push("launcher: expected an object; using defaults")
+        else {
+            warnUnknown(raw.launcher, ["terminal", "shellHistory", "maxHistory"], errors, "launcher.")
+            result.launcher.terminal = readString(raw.launcher, "terminal", result.launcher.terminal, errors, "launcher.")
+            result.launcher.shellHistory = readBool(raw.launcher, "shellHistory", result.launcher.shellHistory, errors, "launcher.")
+            result.launcher.maxHistory = readInt(raw.launcher, "maxHistory", result.launcher.maxHistory, 0, 10000, errors, "launcher.")
+        }
+    }
+
+    if (raw.wallpaper !== undefined) {
+        if (!isPlainObject(raw.wallpaper))
+            errors.push("wallpaper: expected an object; using defaults")
+        else {
+            warnUnknown(raw.wallpaper, ["directory", "applyCommand"], errors, "wallpaper.")
+            result.wallpaper.directory = readString(raw.wallpaper, "directory", result.wallpaper.directory, errors, "wallpaper.")
+            result.wallpaper.applyCommand = readString(raw.wallpaper, "applyCommand", result.wallpaper.applyCommand, errors, "wallpaper.")
+        }
+    }
+
+    if (raw.media !== undefined) {
+        if (!isPlainObject(raw.media))
+            errors.push("media: expected an object; using defaults")
+        else {
+            warnUnknown(raw.media, ["playerDesktopEntry"], errors, "media.")
+            result.media.playerDesktopEntry = readString(raw.media, "playerDesktopEntry", result.media.playerDesktopEntry, errors, "media.")
+        }
+    }
+
+    if (raw.capture !== undefined) {
+        if (!isPlainObject(raw.capture))
+            errors.push("capture: expected an object; using defaults")
+        else {
+            warnUnknown(raw.capture, ["screenshotDirectory", "videoDirectory"], errors, "capture.")
+            result.capture.screenshotDirectory = readString(raw.capture, "screenshotDirectory", result.capture.screenshotDirectory, errors, "capture.")
+            result.capture.videoDirectory = readString(raw.capture, "videoDirectory", result.capture.videoDirectory, errors, "capture.")
+        }
+    }
+
+    warnUnknown(raw, ["version", "theme", "modules", "launcher", "wallpaper", "media", "capture"], errors, "")
+    return { "value": result, "errors": errors }
+}
+
+function paths(env) {
+    env = env || {}
+    var home = env.HOME || ""
+    var configHome = env.XDG_CONFIG_HOME || (home ? home + "/.config" : "")
+    var stateHome = env.XDG_STATE_HOME || (home ? home + "/.local/state" : "")
+    var cacheHome = env.XDG_CACHE_HOME || (home ? home + "/.cache" : "")
+    var runtimeHome = env.XDG_RUNTIME_DIR || "/tmp"
+    var pictures = env.XDG_PICTURES_DIR || (home ? home + "/Pictures" : "")
+    var videos = env.XDG_VIDEOS_DIR || (home ? home + "/Videos" : "")
+
+    return {
+        "configDir": configHome ? configHome + "/quickmuse" : "",
+        "configFile": configHome ? configHome + "/quickmuse/config.json" : "",
+        "stateDir": stateHome ? stateHome + "/quickmuse" : "",
+        "cacheDir": cacheHome ? cacheHome + "/quickmuse" : "",
+        "runtimeDir": runtimeHome ? runtimeHome + "/quickmuse" : "",
+        "picturesDir": pictures,
+        "videosDir": videos
+    }
+}
+
+function expandPath(value, env) {
+    if (!value)
+        return ""
+    env = env || {}
+    var out = value.replace(/\$\{?([A-Z_][A-Z0-9_]*)\}?/g, function(_, name) {
+        return env[name] !== undefined ? env[name] : ""
+    })
+    if (out === "~")
+        return env.HOME || ""
+    if (out.indexOf("~/") === 0)
+        return (env.HOME || "") + out.substring(1)
+    return out
+}
+
+if (typeof module !== "undefined" && module.exports) {
+    module.exports = {
+        "CONFIG_VERSION": CONFIG_VERSION,
+        "defaults": defaults,
+        "merge": merge,
+        "validate": validate,
+        "paths": paths,
+        "expandPath": expandPath
+    }
+}

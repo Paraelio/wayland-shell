@@ -2,6 +2,7 @@ pragma Singleton
 import QtQuick
 import Quickshell
 import Quickshell.Io
+import "../../services"
 
 QtObject {
     id: root
@@ -23,9 +24,23 @@ QtObject {
     property string defaultMic: ""
     property string defaultMonitor: ""
 
+    readonly property string runtimeDir: Config.paths.runtimeDir
+    readonly property string imagePathFile: runtimeDir + "/image_path"
+    readonly property string geometryFile: runtimeDir + "/geometry"
+    readonly property bool screenshotAvailable: Capabilities.screenshotAvailable
+    readonly property bool recordingAvailable: Capabilities.recordingAvailable
+
+    function ensureOutputDirs(): void {
+        const dirs = []
+        if (Config.paths.picturesDir.length > 0) dirs.push(Config.paths.picturesDir)
+        if (Config.paths.videosDir.length > 0) dirs.push(Config.paths.videosDir)
+        if (dirs.length > 0)
+            Quickshell.execDetached(["mkdir", "-p"].concat(dirs))
+    }
+
     Component.onCompleted: {
         fetchAudioDevices()
-        Quickshell.execDetached(["sh", "-c", "mkdir -p ~/Pictures ~/Videos"])
+        ensureOutputDirs()
     }
 
     function fetchAudioDevices() {
@@ -48,7 +63,7 @@ QtObject {
 
     property Process pathReader: Process {
         running: false
-        command: ["sh", "-c", "cat /tmp/quickmuse_image_path"]
+        command: ["cat", root.imagePathFile]
         stdout: StdioCollector {
             onStreamFinished: {
                 const p = text.trim()
@@ -62,24 +77,32 @@ QtObject {
     }
 
     function openScreenshot() {
+        if (!screenshotAvailable) {
+            console.warn("[Capture] grim and slurp are required for screenshots")
+            return
+        }
         isScreenshotMode = true
         pathReader.running = true
     }
 
     function openRecord() {
+        if (!recordingAvailable) {
+            console.warn("[Capture] wf-recorder is required for recording")
+            return
+        }
         isRecording = false
         recordTimer.stop()
         isScreenshotMode = false
         const now = new Date()
         root.captureDate = now
-        root.recordPath = Quickshell.env("HOME") + "/Videos/quickmuse-"
+        root.recordPath = Config.paths.videosDir + "/quickmuse-"
             + Qt.formatDateTime(now, "yyyy-MM-dd_HH-mm-ss") + ".mp4"
         pathReader.running = true
     }
 
     function saveScreenshot() {
         const dateStr = Qt.formatDateTime(root.captureDate, "yyyy-MM-dd_HH-mm-ss")
-        const dest = Quickshell.env("HOME") + "/Pictures/quickmuse-" + dateStr + ".png"
+        const dest = Config.paths.picturesDir + "/quickmuse-" + dateStr + ".png"
         
         Quickshell.execDetached(["cp", root.tempImagePath, dest])
         
@@ -149,8 +172,8 @@ QtObject {
     }
 
     function startRecording() {
-        let geoCmd = "$(cat /tmp/quickmuse_geometry)"
-        let cmd = "wf-recorder -g \"" + geoCmd + "\" -f \"" + root.recordPath + "\""
+        let cmd = "wf-recorder -g \"$(cat \"$1\")\" -f \"$2\""
+        const args = ["quickmuse-capture", root.geometryFile, root.recordPath]
         
         if (mouseEnabled) cmd += " -C"
         if (micEnabled && root.defaultMic.length === 0) {
@@ -169,7 +192,7 @@ QtObject {
             cmd += " --audio=" + root.defaultMonitor
         }
         
-        recordProc.command = ["sh", "-c", cmd]
+        recordProc.command = ["sh", "-c", cmd].concat(args)
         recordProc.running = true
         isRecording = true
         recordTime = 0

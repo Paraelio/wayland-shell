@@ -1,6 +1,7 @@
 import QtQuick
 import Quickshell
 import Quickshell.Io
+import "../../services"
 
 
 
@@ -8,6 +9,9 @@ Item {
     id: root
 
     property bool active: false
+    readonly property bool enabled: (Config.moduleEnabled("cava") || Config.moduleAuto("cava"))
+                                     && Capabilities.cava
+    readonly property bool unavailable: active && !enabled
     property color barColor: "#ffffff"
     property color messageColor: Qt.rgba(1, 1, 1, 0.55)
     property int barCount: 64
@@ -58,7 +62,7 @@ Item {
 
     Process {
         id: cava
-        running: root.active
+        running: root.active && root.enabled
         command: ["cava", "-p", root.cavaConfig]
 
         stdout: SplitParser {
@@ -67,7 +71,7 @@ Item {
         }
 
         onExited: (exitCode, exitStatus) => {
-            if (root.active)
+            if (root.active && root.enabled)
                 root.failed = true
         }
     }
@@ -123,8 +127,10 @@ Item {
             horizontalCenter: parent.horizontalCenter
             bottom: parent.bottom
         }
-        visible: root.failed
-        text: "CAVA unavailable — check ~/.config/cava/quickshell.ini"
+        visible: root.failed || root.unavailable
+        text: root.unavailable
+              ? "CAVA not installed"
+              : "CAVA unavailable — check ~/.config/cava/quickshell.ini"
         color: root.messageColor
         font.family: "Noto Sans"
         font.pixelSize: 13

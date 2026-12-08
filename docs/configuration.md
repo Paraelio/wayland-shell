@@ -1,10 +1,41 @@
 # Configuration
 
-QuickMuse has no central config file. Behavior is configured through QML properties and through the external tools it calls.
+QuickMuse works without a configuration file. Optional overrides live in
+`${XDG_CONFIG_HOME:-~/.config}/quickmuse/config.json`; shipped defaults are in
+`src/services/config/Defaults.qml`. Unknown keys and invalid values are ignored
+with a warning, and the file is never created automatically.
+
+```json
+{
+  "version": 1,
+  "theme": { "fontScale": 1.25, "barScale": 1.25, "externalPalettePath": "" },
+  "modules": { "apiHub": false, "cava": "auto", "clipboard": "auto", "capture": "auto" },
+  "launcher": { "shellHistory": true, "maxHistory": 200 },
+  "wallpaper": { "directory": "", "applyCommand": "" },
+  "capture": { "screenshotDirectory": "", "videoDirectory": "" }
+}
+```
+
+`"auto"` enables a module only when its capability probe succeeds. Set it to
+`false` to disable it or `true` to require it. The full schema and validation
+rules are in `src/lib/config.js`.
+
+## XDG directories
+
+| Purpose | Path |
+|---------|------|
+| Config | `${XDG_CONFIG_HOME:-~/.config}/quickmuse/config.json` |
+| State | `${XDG_STATE_HOME:-~/.local/state}/quickmuse/` |
+| Cache | `${XDG_CACHE_HOME:-~/.cache}/quickmuse/` |
+| Runtime | `${XDG_RUNTIME_DIR:-/tmp}/quickmuse/` (mode 0700) |
+| Screenshots | `$XDG_PICTURES_DIR` or `~/Pictures` |
+| Recordings | `$XDG_VIDEOS_DIR` or `~/Videos` |
 
 ## Colors and theme
 
-- `src/services/Colors.qml` reads pywal's `~/.cache/wal/colors.json`. If the file is missing, it falls back to built-in defaults.
+- `src/services/Colors.qml` reads the palette from `theme.externalPalettePath`
+  when set, otherwise pywal's `~/.cache/wal/colors.json`. If neither exists, it
+  falls back to built-in defaults.
 - `src/services/Theme.qml` centralizes fonts, Nerd Font glyphs, sizes, and semantic colors. `fontScale` and `barScale` control density; both default to `1.25`.
 - The shell requests the Papirus-Dark icon theme with `//@ pragma IconTheme Papirus-Dark` in `shell.qml`.
 - Text uses FiraCode Nerd Font Propo for glyphs and Noto Sans for prose.
@@ -53,7 +84,7 @@ These paths and the window class are machine-specific.
 `src/services/system/Wallpapers.qml`:
 
 - Lists images from `~/.config/hypr/wallpapers`.
-- Generates 440×248 thumbnails under `~/.cache/quickmuse/wallpaper-thumbs-v440`.
+- Generates 440×248 thumbnails under `$XDG_CACHE_HOME/quickmuse/wallpaper-thumbs-v440`.
 - Reads the current wallpaper from `~/.config/waypaper/config.ini`.
 - Applies the selection with `waypaper --wallpaper <path>`.
 
@@ -61,18 +92,18 @@ These paths and the window class are machine-specific.
 
 `src/services/media/CaptureService.qml` and `scripts/capture.sh` coordinate screenshots and recordings:
 
-- `scripts/capture.sh` selects a region with `slurp`, captures it with `grim`, and writes the image path and geometry to `/tmp/quickmuse_image_path` and `/tmp/quickmuse_geometry`.
+- `scripts/capture.sh` selects a region with `slurp`, captures it with `grim`, and writes the image path and geometry to `$XDG_RUNTIME_DIR/quickmuse/`.
 - The popup then reads those files and offers save/copy actions.
 - Screenshots are saved under `~/Pictures/quickmuse-*`; recordings under `~/Videos/quickmuse-*`.
 
 ## Clipboard
 
-`src/services/system/Clipboard.qml` uses `cliphist` for history and `wl-copy` for copying. Decoded image entries are cached in `/tmp/quickmuse-clipboard`.
+`src/services/system/Clipboard.qml` uses `cliphist` for history and `wl-copy` for copying. Decoded image entries are cached in `$XDG_RUNTIME_DIR/quickmuse/clipboard`.
 
 ## Persistent state
 
-- Last played track: `~/.local/share/quickmuse/last-played.json` (or `$XDG_DATA_HOME/quickmuse`).
-- Wallpaper thumbnails: `~/.cache/quickmuse`.
+- Last played track: `$XDG_STATE_HOME/quickmuse/last-played.json` (default `~/.local/state/quickmuse`).
+- Wallpaper thumbnails: `$XDG_CACHE_HOME/quickmuse`.
 - Lyrics and cover colors are cached in memory per session.
 
 ## External scripts
