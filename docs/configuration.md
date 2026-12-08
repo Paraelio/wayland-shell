@@ -79,10 +79,11 @@ No file in `~/.config/cava` is required. Both configs produce raw ASCII frames w
 
 ## Capture
 
-`src/services/media/CaptureService.qml` and `scripts/capture.sh` coordinate screenshots and recordings:
+`src/services/media/CaptureService.qml` coordinates screenshots and recordings:
 
-- `scripts/capture.sh` selects a region with `slurp`, captures it with `grim`, and writes the image path and geometry to `$XDG_RUNTIME_DIR/quickmuse/`.
-- The popup then reads those files and offers save/copy actions.
+- Native region selection (preferred): `quickshell -c muse ipc call capture screenshot` or `capture record` opens a full-screen selector backed by `ScreencopyView` (`src/components/printsc/RegionSelector.qml`). The selected region is captured in-process and saved to `$XDG_RUNTIME_DIR/quickmuse/native-*.png`; the popup then offers save/copy for a screenshot or start/stop for a recording.
+- The selected geometry is passed to `wf-recorder` as an argument, so no handshake file is needed for recordings.
+- `scripts/capture.sh` remains the legacy fallback: it selects a region with `slurp`, captures it with `grim`, writes the image path and geometry to `$XDG_RUNTIME_DIR/quickmuse/`, and calls the `open_screenshot`/`open_record` IPC actions.
 - Screenshots are saved under `~/Pictures/quickmuse-*`; recordings under `~/Videos/quickmuse-*`.
 
 ## Clipboard

@@ -139,6 +139,15 @@ for target in controlcenter launcher notifications clipboard wallpaper btpicker 
     qs ipc call "$target" toggle >/dev/null
 done
 
+# Region selector: open it and cancel with Escape. wtype is optional; without it
+# the selector is still opened and the session teardown closes it.
+qs ipc call capture screenshot >/dev/null
+sleep 0.5
+if command -v wtype >/dev/null 2>&1; then
+    env XDG_RUNTIME_DIR="$work/run" WAYLAND_DISPLAY="$display" wtype -k Escape || true
+    sleep 0.5
+fi
+
 sleep 0.5
 if grep -nE 'WARN scene|ReferenceError|TypeError|Unable to assign|is not defined' "$work/quickshell.log"; then
     echo "error: QML errors were reported" >&2

@@ -156,6 +156,20 @@ ShellRoot {
     IpcHandler {
         target: "capture"
 
+        // Native region selection, no grim/slurp.
+        function screenshot(): void {
+            root.surfaces = Surfaces.closeAll(root.surfaces)
+            root.hideOverlay()
+            CaptureService.beginSelection("screenshot")
+        }
+
+        function record(): void {
+            root.surfaces = Surfaces.closeAll(root.surfaces)
+            root.hideOverlay()
+            CaptureService.beginSelection("record")
+        }
+
+        // Legacy handshake flow fed by scripts/capture.sh.
         function open_screenshot(): void {
             CaptureService.openScreenshot()
         }
@@ -433,6 +447,14 @@ ShellRoot {
     }
 
     CapturePopUp { }
+
+    RegionSelector {
+        active: CaptureService.selecting
+        mode: CaptureService.selectionMode
+        outputPath: CaptureService.selectionPath
+        onCaptured: (path, geometry) => CaptureService.completeSelection(path, geometry)
+        onCancelled: CaptureService.cancelSelection()
+    }
 
     OSDWindow { }
 }
