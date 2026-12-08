@@ -65,7 +65,14 @@ groups+=("$hypr_pid")
 
 display=""
 for _ in $(seq 1 40); do
-    display=$(basename "$(ls "$work"/run/wayland-* 2>/dev/null | grep -v '\.lock$' | head -1)" 2>/dev/null || true)
+    for candidate in "$work"/run/wayland-*; do
+        [ -e "$candidate" ] || continue
+        case "$candidate" in
+            *.lock) continue ;;
+        esac
+        display=$(basename "$candidate")
+        break
+    done
     [ -n "$display" ] && break
     sleep 0.5
 done
@@ -75,7 +82,12 @@ if [ -z "$display" ]; then
     exit 1
 fi
 
-signature=$(ls "$work/run/hypr" 2>/dev/null | head -1 || true)
+signature=""
+for candidate in "$work"/run/hypr/*; do
+    [ -d "$candidate" ] || continue
+    signature=$(basename "$candidate")
+    break
+done
 echo "nested session ready ($display)"
 
 echo "starting QuickMuse..."
