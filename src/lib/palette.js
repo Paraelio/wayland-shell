@@ -57,6 +57,42 @@ function dominantFromRgba(data, width, height) {
     return toHex(r, g, b)
 }
 
+// Validate an external palette document (pywal colors.json or any generator
+// producing the same shape). A half-written or incomplete file returns null so
+// callers keep the last good palette instead of dropping to fallback colours.
+function parseExternalPalette(raw) {
+    if (typeof raw !== "string" || raw.trim().length === 0)
+        return null
+
+    var parsed
+    try {
+        parsed = JSON.parse(raw)
+    } catch (e) {
+        return null
+    }
+
+    if (!isObject(parsed))
+        return null
+    if (!isObject(parsed.special) || !isObject(parsed.colors))
+        return null
+    if (!isColor(parsed.special.background) || !isColor(parsed.special.foreground))
+        return null
+
+    for (var i = 0; i < 16; i++) {
+        if (!isColor(parsed.colors["color" + i]))
+            return null
+    }
+    return parsed
+}
+
+function isObject(value) {
+    return value !== null && typeof value === "object" && !Array.isArray(value)
+}
+
+function isColor(value) {
+    return typeof value === "string" && value.trim().length > 0
+}
+
 function toHex(r, g, b) {
     function part(value) {
         const text = Math.max(0, Math.min(255, value)).toString(16)
@@ -66,5 +102,9 @@ function toHex(r, g, b) {
 }
 
 if (typeof module !== "undefined" && module.exports) {
-    module.exports = { dominantFromRgba: dominantFromRgba, toHex: toHex }
+    module.exports = {
+        dominantFromRgba: dominantFromRgba,
+        parseExternalPalette: parseExternalPalette,
+        toHex: toHex
+    }
 }
