@@ -53,6 +53,4 @@ QtObject {
             }
         })
     }
-
-    Component.onCompleted: fetch()
 }
