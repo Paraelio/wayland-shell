@@ -16,10 +16,10 @@ QuickMuse turns a Hyprland session into a complete desktop: media controls and s
 
 ## Quick start
 
-Requirements: Quickshell 0.3.2+, Qt 6, Hyprland and PipeWire. NetworkManager, BlueZ and UPower enable the corresponding system features; `cava`, ImageMagick, `cliphist`/`wl-clipboard`, `grim`/`slurp`/`wf-recorder`, `brightnessctl` and a screen locker are optional and degrade their own feature only.
+Requirements: Quickshell 0.3.2+, Qt 6, Hyprland and PipeWire. NetworkManager, BlueZ and UPower enable the corresponding system features; `cava`, `cliphist`/`wl-clipboard`, `grim`/`slurp`/`wf-recorder`, `brightnessctl` and a screen locker are optional and degrade their own feature only.
 
 ```bash
-git clone <repository-url> ~/.config/quickshell/muse
+git clone https://github.com/Caetanoag/QuickMuse.git ~/.config/quickshell/muse
 quickshell -c muse
 ```
 
@@ -68,7 +68,6 @@ Keyboard highlights:
 | BlueZ | Bluetooth status and picker |
 | UPower / power-profiles-daemon | Battery and power profile |
 | `cava` | Optional bar and overlay visualizers |
-| ImageMagick (`magick`) | Optional cover palette extraction |
 | `cliphist`, `wl-clipboard` | Optional clipboard history |
 | `brightnessctl` | Optional control-center brightness |
 | `grim`, `slurp`, `wf-recorder`, `wl-copy` | Optional screenshots and recording |
@@ -79,7 +78,7 @@ On Arch Linux, the generic set is:
 
 ```bash
 sudo pacman -S --needed quickshell pipewire networkmanager bluez bluez-utils upower \
-  cava imagemagick brightnessctl cliphist wl-clipboard grim slurp wf-recorder noto-fonts
+  cava brightnessctl cliphist wl-clipboard grim slurp wf-recorder noto-fonts
 ```
 
 Optional tools may live in the AUR or in separate packages depending on the distribution; the shell starts without them.
@@ -88,6 +87,7 @@ Optional tools may live in the AUR or in separate packages depending on the dist
 
 - [Architecture](docs/architecture.md) — entry point, surfaces, services, data flow.
 - [Configuration](docs/configuration.md) — colors, CAVA, music, wallpapers, capture, scripts.
+- [Configuration reference](docs/config/README.md) — every `config.json` field and its default.
 - [IPC and keyboard reference](docs/ipc.md) — every target, action and shortcut.
 - [Development](docs/development.md) — validation, conventions, adding services or surfaces.
 - [Module documentation](docs/module/README.md) — bar, overlay, control center, launcher, notifications, pickers, system UI and services.
@@ -100,8 +100,8 @@ muse/
 ├── src/
 │   ├── components/    # UI surfaces and widgets
 │   └── services/      # QML service module (see src/services/qmldir)
-├── scripts/           # capture.sh
-├── assets/            # placeholder cover
+├── scripts/           # validation, migration and capture helpers
+├── assets/            # placeholder cover and bundled CAVA configs
 ├── docs/              # Technical documentation
 └── README.md
 ```
@@ -116,7 +116,10 @@ muse/
 
 ## Contributing
 
-Bug reports and pull requests are welcome. Run `qmllint` on changed QML, format with `qmlformat`, and describe the Hyprland session used for manual testing.
+Bug reports and pull requests are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md)
+for the development setup and validation commands, [SECURITY.md](SECURITY.md)
+for private vulnerability reports, and [CHANGELOG.md](CHANGELOG.md) for release
+history.
 
 ## Acknowledgments
 
