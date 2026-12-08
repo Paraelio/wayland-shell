@@ -8,7 +8,7 @@ QtObject {
 
     // Converts icon names, absolute paths and URLs into a value accepted by Image.source.
     // Icon names must go through Quickshell.iconPath(); passing a bare name to Image
-    // makes Qt resolve it relative to the QML document (for example qrc:/.../librewolf).
+    // makes Qt resolve it relative to the QML document (for example qrc:/.../some-app).
     function resolve(icon) {
         if (icon === undefined || icon === null)
             return ""
