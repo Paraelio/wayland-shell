@@ -272,7 +272,9 @@ function paths(env) {
     var configHome = env.XDG_CONFIG_HOME || (home ? home + "/.config" : "")
     var stateHome = env.XDG_STATE_HOME || (home ? home + "/.local/state" : "")
     var cacheHome = env.XDG_CACHE_HOME || (home ? home + "/.cache" : "")
-    var runtimeHome = env.XDG_RUNTIME_DIR || "/tmp"
+    // XDG_RUNTIME_DIR is mandatory in a Wayland session. No fixed /tmp
+    // fallback: an empty value simply disables the runtime-file features.
+    var runtimeHome = env.XDG_RUNTIME_DIR || ""
     var pictures = env.XDG_PICTURES_DIR || (home ? home + "/Pictures" : "")
     var videos = env.XDG_VIDEOS_DIR || (home ? home + "/Videos" : "")
 
