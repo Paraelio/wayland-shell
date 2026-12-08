@@ -88,7 +88,7 @@ No file in `~/.config/cava` is required. Both configs produce raw ASCII frames w
 
 ## Clipboard
 
-`src/services/system/Clipboard.qml` uses `cliphist` for history and `wl-copy` for copying. Decoded image entries are cached in `$XDG_RUNTIME_DIR/quickmuse/clipboard`.
+`src/services/system/Clipboard.qml` uses `cliphist` for history and `wl-copy` for copying. Decoded image entries are cached in `$XDG_CACHE_HOME/quickmuse/clipboard`.
 
 ## Persistent state
 

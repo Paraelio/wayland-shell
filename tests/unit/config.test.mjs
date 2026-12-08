@@ -135,7 +135,7 @@ test("paths honour XDG variables and HOME fallbacks", () => {
     assert.equal(home.configFile, "/home/ada/.config/quickmuse/config.json")
     assert.equal(home.stateDir, "/home/ada/.local/state/quickmuse")
     assert.equal(home.cacheDir, "/home/ada/.cache/quickmuse")
-    assert.equal(home.runtimeDir, "/tmp/quickmuse")
+    assert.equal(home.runtimeDir, "")
     assert.equal(home.picturesDir, "/home/ada/Pictures")
     assert.equal(home.videosDir, "/home/ada/Videos")
 })

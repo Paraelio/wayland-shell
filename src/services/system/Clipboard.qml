@@ -12,7 +12,7 @@ QtObject {
     property string filter: ""
 
     readonly property bool available: Capabilities.clipboardAvailable
-    readonly property string clipboardDir: Config.paths.runtimeDir + "/clipboard"
+    readonly property string clipboardDir: Config.paths.cacheDir + "/clipboard"
     property var decodeJobs: []
 
     readonly property var filtered: {
