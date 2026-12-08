@@ -86,24 +86,120 @@ QtObject {
     readonly property int workspaceSize:    Math.round(24 * barScale)
     readonly property int trayIconSize:     Math.round(18 * barScale)
 
-    
-    readonly property color background: Colors.background
-    readonly property color foreground: Colors.foreground
+    // Palette transition. The raw palette is interpolated once here and every
+    // semantic colour below derives from these animated values, so a palette
+    // change never stacks one animation per component.
+    property int paletteTransitionDuration: 720
+
+    function planPaletteTransition(remainingMs) {
+        if (remainingMs > 0 && remainingMs <= 720)
+            paletteTransitionDuration = Math.max(80, Math.round(remainingMs))
+        else
+            paletteTransitionDuration = 720
+        paletteResetTimer.restart()
+    }
+
+    // The synced duration only applies to the next palette change; return to
+    // the full crossfade duration so later external palette edits stay smooth.
+    property Timer paletteResetTimer: Timer {
+        interval: root.paletteTransitionDuration + 50
+        onTriggered: root.paletteTransitionDuration = 720
+    }
+
+    property color paletteBackground: Colors.background
+    Behavior on paletteBackground {
+        ColorAnimation { duration: root.paletteTransitionDuration; easing.type: Easing.InOutQuad }
+    }
+    property color paletteForeground: Colors.foreground
+    Behavior on paletteForeground {
+        ColorAnimation { duration: root.paletteTransitionDuration; easing.type: Easing.InOutQuad }
+    }
+    property color paletteCursor: Colors.cursor
+    Behavior on paletteCursor {
+        ColorAnimation { duration: root.paletteTransitionDuration; easing.type: Easing.InOutQuad }
+    }
+    property color paletteColor0: Colors.color0
+    Behavior on paletteColor0 {
+        ColorAnimation { duration: root.paletteTransitionDuration; easing.type: Easing.InOutQuad }
+    }
+    property color paletteColor1: Colors.color1
+    Behavior on paletteColor1 {
+        ColorAnimation { duration: root.paletteTransitionDuration; easing.type: Easing.InOutQuad }
+    }
+    property color paletteColor2: Colors.color2
+    Behavior on paletteColor2 {
+        ColorAnimation { duration: root.paletteTransitionDuration; easing.type: Easing.InOutQuad }
+    }
+    property color paletteColor3: Colors.color3
+    Behavior on paletteColor3 {
+        ColorAnimation { duration: root.paletteTransitionDuration; easing.type: Easing.InOutQuad }
+    }
+    property color paletteColor4: Colors.color4
+    Behavior on paletteColor4 {
+        ColorAnimation { duration: root.paletteTransitionDuration; easing.type: Easing.InOutQuad }
+    }
+    property color paletteColor5: Colors.color5
+    Behavior on paletteColor5 {
+        ColorAnimation { duration: root.paletteTransitionDuration; easing.type: Easing.InOutQuad }
+    }
+    property color paletteColor6: Colors.color6
+    Behavior on paletteColor6 {
+        ColorAnimation { duration: root.paletteTransitionDuration; easing.type: Easing.InOutQuad }
+    }
+    property color paletteColor7: Colors.color7
+    Behavior on paletteColor7 {
+        ColorAnimation { duration: root.paletteTransitionDuration; easing.type: Easing.InOutQuad }
+    }
+    property color paletteColor8: Colors.color8
+    Behavior on paletteColor8 {
+        ColorAnimation { duration: root.paletteTransitionDuration; easing.type: Easing.InOutQuad }
+    }
+    property color paletteColor9: Colors.color9
+    Behavior on paletteColor9 {
+        ColorAnimation { duration: root.paletteTransitionDuration; easing.type: Easing.InOutQuad }
+    }
+    property color paletteColor10: Colors.color10
+    Behavior on paletteColor10 {
+        ColorAnimation { duration: root.paletteTransitionDuration; easing.type: Easing.InOutQuad }
+    }
+    property color paletteColor11: Colors.color11
+    Behavior on paletteColor11 {
+        ColorAnimation { duration: root.paletteTransitionDuration; easing.type: Easing.InOutQuad }
+    }
+    property color paletteColor12: Colors.color12
+    Behavior on paletteColor12 {
+        ColorAnimation { duration: root.paletteTransitionDuration; easing.type: Easing.InOutQuad }
+    }
+    property color paletteColor13: Colors.color13
+    Behavior on paletteColor13 {
+        ColorAnimation { duration: root.paletteTransitionDuration; easing.type: Easing.InOutQuad }
+    }
+    property color paletteColor14: Colors.color14
+    Behavior on paletteColor14 {
+        ColorAnimation { duration: root.paletteTransitionDuration; easing.type: Easing.InOutQuad }
+    }
+    property color paletteColor15: Colors.color15
+    Behavior on paletteColor15 {
+        ColorAnimation { duration: root.paletteTransitionDuration; easing.type: Easing.InOutQuad }
+    }
+
+    readonly property color background: paletteBackground
+    readonly property color foreground: paletteForeground
 
     readonly property color base:     background
-    readonly property color mantle:   Colors.color0
-    readonly property color surface0: shade(Colors.color8, 0.2)
-    readonly property color surface1: shade(Colors.color8, 0.6)
-    readonly property color overlay0: Colors.color8
+    readonly property color mantle:   paletteColor0
+    readonly property color surface0: shade(paletteColor8, 0.2)
+    readonly property color surface1: shade(paletteColor8, 0.6)
+    readonly property color overlay0: paletteColor8
 
     readonly property color text:     shade(foreground, 1.5)
     readonly property color subtext0: foreground
 
     
-    readonly property color lavender: shade(Colors.color4, 1.4)
-    readonly property color blue:     shade(Colors.color4, 1.4)
-    readonly property color sky:      shade(Colors.color6, 1.4)
-    readonly property color crust:    Colors.color0
+    readonly property color lavender: shade(paletteColor4, 1.4)
+    readonly property color blue:     shade(paletteColor4, 1.4)
+    readonly property color sky:      shade(paletteColor6, 1.4)
+    readonly property color crust:    paletteColor0
 
     
     readonly property color red:    "#e06c75"
