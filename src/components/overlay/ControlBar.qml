@@ -9,7 +9,7 @@ Row {
     property var player: null
     property string coverSource: ""
 
-    property string ytmBin: "/home/reinhack/Projects/ytm-player/.venv/bin/ytm"
+    property string ytmBin: Quickshell.env("HOME") + "/Projects/ytm-player/.venv/bin/ytm"
     property string ytmWindowClass: "com.reinhack.ytm"
     property string shuffleShortcutMod: "CTRL"
     property string shuffleShortcutKey: "S"
