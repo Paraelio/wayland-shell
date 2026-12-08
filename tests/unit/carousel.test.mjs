@@ -42,6 +42,16 @@ test("carousel wraps around a small total without duplicates", () => {
     )
 })
 
+test("carousel keeps an invisible preload buffer on both sides", () => {
+    const before = Carousel.initialWindow(10, 7, 3)
+    assert.deepEqual(before, [7, 8, 9, 10, 11, 12, 13])
+    const after = Carousel.normalizeWindow(before, 11, 3, 100)
+    assert.deepEqual(sorted(after), [8, 9, 10, 11, 12, 13, 14])
+    assert.equal(after.filter(item => !before.includes(item)).length, 1)
+    // The item that was in the right buffer is still present and has moved in.
+    assert.ok(after.includes(13))
+})
+
 test("carousel never mutates the input window", () => {
     const before = [8, 9, 10, 11, 12]
     Carousel.normalizeWindow(before, 11, 2, 100)
