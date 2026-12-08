@@ -1,0 +1,278 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "QuickMuse configuration",
+  "description": "Optional user configuration for QuickMuse, normally stored at ${XDG_CONFIG_HOME:-~/.config}/quickmuse/config.json. Defaults come from src/lib/config.js. The runtime tolerates unknown keys with a warning, but this schema rejects them to catch typos.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "version": {
+      "title": "Configuration version",
+      "description": "Schema generation. Only 1 is supported; other values produce a warning and the runtime forces 1.",
+      "type": "integer",
+      "const": 1,
+      "default": 1,
+      "examples": [1]
+    },
+    "theme": {
+      "title": "Theme",
+      "description": "Palette, font and scale settings.",
+      "$ref": "#/$defs/theme"
+    },
+    "modules": {
+      "title": "Modules",
+      "description": "Feature toggles. Some flags are validated but not yet consulted by the shell; see docs/config/README.md.",
+      "$ref": "#/$defs/modules"
+    },
+    "launcher": {
+      "title": "Launcher",
+      "description": "Launcher terminal and history settings.",
+      "$ref": "#/$defs/launcher"
+    },
+    "wallpaper": {
+      "title": "Wallpaper",
+      "description": "Wallpaper source directory and optional apply command.",
+      "$ref": "#/$defs/wallpaper"
+    },
+    "media": {
+      "title": "Media",
+      "description": "Media player integration settings.",
+      "$ref": "#/$defs/media"
+    },
+    "capture": {
+      "title": "Capture",
+      "description": "Screenshot and recording output settings.",
+      "$ref": "#/$defs/capture"
+    }
+  },
+  "$defs": {
+    "autoBool": {
+      "title": "Boolean or auto",
+      "description": "true or false is an explicit choice; \"auto\" enables the feature when its capability probe succeeds.",
+      "oneOf": [
+        {
+          "type": "boolean"
+        },
+        {
+          "type": "string",
+          "const": "auto"
+        }
+      ]
+    },
+    "theme": {
+      "title": "Theme",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "palette": {
+          "title": "Palette name",
+          "description": "Validated and exposed as Config.theme.palette; not read by the shell in this revision.",
+          "type": "string",
+          "default": "default",
+          "examples": ["default"]
+        },
+        "externalPalettePath": {
+          "title": "External palette path",
+          "description": "JSON palette to load. Supports ~, $VAR and ${VAR}. Empty means try ~/.cache/wal/colors.json, then the shipped palette.",
+          "type": "string",
+          "default": "",
+          "examples": ["~/.cache/wal/colors.json"]
+        },
+        "fontFamily": {
+          "title": "Glyph font family",
+          "description": "Font used for Nerd Font glyphs. Empty falls back to FiraCode Nerd Font Propo.",
+          "type": "string",
+          "default": "",
+          "examples": ["", "JetBrainsMono Nerd Font"]
+        },
+        "fontScale": {
+          "title": "Font scale",
+          "description": "Font size multiplier, clamped to 0.75-2.0. Validated and exposed as Config.theme.fontScale.",
+          "type": "number",
+          "minimum": 0.75,
+          "maximum": 2.0,
+          "default": 1.25,
+          "examples": [1.0, 1.25, 1.5]
+        },
+        "barScale": {
+          "title": "Bar scale",
+          "description": "Bar and widget size multiplier, clamped to 0.75-2.0. Validated and exposed as Config.theme.barScale.",
+          "type": "number",
+          "minimum": 0.75,
+          "maximum": 2.0,
+          "default": 1.25,
+          "examples": [1.0, 1.25, 1.5]
+        }
+      }
+    },
+    "modules": {
+      "title": "Modules",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "bar": {
+          "title": "Bar",
+          "description": "Validated; not consulted by the current bar implementation.",
+          "type": "boolean",
+          "default": true,
+          "examples": [true]
+        },
+        "controlCenter": {
+          "title": "Control center",
+          "description": "Validated; not consulted by the current control center.",
+          "type": "boolean",
+          "default": true,
+          "examples": [true]
+        },
+        "launcher": {
+          "title": "Launcher",
+          "description": "Validated; not consulted by the current launcher.",
+          "type": "boolean",
+          "default": true,
+          "examples": [true]
+        },
+        "notifications": {
+          "title": "Notifications",
+          "description": "Validated; not consulted by the current notification center.",
+          "type": "boolean",
+          "default": true,
+          "examples": [true]
+        },
+        "media": {
+          "title": "Media",
+          "description": "Validated; not consulted by the current media integration.",
+          "type": "boolean",
+          "default": true,
+          "examples": [true]
+        },
+        "wallpaper": {
+          "title": "Wallpaper",
+          "description": "WallpaperWindow.visible requires it, together with an applied wallpaper path.",
+          "type": "boolean",
+          "default": true,
+          "examples": [true]
+        },
+        "apiHub": {
+          "title": "API hub",
+          "description": "Gates the API hub in shell.qml; when false the apihub IPC actions do nothing.",
+          "type": "boolean",
+          "default": true,
+          "examples": [true]
+        },
+        "clipboard": {
+          "title": "Clipboard",
+          "description": "Validated; the clipboard service currently derives availability from cliphist and wl-copy directly.",
+          "$ref": "#/$defs/autoBool",
+          "default": "auto",
+          "examples": ["auto", true, false]
+        },
+        "cava": {
+          "title": "CAVA visualizer",
+          "description": "Enables CAVA when true or \"auto\" and the cava executable is detected; false disables it.",
+          "$ref": "#/$defs/autoBool",
+          "default": "auto",
+          "examples": ["auto", true, false]
+        },
+        "capture": {
+          "title": "Capture",
+          "description": "Validated; screenshot and recording availability currently come from grim+slurp and wf-recorder directly.",
+          "$ref": "#/$defs/autoBool",
+          "default": "auto",
+          "examples": ["auto", true, false]
+        },
+        "gitHubContributions": {
+          "title": "GitHub contributions username",
+          "description": "GitHub username queried by GitHubService; empty hides the contributions calendar.",
+          "type": "string",
+          "default": "",
+          "examples": ["", "octocat"]
+        }
+      }
+    },
+    "launcher": {
+      "title": "Launcher",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "terminal": {
+          "title": "Terminal",
+          "description": "Validated and exposed as Config.launcher.terminal; the launcher currently resolves a terminal from detected capabilities instead.",
+          "type": "string",
+          "default": "auto",
+          "examples": ["auto", "foot", "kitty"]
+        },
+        "shellHistory": {
+          "title": "Shell history",
+          "description": "Validated; ShellHistory currently loads $HISTFILE unconditionally.",
+          "type": "boolean",
+          "default": true,
+          "examples": [true, false]
+        },
+        "maxHistory": {
+          "title": "Maximum history entries",
+          "description": "Maximum QuickMuse-owned launcher history entries. The runtime validates a number in 0-10000 and rounds it; this schema requires an integer.",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 10000,
+          "default": 200,
+          "examples": [0, 200, 1000]
+        }
+      }
+    },
+    "wallpaper": {
+      "title": "Wallpaper",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "directory": {
+          "title": "Wallpaper directory",
+          "description": "Directory scanned for images. Supports ~, $VAR and ${VAR}. Empty falls back to the XDG Pictures directory.",
+          "type": "string",
+          "default": "",
+          "examples": ["", "~/Pictures/Wallpapers"]
+        },
+        "applyCommand": {
+          "title": "Apply command",
+          "description": "Optional shell command run with the selected wallpaper path as $1. Empty means QuickMuse only displays and persists the choice.",
+          "type": "string",
+          "default": "",
+          "examples": ["", "swaybg -i \"$1\""]
+        }
+      }
+    },
+    "media": {
+      "title": "Media",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "playerDesktopEntry": {
+          "title": "Player desktop entry",
+          "description": "Validated and exposed as Config.media.playerDesktopEntry; not read by the current MPRIS integration.",
+          "type": "string",
+          "default": "",
+          "examples": [""]
+        }
+      }
+    },
+    "capture": {
+      "title": "Capture",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "screenshotDirectory": {
+          "title": "Screenshot directory",
+          "description": "Validated and exposed as Config.capture.screenshotDirectory; CaptureService currently saves to the XDG Pictures directory.",
+          "type": "string",
+          "default": "",
+          "examples": ["", "~/Pictures/Screenshots"]
+        },
+        "videoDirectory": {
+          "title": "Video directory",
+          "description": "Validated and exposed as Config.capture.videoDirectory; CaptureService currently saves to the XDG Videos directory.",
+          "type": "string",
+          "default": "",
+          "examples": ["", "~/Videos/Recordings"]
+        }
+      }
+    }
+  }
+}
