@@ -11,7 +11,7 @@ quickshell -c muse ipc call <target> <action>
 | Target | Actions | Surface |
 |--------|---------|---------|
 | `overlay` | `toggle`, `show`, `hide`, `next`, `previous`, `playpause`, `shuffle`, `queue`, `status` | Now-playing overlay |
-| `capture` | `open_screenshot`, `open_record` | Capture popup |
+| `capture` | `screenshot`, `record`, `open_screenshot`, `open_record` | Native region selection, or the legacy handshake popup |
 | `apihub` | `toggle`, `open`, `close` | API hub |
 | `notifications` | `toggle`, `open`, `close`, `clear`, `dnd` | Notification center |
 | `controlcenter` | `toggle`, `open`, `close` | Control center |
