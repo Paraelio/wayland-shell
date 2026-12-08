@@ -1,0 +1,103 @@
+import test from "node:test"
+import assert from "node:assert/strict"
+import { createRequire } from "node:module"
+
+const require = createRequire(import.meta.url)
+const Config = require("../../src/lib/config.js")
+
+test("defaults are stable and versioned", () => {
+    const value = Config.defaults()
+    assert.equal(value.version, Config.CONFIG_VERSION)
+    assert.equal(value.modules.apiHub, false)
+    assert.equal(value.modules.cava, "auto")
+    assert.equal(value.theme.fontScale, 1.25)
+    assert.equal(value.launcher.maxHistory, 200)
+})
+
+test("empty input returns defaults without errors", () => {
+    for (const input of [undefined, null, ""]) {
+        const result = Config.validate(input)
+        assert.deepEqual(result.errors, [])
+        assert.deepEqual(result.value, Config.defaults())
+    }
+})
+
+test("invalid types fall back and are reported", () => {
+    const result = Config.validate({
+        theme: { fontScale: "big", barScale: true },
+        modules: { clipboard: "sometimes" },
+        launcher: { maxHistory: "many" }
+    })
+    assert.equal(result.value.theme.fontScale, 1.25)
+    assert.equal(result.value.theme.barScale, 1.25)
+    assert.equal(result.value.modules.clipboard, "auto")
+    assert.equal(result.value.launcher.maxHistory, 200)
+    assert.equal(result.errors.length, 4)
+})
+
+test("numbers are clamped to the documented range", () => {
+    const result = Config.validate({ theme: { fontScale: 9, barScale: 0.1 } })
+    assert.equal(result.value.theme.fontScale, 2.0)
+    assert.equal(result.value.theme.barScale, 0.75)
+    assert.equal(result.errors.length, 2)
+})
+
+test("auto module values are preserved", () => {
+    const result = Config.validate({
+        modules: { cava: "auto", clipboard: false, capture: true }
+    })
+    assert.equal(result.value.modules.cava, "auto")
+    assert.equal(result.value.modules.clipboard, false)
+    assert.equal(result.value.modules.capture, true)
+})
+
+test("unknown keys are reported but do not break validation", () => {
+    const result = Config.validate({
+        theme: { fontScale: 1.0, neon: true },
+        surprise: 1
+    })
+    assert.equal(result.value.theme.fontScale, 1.0)
+    assert.ok(result.errors.some(message => message.includes("theme.neon")))
+    assert.ok(result.errors.some(message => message.includes("surprise")))
+})
+
+test("paths honour XDG variables and HOME fallbacks", () => {
+    const xdg = Config.paths({
+        HOME: "/home/ada",
+        XDG_CONFIG_HOME: "/cfg",
+        XDG_STATE_HOME: "/state",
+        XDG_CACHE_HOME: "/cache",
+        XDG_RUNTIME_DIR: "/run/user/1000",
+        XDG_PICTURES_DIR: "/pics",
+        XDG_VIDEOS_DIR: "/vids"
+    })
+    assert.equal(xdg.configFile, "/cfg/quickmuse/config.json")
+    assert.equal(xdg.stateDir, "/state/quickmuse")
+    assert.equal(xdg.cacheDir, "/cache/quickmuse")
+    assert.equal(xdg.runtimeDir, "/run/user/1000/quickmuse")
+    assert.equal(xdg.picturesDir, "/pics")
+    assert.equal(xdg.videosDir, "/vids")
+
+    const home = Config.paths({ HOME: "/home/ada" })
+    assert.equal(home.configFile, "/home/ada/.config/quickmuse/config.json")
+    assert.equal(home.stateDir, "/home/ada/.local/state/quickmuse")
+    assert.equal(home.cacheDir, "/home/ada/.cache/quickmuse")
+    assert.equal(home.runtimeDir, "/tmp/quickmuse")
+    assert.equal(home.picturesDir, "/home/ada/Pictures")
+    assert.equal(home.videosDir, "/home/ada/Videos")
+})
+
+test("expandPath expands ~ and environment variables", () => {
+    const env = { HOME: "/home/ada", XDG_CACHE_HOME: "/cache" }
+    assert.equal(Config.expandPath("~/Pictures", env), "/home/ada/Pictures")
+    assert.equal(Config.expandPath("$XDG_CACHE_HOME/wall", env), "/cache/wall")
+    assert.equal(Config.expandPath("${XDG_CACHE_HOME}/wall", env), "/cache/wall")
+    assert.equal(Config.expandPath("", env), "")
+})
+
+test("merge is recursive and does not mutate its inputs", () => {
+    const base = { a: { b: 1, c: 2 }, d: 3 }
+    const merged = Config.merge(base, { a: { c: 9 } })
+    assert.deepEqual(merged, { a: { b: 1, c: 9 }, d: 3 })
+    assert.deepEqual(base, { a: { b: 1, c: 2 }, d: 3 })
+})
