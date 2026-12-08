@@ -8,7 +8,7 @@ Item {
 
     property color barColor: "#ffffff"
     property int bars: 16
-    property string cavaConfig: Quickshell.env("HOME") + "/.config/cava/quickmuse-bar.ini"
+    property string cavaConfig: Quickshell.shellPath("assets/cava/quickmuse-bar.ini")
     readonly property bool enabled: (Config.moduleEnabled("cava") || Config.moduleAuto("cava"))
                                       && Capabilities.cava
 
