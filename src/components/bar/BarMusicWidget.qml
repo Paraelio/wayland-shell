@@ -123,7 +123,7 @@ Rectangle {
                 size: root.buttonSize
                 icon: Theme.glyphPrev
                 foreground: Theme.text
-                available: root.hasPlayer
+                available: MprisBridge.canPrevious
                 onClicked: MprisBridge.previous()
             }
 
@@ -132,7 +132,7 @@ Rectangle {
                 icon: root.isPlaying ? Theme.glyphPause : Theme.glyphPlay
                 foreground: Theme.text
                 accent: root.accent
-                available: root.hasPlayer
+                available: MprisBridge.canToggle
                 onClicked: MprisBridge.togglePlay() 
             }
 
@@ -140,7 +140,7 @@ Rectangle {
                 size: root.buttonSize
                 icon: Theme.glyphNext
                 foreground: Theme.text
-                available: root.hasPlayer
+                available: MprisBridge.canNext
                 onClicked: MprisBridge.next()
             }
         }
