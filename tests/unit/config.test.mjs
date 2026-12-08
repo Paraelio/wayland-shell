@@ -34,6 +34,30 @@ test("wallpaper command phase defaults to the transition and rejects unknown val
     assert.equal(invalid.errors.length, 1)
 })
 
+test("transition durations default, accept 0..5000 and reject invalid values", () => {
+    const defaults = Config.defaults()
+    assert.equal(defaults.theme.transitionDuration, 500)
+    assert.equal(defaults.wallpaper.transitionDuration, 720)
+
+    const accepted = Config.validate({
+        theme: { transitionDuration: 0 },
+        wallpaper: { transitionDuration: 5000 }
+    })
+    assert.equal(accepted.value.theme.transitionDuration, 0)
+    assert.equal(accepted.value.wallpaper.transitionDuration, 5000)
+    assert.deepEqual(accepted.errors, [])
+
+    for (const invalid of [-1, 5001, 720.5, "720", true]) {
+        const result = Config.validate({
+            theme: { transitionDuration: invalid },
+            wallpaper: { transitionDuration: invalid }
+        })
+        assert.equal(result.value.theme.transitionDuration, 500)
+        assert.equal(result.value.wallpaper.transitionDuration, 720)
+        assert.equal(result.errors.length, 2)
+    }
+})
+
 test("invalid types fall back and are reported", () => {
     const result = Config.validate({
         theme: { fontScale: "big", barScale: true },
