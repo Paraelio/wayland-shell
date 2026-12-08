@@ -33,7 +33,8 @@ function defaults() {
         },
         "wallpaper": {
             "directory": "",
-            "applyCommand": ""
+            "applyCommand": "",
+            "applyCommandPhase": "transition"
         },
         "media": {
             "playerDesktopEntry": ""
@@ -207,9 +208,14 @@ function validate(raw) {
         if (!isPlainObject(raw.wallpaper))
             errors.push("wallpaper: expected an object; using defaults")
         else {
-            warnUnknown(raw.wallpaper, ["directory", "applyCommand"], errors, "wallpaper.")
+            warnUnknown(raw.wallpaper, ["directory", "applyCommand", "applyCommandPhase"], errors, "wallpaper.")
             result.wallpaper.directory = readString(raw.wallpaper, "directory", result.wallpaper.directory, errors, "wallpaper.")
             result.wallpaper.applyCommand = readString(raw.wallpaper, "applyCommand", result.wallpaper.applyCommand, errors, "wallpaper.")
+            result.wallpaper.applyCommandPhase = readString(raw.wallpaper, "applyCommandPhase", result.wallpaper.applyCommandPhase, errors, "wallpaper.")
+            if (result.wallpaper.applyCommandPhase !== "transition" && result.wallpaper.applyCommandPhase !== "display") {
+                errors.push("wallpaper.applyCommandPhase: expected \"transition\" or \"display\"; using \"transition\"")
+                result.wallpaper.applyCommandPhase = "transition"
+            }
         }
     }
 
