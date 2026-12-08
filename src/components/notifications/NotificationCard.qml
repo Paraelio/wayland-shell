@@ -123,26 +123,39 @@ Rectangle {
             width: parent.width - root.closeReserve
             spacing: Math.round(8 * root.uiScale)
 
-            Rectangle {
-                id: avatar
+            Item {
+                id: avatarSlot
                 visible: root.avatarImage
                 Layout.preferredWidth: Math.round(40 * root.uiScale)
                 Layout.preferredHeight: Math.round(40 * root.uiScale)
-                radius: width / 2
-                color: Theme.alpha(Theme.text, 0.08)
-                clip: true
 
-                layer.enabled: visible
-                layer.effect: MultiEffect {
-                    maskEnabled: true
-                    maskSource: avatarMask
+                Rectangle {
+                    id: avatar
+                    anchors.fill: parent
+                    radius: width / 2
+                    color: Theme.alpha(Theme.text, 0.08)
+                    clip: true
+
+                    layer.enabled: true
+                    layer.effect: MultiEffect {
+                        maskEnabled: true
+                        maskSource: avatarMask
+                    }
+
+                    Image {
+                        anchors.fill: parent
+                        source: root.payload.image || ""
+                        fillMode: Image.PreserveAspectCrop
+                        asynchronous: true
+                    }
                 }
 
-                Image {
+                Rectangle {
+                    id: avatarMask
                     anchors.fill: parent
-                    source: root.payload.image || ""
-                    fillMode: Image.PreserveAspectCrop
-                    asynchronous: true
+                    radius: avatar.radius
+                    visible: false
+                    layer.enabled: true
                 }
             }
 
@@ -244,14 +257,6 @@ Rectangle {
                 }
             }
         }
-    }
-
-    Rectangle {
-        id: avatarMask
-        anchors.fill: avatar
-        radius: avatar.radius
-        visible: false
-        layer.enabled: true
     }
 
     Rectangle {
