@@ -63,7 +63,14 @@ PanelWindow {
     }
 
     onQueryChanged: {
-        if (calcMode) {
+        // Derive the mode from query directly: dependent bindings may still be
+        // stale inside this handler, which made the calculator lag one key.
+        const isCalc = query.length > 0 && query.charAt(0) === "="
+        const isFile = query.length > 0
+            && (query.startsWith("/") || query.startsWith("~") || query.startsWith("file://"))
+        const isScript = query.length > 0 && query.charAt(0) === ">"
+
+        if (isCalc) {
             results = []
             FileSearch.results = []
             calcResult = ""
@@ -71,15 +78,15 @@ PanelWindow {
             selectedIndex = -1
             evaluateCalc()
         } 
-        else if (fileMode) {
+        else if (isFile) {
             results = []
             calcResult = ""
             calcError = ""
             selectedIndex = -1
             fileDebounce.restart()
         } 
-        else if (scriptMode) {
-            results = ShellHistory.search(scriptCmd)
+        else if (isScript) {
+            results = ShellHistory.search(query.substring(1).trim())
             calcResult = ""
             calcError = ""
             // Reseta o índice para -1 ao digitar, para que Enter rode o texto digitado
@@ -96,12 +103,15 @@ PanelWindow {
     }
 
     function evaluateCalc(): void {
-        if (calcExpression.length === 0) {
+        const expression = query.length > 0 && query.charAt(0) === "="
+            ? query.substring(1).trim()
+            : ""
+        if (expression.length === 0) {
             calcResult = ""
             calcError = ""
             return
         }
-        const result = Expression.evaluate(calcExpression)
+        const result = Expression.evaluate(expression)
         calcResult = result.ok ? result.value : ""
         calcError = result.ok ? "" : result.error
     }
