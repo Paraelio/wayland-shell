@@ -123,6 +123,8 @@ QtObject {
         publish(parsed, key)
     }
 
+    signal paletteChanged()
+
     function publish(parsed, key) {
         _paletteKey = key
         _palette = parsed
@@ -131,6 +133,7 @@ QtObject {
                 "event": "palette-valid",
                 "t": Date.now()
             }))
+        paletteChanged()
     }
 
     property FileView file: FileView {
