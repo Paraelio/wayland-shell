@@ -35,7 +35,7 @@ rules are in `src/lib/config.js`.
 
 Audio, Bluetooth, networking, power profiles and Hyprland dispatch use Quickshell's native `Pipewire`, `Bluetooth`, `Networking`, `UPower` and `Hyprland` modules. No `pactl`, `wpctl`, `nmcli`, `bluetoothctl` or `hyprctl` process is spawned by the shell.
 
-CLI tools remain only where there is no native API: `cava` (spectrum), ImageMagick (cover palette), capture tools, `cliphist`/`wl-clipboard` and `brightnessctl`.
+CLI tools remain only where there is no native API: `cava` (spectrum), capture tools, `cliphist`/`wl-clipboard` and `brightnessctl`.
 
 ## Colors and theme
 
