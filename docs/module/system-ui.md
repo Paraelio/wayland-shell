@@ -25,7 +25,7 @@ This page covers the remaining surfaces: OSD, menus, API hub, and capture.
 
 `src/components/menus/ContextMenu.qml`
 
-- Three-column action grid: browser, files, music, recording, color picker, Wi-Fi, Bluetooth, power menu, notifications.
+- Three-column action grid for shell surfaces: launcher, control center, notifications, Wi-Fi, Bluetooth, wallpaper, clipboard and power menu.
 - Each action is an array executed with `Quickshell.execDetached`.
 - Keys: arrows, `Enter`, `Esc`.
 - Currently opened through IPC (`contextmenu`), not by a pointer binding.
