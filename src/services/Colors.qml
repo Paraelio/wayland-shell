@@ -9,13 +9,11 @@ QtObject {
     id: root
 
     // The shipped palette below is the default. An explicitly configured
-    // palette wins; otherwise pywal's palette is picked up when it exists.
-    // Any JSON with the same shape works, so pywal is optional, not required.
-    readonly property string pywalPath:
-        Quickshell.env("HOME") + "/.cache/wal/colors.json"
+    // palette file wins; any JSON with the same shape works (pywal included),
+    // but no external generator is required or assumed.
     readonly property string path: Config.theme.externalPalettePath.length > 0
                                      ? Config.expandPath(Config.theme.externalPalettePath)
-                                     : pywalPath
+                                     : ""
 
     // Only a complete, valid palette replaces the previous one. A file that is
     // momentarily empty or half-written therefore never drops the UI to the
@@ -46,10 +44,11 @@ QtObject {
         settleTimer.stop()
     }
 
-    // External palette writers (pywal, theme scripts) can create the file
-    // after startup, when a watched FileView has nothing to watch yet.
+    // External palette writers (theme scripts) can create the file after
+    // startup, when a watched FileView has nothing to watch yet.
     function refresh() {
-        root.file.reload()
+        if (root.path.length > 0)
+            root.file.reload()
     }
 
     function beginGeneration(id) {
@@ -138,7 +137,7 @@ QtObject {
 
     property FileView file: FileView {
         path: root.path
-        watchChanges: true
+        watchChanges: root.path.length > 0
         printErrors: false
         onPathChanged: root.resetPalette()
         onLoaded: root.consume(text())
