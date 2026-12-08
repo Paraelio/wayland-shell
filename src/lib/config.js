@@ -20,7 +20,7 @@ function defaults() {
             "notifications": true,
             "media": true,
             "wallpaper": true,
-            "apiHub": false,
+            "apiHub": true,
             "clipboard": "auto",
             "cava": "auto",
             "capture": "auto",
