@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Layouts
 import Quickshell
+import Quickshell.Hyprland
 import Quickshell.Wayland
 import QtQuick.Effects
 import "../../services"
@@ -48,7 +49,7 @@ PanelWindow {
             case 1: Quickshell.execDetached(["systemctl", "suspend"]); root.closeRequested(); break
             case 2: pendingAction = index; confirmIndex = 0; confirmationMode = true; break
             case 3: pendingAction = index; confirmIndex = 0; confirmationMode = true; break
-            case 4: Quickshell.execDetached(["hyprctl", "dispatch", "exit"]); root.closeRequested(); break
+            case 4: Hyprland.dispatch("exit"); root.closeRequested(); break
             case 5: root.closeRequested(); break
         }
     }
