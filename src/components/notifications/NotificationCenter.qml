@@ -171,7 +171,7 @@ PanelWindow {
                                 IconImage {
                                     width: 16
                                     height: 16
-                                    source: modelData.appIcon || ""
+                                    source: IconSource.resolve(modelData.appIcon)
                                     implicitSize: 16
                                 }
 
