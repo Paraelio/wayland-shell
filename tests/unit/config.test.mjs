@@ -9,6 +9,9 @@ test("defaults are stable and versioned", () => {
     const value = Config.defaults()
     assert.equal(value.version, Config.CONFIG_VERSION)
     assert.equal(value.modules.apiHub, true)
+    assert.equal(value.modules.freeGames, false)
+    assert.equal(value.modules.arxiv, false)
+    assert.equal(value.modules.euler, false)
     assert.equal(value.modules.cava, "auto")
     assert.equal(value.theme.fontScale, 1.25)
     assert.equal(value.launcher.maxHistory, 200)
@@ -85,6 +88,20 @@ test("auto module values are preserved", () => {
     assert.equal(result.value.modules.cava, "auto")
     assert.equal(result.value.modules.clipboard, false)
     assert.equal(result.value.modules.capture, true)
+})
+
+test("API hub modules are opt-in booleans", () => {
+    const enabled = Config.validate({
+        modules: { freeGames: true, arxiv: true, euler: true }
+    })
+    assert.equal(enabled.value.modules.freeGames, true)
+    assert.equal(enabled.value.modules.arxiv, true)
+    assert.equal(enabled.value.modules.euler, true)
+    assert.deepEqual(enabled.errors, [])
+
+    const invalid = Config.validate({ modules: { freeGames: "auto" } })
+    assert.equal(invalid.value.modules.freeGames, false)
+    assert.equal(invalid.errors.length, 1)
 })
 
 test("unknown keys are reported but do not break validation", () => {
