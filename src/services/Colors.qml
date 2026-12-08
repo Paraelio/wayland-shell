@@ -7,10 +7,11 @@ import "."
 QtObject {
     id: root
 
-    readonly property string defaultPalettePath: Quickshell.env("HOME") + "/.cache/wal/colors.json"
+    // The shipped palette below is the default. An external palette file
+    // (pywal or any JSON with the same shape) is entirely optional.
     readonly property string path: Config.theme.externalPalettePath.length > 0
                                      ? Config.expandPath(Config.theme.externalPalettePath)
-                                     : defaultPalettePath
+                                     : ""
 
     
     property FileView file: FileView {
