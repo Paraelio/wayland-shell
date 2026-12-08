@@ -1,21 +1,17 @@
 import QtQuick
-import Quickshell
-import Quickshell.Io
+import "../../lib/palette.js" as PaletteLib
 
-
-
-
-
-
-QtObject {
+// Extracts a dominant colour from cover art without an external image tool.
+// The image is drawn into a small offscreen Canvas and the pixels are
+// quantized in src/lib/palette.js. The cache is bounded so long sessions with
+// many covers do not grow without limit.
+Item {
     id: extractor
 
     property string source: ""
     property color dominant: "#6c7a9c"
 
     readonly property color accent: {
-        
-        
         const h = dominant.hsvHue < 0 ? 0 : dominant.hsvHue
         const s = Math.min(dominant.hsvSaturation, 0.92)
         const v = Math.max(dominant.hsvValue, 0.4)
@@ -30,8 +26,6 @@ QtObject {
     readonly property real dominantLuma: 0.299 * dominant.r + 0.587 * dominant.g + 0.114 * dominant.b
     readonly property bool isLight: dominantLuma > 0.55
 
-    
-    
     function mixWithWhite(color, amount) {
         return Qt.rgba(color.r + (1 - color.r) * amount,
                        color.g + (1 - color.g) * amount,
@@ -48,6 +42,8 @@ QtObject {
     readonly property color topContentColor: backgroundStartLuma > 0.55 ? "#101014" : "#ffffff"
 
     property var cache: ({})
+    property var cacheOrder: []
+    readonly property int cacheLimit: 32
     property string lastRequested: ""
 
     function normalizeSource(url) {
@@ -79,51 +75,46 @@ QtObject {
             return
         }
 
-        
-        proc.running = false
-        proc.command = [
-            "magick",
-            key,
-            "-resize", "1x1!",
-            "-depth", "8",
-            "-format", "%[hex:p{0,0}]",
-            "info:-"
-        ]
-        restartTimer.restart()
+        sampleImage.source = ""
+        sampleImage.source = key
     }
 
     onSourceChanged: requestExtraction()
 
-    property Timer restartTimer: Timer {
-        interval: 30
-        repeat: false
-        onTriggered: extractor.proc.running = true
+    function publish(key, color) {
+        if (key.length === 0)
+            return
+        const next = PaletteLib.boundedCachePut(cache, cacheOrder, key, color, cacheLimit)
+        cache = next.cache
+        cacheOrder = next.order
+        if (normalizeSource(source) === key)
+            dominant = color
     }
 
-    property Process proc: Process {
-        id: magickProc
-        running: false
-        command: []
+    Image {
+        id: sampleImage
+        visible: false
+        asynchronous: true
+        onStatusChanged: {
+            if (status === Image.Ready)
+                sampler.requestPaint()
+        }
+    }
 
-        stdout: StdioCollector {
-            waitForEnd: true
-
-            onStreamFinished: {
-                const key = extractor.lastRequested
-                const value = (text || "").trim()
-                const match = value.match(/#?([0-9a-fA-F]{6})/)
-
-                if (!match)
-                    return
-
-                const color = "#" + match[1].toLowerCase()
-                const copy = Object.assign({}, extractor.cache)
-                copy[key] = color
-                extractor.cache = copy
-
-                if (extractor.normalizeSource(extractor.source) === key)
-                    extractor.dominant = color
-            }
+    Canvas {
+        id: sampler
+        width: 32
+        height: 32
+        visible: false
+        onPaint: {
+            const ctx = getContext("2d")
+            ctx.clearRect(0, 0, width, height)
+            if (sampleImage.status !== Image.Ready)
+                return
+            ctx.drawImage(sampleImage, 0, 0, width, height)
+            const data = ctx.getImageData(0, 0, width, height).data
+            extractor.publish(extractor.lastRequested,
+                              PaletteLib.dominantFromRgba(data, width, height))
         }
     }
 }

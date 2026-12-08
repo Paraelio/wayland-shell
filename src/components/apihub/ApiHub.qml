@@ -21,32 +21,31 @@ PanelWindow {
 
     visible: opened
 
-    readonly property var categories: [
-        {
-            name: "Games", icon: "󰊗",
-            apis: [
-                { name: "Free Games", icon: "󰊗", type: "freegames" }
-            ]
-        },
-        {
-            name: "Math", icon: "󰃬",
-            apis: [
-                { name: "arXiv", icon: "󰈙", type: "arxiv" },
-                { name: "Project Euler", icon: "󰃬", type: "euler" }
-            ]
-        },
-        {
-            name: "Dev", icon: "󰅩",
-            apis: [
-                { name: "Coming Soon", icon: "󰔓", type: "none" }
-            ]
-        }
-    ]
+    readonly property var categories: {
+        const list = []
+        if (Config.modules.freeGames)
+            list.push({ name: "Games", icon: "󰊗", apis: [{ name: "Free Games", icon: "󰊗", type: "freegames" }] })
+
+        const math = []
+        if (Config.modules.arxiv)
+            math.push({ name: "arXiv", icon: "󰈙", type: "arxiv" })
+        if (Config.modules.euler)
+            math.push({ name: "Project Euler", icon: "󰃬", type: "euler" })
+        if (math.length > 0)
+            list.push({ name: "Math", icon: "󰃬", apis: math })
+
+        return list
+    }
+    readonly property var currentApis:
+        categories[currentCategory] ? categories[currentCategory].apis : []
+    readonly property bool hasModules: categories.length > 0
 
     property int currentCategory: 0
     property int currentApi: 0
 
     function changeCategory(delta) {
+        if (categories.length === 0)
+            return
         currentCategory = (currentCategory + delta + categories.length) % categories.length
         currentApi = 0
         fetchCurrentApi()
@@ -54,21 +53,24 @@ PanelWindow {
     }
 
     function changeApi(delta) {
-        const apis = categories[currentCategory].apis
-        currentApi = (currentApi + delta + apis.length) % apis.length
+        if (currentApis.length === 0)
+            return
+        currentApi = (currentApi + delta + currentApis.length) % currentApis.length
         fetchCurrentApi()
         contentRoot.forceActiveFocus()
     }
 
     function selectApi(catIndex, apiIndex) {
+        if (catIndex < 0 || catIndex >= categories.length)
+            return
         currentCategory = catIndex
-        currentApi = apiIndex
+        currentApi = Math.max(0, Math.min(apiIndex, categories[catIndex].apis.length - 1))
         fetchCurrentApi()
         contentRoot.forceActiveFocus()
     }
 
     function fetchCurrentApi() {
-        const apiType = categories[currentCategory].apis[currentApi]?.type
+        const apiType = currentApis[currentApi]?.type
         if (apiType === "freegames") FreeGames.fetch()
         else if (apiType === "arxiv") ArxivService.fetch()
         else if (apiType === "euler") EulerService.fetchRandom()
@@ -78,7 +80,8 @@ PanelWindow {
 
     onOpenedChanged: {
         if (opened) {
-            fetchCurrentApi()
+            if (hasModules)
+                fetchCurrentApi()
             contentRoot.forceActiveFocus()
         }
     }
@@ -214,6 +217,16 @@ PanelWindow {
 
                         Item { Layout.fillHeight: true }
 
+                        Text {
+                            Layout.fillWidth: true
+                            visible: root.categories.length === 0
+                            text: "No API modules enabled"
+                            color: Theme.alpha(Theme.text, 0.4)
+                            font.family: "Noto Sans"
+                            font.pixelSize: 11
+                            wrapMode: Text.WordWrap
+                        }
+
                         Rectangle {
                             Layout.fillWidth: true
                             Layout.preferredHeight: 40
@@ -254,7 +267,7 @@ PanelWindow {
                         spacing: 8
 
                         Repeater {
-                            model: root.categories[root.currentCategory].apis
+                            model: root.currentApis
 
                             Rectangle {
                                 required property var modelData
@@ -306,7 +319,8 @@ PanelWindow {
                             id: tabLoader
                             anchors.fill: parent
                             sourceComponent: {
-                                const apiType = root.categories[root.currentCategory].apis[root.currentApi]?.type
+                                if (!root.hasModules) return noModulesComp
+                                const apiType = root.currentApis[root.currentApi]?.type
                                 if (apiType === "freegames") return freeGamesComp
                                 if (apiType === "arxiv") return arxivComp
                                 if (apiType === "euler") return eulerComp
@@ -332,6 +346,22 @@ PanelWindow {
                 color: Theme.alpha(Theme.text, 0.3)
                 font.family: "Noto Sans"
                 font.pixelSize: 18
+            }
+        }
+    }
+
+    Component {
+        id: noModulesComp
+        Item {
+            Text {
+                anchors.centerIn: parent
+                width: parent.width * 0.8
+                horizontalAlignment: Text.AlignHCenter
+                text: "No API modules enabled.\nEnable modules.freeGames, modules.arxiv or modules.euler in config.json."
+                color: Theme.alpha(Theme.text, 0.4)
+                font.family: "Noto Sans"
+                font.pixelSize: 16
+                wrapMode: Text.WordWrap
             }
         }
     }

@@ -12,7 +12,7 @@ QtObject {
 
     // Fixed allowlist. Never pass user data to the probe.
     readonly property var tools: [
-        "cava", "magick", "cliphist", "wl-copy", "wl-paste", "grim", "slurp",
+        "cava", "cliphist", "wl-copy", "wl-paste", "grim", "slurp",
         "wf-recorder", "hyprlock", "swaylock", "brightnessctl",
         "canberra-gtk-play", "paplay", "powerprofilesctl",
         "xdg-terminal-exec", "foot", "kitty", "alacritty", "wezterm"
@@ -31,7 +31,6 @@ QtObject {
     }
 
     readonly property bool cava: has("cava")
-    readonly property bool magick: has("magick")
     readonly property bool cliphist: has("cliphist")
     readonly property bool wlCopy: has("wl-copy")
     readonly property bool wlPaste: has("wl-paste")

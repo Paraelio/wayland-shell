@@ -62,7 +62,7 @@ QtObject {
 
     function openScreenshot() {
         if (!screenshotAvailable) {
-            console.warn("[Capture] grim and slurp are required for screenshots")
+            Notifs.notify("Screenshot unavailable", "Install grim and slurp to capture the screen.", "camera-photo")
             return
         }
         isScreenshotMode = true
@@ -71,7 +71,7 @@ QtObject {
 
     function openRecord() {
         if (!recordingAvailable) {
-            console.warn("[Capture] wf-recorder is required for recording")
+            Notifs.notify("Recording unavailable", "Install wf-recorder to record the screen.", "media-record")
             return
         }
         isRecording = false

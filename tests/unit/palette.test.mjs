@@ -81,3 +81,35 @@ test("external palette rejects incomplete documents", () => {
     emptyColor.colors.color2 = ""
     assert.equal(Palette.parseExternalPalette(JSON.stringify(emptyColor)), null)
 })
+
+test("bounded cache keeps insertion order", () => {
+    let state = { cache: {}, order: [] }
+    state = Palette.boundedCachePut(state.cache, state.order, "a", "#aaaaaa", 3)
+    state = Palette.boundedCachePut(state.cache, state.order, "b", "#bbbbbb", 3)
+    state = Palette.boundedCachePut(state.cache, state.order, "c", "#cccccc", 3)
+    assert.deepEqual(state.order, ["a", "b", "c"])
+    assert.equal(state.cache.b, "#bbbbbb")
+})
+
+test("bounded cache evicts the oldest entry and refreshes reused keys", () => {
+    let state = { cache: {}, order: [] }
+    for (const key of ["a", "b", "c"])
+        state = Palette.boundedCachePut(state.cache, state.order, key, "#" + key, 3)
+    state = Palette.boundedCachePut(state.cache, state.order, "a", "#new", 3)
+    assert.deepEqual(state.order, ["b", "c", "a"])
+
+    state = Palette.boundedCachePut(state.cache, state.order, "d", "#dddddd", 3)
+    assert.deepEqual(state.order, ["c", "a", "d"])
+    assert.equal(state.cache.b, undefined)
+    assert.equal(state.cache.c, "#c")
+})
+
+test("bounded cache does not mutate its inputs", () => {
+    const cache = { a: "#aaaaaa" }
+    const order = ["a"]
+    const next = Palette.boundedCachePut(cache, order, "b", "#bbbbbb", 1)
+    assert.deepEqual(cache, { a: "#aaaaaa" })
+    assert.deepEqual(order, ["a"])
+    assert.deepEqual(next.order, ["b"])
+    assert.deepEqual(next.cache, { b: "#bbbbbb" })
+})

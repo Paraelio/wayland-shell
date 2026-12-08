@@ -16,25 +16,53 @@ import "src/components/osd"
 import "src/components/pickers"
 import "src/components/printsc"
 
+import "src/lib/surfaces.js" as Surfaces
+
 ShellRoot {
     id: root
 
-    property bool powerMenuVisible: false
-    property bool notificationCenterOpen: false
-    property bool controlCenterOpen: false
-    property bool launcherOpen: false
-    property bool clipboardPickerOpen: false
-    property bool bluetoothPickerOpen: false
-    property bool wifiPickerOpen: false
-    property bool wallpaperPickerOpen: false
-    property bool contextMenuOpen: false
-    property bool apiHubOpen: false
+    // One exclusive, keyboard-focus surface at a time. Each transition
+    // replaces the whole object so QML bindings re-evaluate.
+    property var surfaces: Surfaces.create()
+    readonly property bool powerMenuVisible: Surfaces.isOpen(surfaces, "powermenu")
+    readonly property bool notificationCenterOpen: Surfaces.isOpen(surfaces, "notifications")
+    readonly property bool controlCenterOpen: Surfaces.isOpen(surfaces, "controlcenter")
+    readonly property bool launcherOpen: Surfaces.isOpen(surfaces, "launcher")
+    readonly property bool clipboardPickerOpen: Surfaces.isOpen(surfaces, "clipboard")
+    readonly property bool bluetoothPickerOpen: Surfaces.isOpen(surfaces, "btpicker")
+    readonly property bool wifiPickerOpen: Surfaces.isOpen(surfaces, "wifipicker")
+    readonly property bool wallpaperPickerOpen: Surfaces.isOpen(surfaces, "wallpaper")
+    readonly property bool contextMenuOpen: Surfaces.isOpen(surfaces, "contextmenu")
+    readonly property bool apiHubOpen: Surfaces.isOpen(surfaces, "apihub")
     readonly property bool apiHubEnabled: Config.modules.apiHub
+
+    function openSurface(name): void {
+        hideOverlay()
+        surfaces = Surfaces.open(surfaces, name)
+    }
+
+    function closeSurface(name): void {
+        surfaces = Surfaces.close(surfaces, name)
+    }
+
+    function toggleSurface(name): void {
+        if (Surfaces.isOpen(surfaces, name))
+            closeSurface(name)
+        else
+            openSurface(name)
+    }
+
+    function hideOverlay(): void {
+        if (overlayLoader.item)
+            overlayLoader.item.visible = false
+        overlayPendingShow = false
+    }
 
     // Controle do overlay sob demanda
     property bool overlayPendingShow: false
 
     function showOverlay(): void {
+        surfaces = Surfaces.closeAll(surfaces)
         overlayPendingShow = true
         overlayLoader.active = true
 
@@ -89,10 +117,7 @@ ShellRoot {
         }
 
         function hide(): void {
-            if (overlayLoader.item)
-                overlayLoader.item.visible = false
-
-            root.overlayPendingShow = false
+            root.hideOverlay()
         }
 
         function next(): void {
@@ -145,16 +170,16 @@ ShellRoot {
 
         function toggle(): void {
             if (root.apiHubEnabled)
-                root.apiHubOpen = !root.apiHubOpen
+                root.toggleSurface("apihub")
         }
 
         function open(): void {
             if (root.apiHubEnabled)
-                root.apiHubOpen = true
+                root.openSurface("apihub")
         }
 
         function close(): void {
-            root.apiHubOpen = false
+            root.closeSurface("apihub")
         }
     }
 
@@ -170,15 +195,15 @@ ShellRoot {
         target: "notifications"
 
         function toggle(): void {
-            root.notificationCenterOpen = !root.notificationCenterOpen
+            root.toggleSurface("notifications")
         }
 
         function open(): void {
-            root.notificationCenterOpen = true
+            root.openSurface("notifications")
         }
 
         function close(): void {
-            root.notificationCenterOpen = false
+            root.closeSurface("notifications")
         }
 
         function clear(): void {
@@ -194,15 +219,15 @@ ShellRoot {
         target: "controlcenter"
 
         function toggle(): void {
-            root.controlCenterOpen = !root.controlCenterOpen
+            root.toggleSurface("controlcenter")
         }
 
         function open(): void {
-            root.controlCenterOpen = true
+            root.openSurface("controlcenter")
         }
 
         function close(): void {
-            root.controlCenterOpen = false
+            root.closeSurface("controlcenter")
         }
     }
 
@@ -210,15 +235,15 @@ ShellRoot {
         target: "launcher"
 
         function toggle(): void {
-            root.launcherOpen = !root.launcherOpen
+            root.toggleSurface("launcher")
         }
 
         function open(): void {
-            root.launcherOpen = true
+            root.openSurface("launcher")
         }
 
         function close(): void {
-            root.launcherOpen = false
+            root.closeSurface("launcher")
         }
     }
 
@@ -226,15 +251,15 @@ ShellRoot {
         target: "powermenu"
 
         function toggle(): void {
-            root.powerMenuVisible = !root.powerMenuVisible
+            root.toggleSurface("powermenu")
         }
 
         function open(): void {
-            root.powerMenuVisible = true
+            root.openSurface("powermenu")
         }
 
         function close(): void {
-            root.powerMenuVisible = false
+            root.closeSurface("powermenu")
         }
     }
 
@@ -242,15 +267,15 @@ ShellRoot {
         target: "clipboard"
 
         function toggle(): void {
-            root.clipboardPickerOpen = !root.clipboardPickerOpen
+            root.toggleSurface("clipboard")
         }
 
         function open(): void {
-            root.clipboardPickerOpen = true
+            root.openSurface("clipboard")
         }
 
         function close(): void {
-            root.clipboardPickerOpen = false
+            root.closeSurface("clipboard")
         }
     }
 
@@ -258,15 +283,15 @@ ShellRoot {
         target: "wallpaper"
 
         function toggle(): void {
-            root.wallpaperPickerOpen = !root.wallpaperPickerOpen
+            root.toggleSurface("wallpaper")
         }
 
         function open(): void {
-            root.wallpaperPickerOpen = true
+            root.openSurface("wallpaper")
         }
 
         function close(): void {
-            root.wallpaperPickerOpen = false
+            root.closeSurface("wallpaper")
         }
     }
 
@@ -274,15 +299,15 @@ ShellRoot {
         target: "btpicker"
 
         function toggle(): void {
-            root.bluetoothPickerOpen = !root.bluetoothPickerOpen
+            root.toggleSurface("btpicker")
         }
 
         function open(): void {
-            root.bluetoothPickerOpen = true
+            root.openSurface("btpicker")
         }
 
         function close(): void {
-            root.bluetoothPickerOpen = false
+            root.closeSurface("btpicker")
         }
     }
 
@@ -290,15 +315,15 @@ ShellRoot {
         target: "wifipicker"
 
         function toggle(): void {
-            root.wifiPickerOpen = !root.wifiPickerOpen
+            root.toggleSurface("wifipicker")
         }
 
         function open(): void {
-            root.wifiPickerOpen = true
+            root.openSurface("wifipicker")
         }
 
         function close(): void {
-            root.wifiPickerOpen = false
+            root.closeSurface("wifipicker")
         }
     }
 
@@ -306,15 +331,15 @@ ShellRoot {
         target: "contextmenu"
 
         function toggle(): void {
-            root.contextMenuOpen = !root.contextMenuOpen
+            root.toggleSurface("contextmenu")
         }
 
         function open(): void {
-            root.contextMenuOpen = true
+            root.openSurface("contextmenu")
         }
 
         function close(): void {
-            root.contextMenuOpen = false
+            root.closeSurface("contextmenu")
         }
     }
 
@@ -331,96 +356,80 @@ ShellRoot {
 
     BarWindow {
         onNotificationRequested:
-            root.notificationCenterOpen = !root.notificationCenterOpen
+            root.toggleSurface("notifications")
 
         onPowerMenuRequested:
-            root.powerMenuVisible = !root.powerMenuVisible
+            root.toggleSurface("powermenu")
 
-        onWifiPickRequested: {
-            root.controlCenterOpen = false
-            root.bluetoothPickerOpen = false
-            root.clipboardPickerOpen = false
-            root.wifiPickerOpen = true
-        }
+        onWifiPickRequested:
+            root.openSurface("wifipicker")
 
-        onBluetoothPickRequested: {
-            root.controlCenterOpen = false
-            root.wifiPickerOpen = false
-            root.clipboardPickerOpen = false
-            root.bluetoothPickerOpen = true
-        }
+        onBluetoothPickRequested:
+            root.openSurface("btpicker")
     }
 
     ApiHub {
         opened: root.apiHubOpen && root.apiHubEnabled
-        onCloseRequested: root.apiHubOpen = false
+        onCloseRequested: root.closeSurface("apihub")
     }
 
     NotificationToasts { }
 
     NotificationCenter {
         opened: root.notificationCenterOpen
-        onCloseRequested: root.notificationCenterOpen = false
+        onCloseRequested: root.closeSurface("notifications")
     }
 
     Launcher {
         opened: root.launcherOpen
-        onCloseRequested: root.launcherOpen = false
+        onCloseRequested: root.closeSurface("launcher")
     }
 
     PowerMenu {
         opened: root.powerMenuVisible
-        onCloseRequested: root.powerMenuVisible = false
+        onCloseRequested: root.closeSurface("powermenu")
     }
 
     ControlCenter {
         opened: root.controlCenterOpen
-        onCloseRequested: root.controlCenterOpen = false
+        onCloseRequested: root.closeSurface("controlcenter")
 
-        onWifiPickRequested: {
-            root.controlCenterOpen = false
-            root.wifiPickerOpen = true
-        }
+        onWifiPickRequested:
+            root.openSurface("wifipicker")
 
-        onBluetoothPickRequested: {
-            root.controlCenterOpen = false
-            root.bluetoothPickerOpen = true
-        }
+        onBluetoothPickRequested:
+            root.openSurface("btpicker")
 
-        onClipboardRequested: {
-            root.controlCenterOpen = false
-            root.clipboardPickerOpen = true
-        }
+        onClipboardRequested:
+            root.openSurface("clipboard")
 
-        onPowerMenuRequested: {
-            root.controlCenterOpen = false
-            root.powerMenuVisible = true
-        }
+        onPowerMenuRequested:
+            root.openSurface("powermenu")
     }
 
     WallpaperPicker {
         opened: root.wallpaperPickerOpen
-        onCloseRequested: root.wallpaperPickerOpen = false
+        onCloseRequested: root.closeSurface("wallpaper")
     }
 
     ClipboardPicker {
         opened: root.clipboardPickerOpen
-        onCloseRequested: root.clipboardPickerOpen = false
+        onCloseRequested: root.closeSurface("clipboard")
     }
 
     BluetoothPicker {
         opened: root.bluetoothPickerOpen
-        onCloseRequested: root.bluetoothPickerOpen = false
+        onCloseRequested: root.closeSurface("btpicker")
     }
 
     WifiPicker {
         opened: root.wifiPickerOpen
-        onCloseRequested: root.wifiPickerOpen = false
+        onCloseRequested: root.closeSurface("wifipicker")
     }
 
     ContextMenu {
         opened: root.contextMenuOpen
-        onCloseRequested: root.contextMenuOpen = false
+        onCloseRequested: root.closeSurface("contextmenu")
     }
 
     CapturePopUp { }

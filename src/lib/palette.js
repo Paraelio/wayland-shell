@@ -101,10 +101,26 @@ function toHex(r, g, b) {
     return "#" + part(r) + part(g) + part(b)
 }
 
+// Insert into a bounded insertion-ordered cache. The least recently added key
+// is evicted first; re-inserting a key moves it to the end. Returns new objects
+// so QML bindings observe the change.
+function boundedCachePut(cache, order, key, value, limit) {
+    const next = Object.assign({}, cache || {})
+    const nextOrder = (order || []).filter(function(entry) { return entry !== key })
+    nextOrder.push(key)
+    next[key] = value
+    while (nextOrder.length > limit) {
+        const oldest = nextOrder.shift()
+        delete next[oldest]
+    }
+    return { cache: next, order: nextOrder }
+}
+
 if (typeof module !== "undefined" && module.exports) {
     module.exports = {
         dominantFromRgba: dominantFromRgba,
         parseExternalPalette: parseExternalPalette,
-        toHex: toHex
+        toHex: toHex,
+        boundedCachePut: boundedCachePut
     }
 }

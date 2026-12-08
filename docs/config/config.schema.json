@@ -72,7 +72,7 @@
         },
         "externalPalettePath": {
           "title": "External palette path",
-          "description": "JSON palette to load. Supports ~, $VAR and ${VAR}. Empty means try ~/.cache/wal/colors.json, then the shipped palette.",
+          "description": "JSON palette to load. Supports ~, $VAR and ${VAR}. Empty uses the shipped palette.",
           "type": "string",
           "default": "",
           "examples": ["~/.cache/wal/colors.json"]
@@ -166,6 +166,27 @@
           "type": "boolean",
           "default": true,
           "examples": [true]
+        },
+        "freeGames": {
+          "title": "Free Games widget",
+          "description": "Shows the GamerPower feed in the API hub and enables its network request.",
+          "type": "boolean",
+          "default": false,
+          "examples": [false, true]
+        },
+        "arxiv": {
+          "title": "arXiv widget",
+          "description": "Shows the arXiv widget in the API hub and enables its network request.",
+          "type": "boolean",
+          "default": false,
+          "examples": [false, true]
+        },
+        "euler": {
+          "title": "Project Euler widget",
+          "description": "Shows the Project Euler widget in the API hub and enables its network request.",
+          "type": "boolean",
+          "default": false,
+          "examples": [false, true]
         },
         "clipboard": {
           "title": "Clipboard",

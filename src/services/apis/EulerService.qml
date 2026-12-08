@@ -22,6 +22,7 @@ QtObject {
         const num = Math.floor(Math.random() * 900) + 1
         request = Http.get("https://projecteuler.net/problem=" + num, {
             timeout: 15000,
+            headers: { "User-Agent": Http.USER_AGENT },
             onSuccess: (body, status) => {
                 root.request = null
                 root.problem = Euler.parse(body, num)
