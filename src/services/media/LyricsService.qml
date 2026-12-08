@@ -1,6 +1,7 @@
 import QtQuick
 import Quickshell
 import Quickshell.Io
+import "../../lib/http.js" as Http
 
 
 
@@ -189,16 +190,24 @@ QtObject {
             + "&track_name="
             + encodeURIComponent(root.title.trim())
 
-        fetchProc.command = [
-            "curl",
-            "-sS",
-            "--max-time", "10",
-            "-H", "Accept: application/json",
-            "-A", "Quickshell-Overlay/1.0 (https://github.com/quickshell-overlay/quickshell-overlay)",
-            "-w", "\n<<HTTP_STATUS:%{http_code}>>",
-            url
-        ]
-        fetchProc.running = true
+        if (fetchHandle)
+            fetchHandle.abort()
+        fetchHandle = Http.get(url, {
+            timeout: 10000,
+            onSuccess: (body, status) => {
+                root.fetchHandle = null
+                const key = root.requestKey
+                root.requestKey = ""
+                root.handleResponse(key, 0,
+                    body + "\n<<HTTP_STATUS:" + status + ">>")
+            },
+            onError: (message, status) => {
+                root.fetchHandle = null
+                const key = root.requestKey
+                root.requestKey = ""
+                root.handleResponse(key, 1, message)
+            }
+        })
     }
 
     function parseLrc(text) {
@@ -277,7 +286,7 @@ QtObject {
         let cacheable = false
 
         if (exitCode !== 0) {
-            error = "curl exit " + exitCode
+            error = "request failed: " + output
             retry = true
         } else if (status === 429) {
             error = "rate limited"
@@ -382,20 +391,5 @@ QtObject {
         onTriggered: root.startFetch()
     }
 
-    property Process fetchProc: Process {
-        id: fetchProcess
-        running: false
-        command: []
-
-        stdout: StdioCollector {
-            id: response
-            waitForEnd: true
-        }
-
-        onExited: (exitCode, exitStatus) => {
-            const key = root.requestKey
-            root.requestKey = ""
-            root.handleResponse(key, exitCode, response.text || "")
-        }
-    }
+    property var fetchHandle: null
 }
