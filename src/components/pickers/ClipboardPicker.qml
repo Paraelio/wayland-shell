@@ -337,12 +337,17 @@ PanelWindow {
 
                     Text {
                         anchors.centerIn: parent
+                        width: parent.width * 0.8
+                        horizontalAlignment: Text.AlignHCenter
+                        wrapMode: Text.WordWrap
                         visible: Clipboard.filtered.length === 0
-                        text: Clipboard.loading
-                              ? "Carregando..."
-                              : (Clipboard.filter.length > 0
-                                 ? "No results"
-                                 : "No items in clipboard")
+                        text: !Clipboard.available
+                              ? "Clipboard history unavailable. Install cliphist and wl-clipboard."
+                              : Clipboard.loading
+                                ? "Carregando..."
+                                : (Clipboard.filter.length > 0
+                                   ? "No results"
+                                   : "No items in clipboard")
                         color: Theme.alpha(Theme.text, 0.4)
                         font.family: "Noto Sans"
                         font.pixelSize: 12
