@@ -19,7 +19,8 @@ QtObject {
     property var lines: []
     property bool loading: false
     property string lastError: ""
-    property var cache: ({})
+    readonly property int cacheLimit: 64
+    property var cache: Http.createCache(cacheLimit)
 
     property string currentKey: ""
     property string requestKey: ""
@@ -66,7 +67,7 @@ QtObject {
     }
 
     function applyCached(key) {
-        const cached = root.cache[key]
+        const cached = root.cache.get(key)
         if (cached === undefined)
             return false
 
@@ -331,11 +332,8 @@ QtObject {
             retry = status === 408 || status === 425
         }
 
-        if (cacheable) {
-            const copy = Object.assign({}, root.cache)
-            copy[key] = newLines
-            root.cache = copy
-        }
+        if (cacheable)
+            root.cache.set(key, newLines)
 
         
         
