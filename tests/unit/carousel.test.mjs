@@ -16,15 +16,13 @@ test("carousel starts with a centered window", () => {
 test("carousel recycles exactly one slot when moving right", () => {
     const before = Carousel.initialWindow(10, 5, 2)
     const after = Carousel.normalizeWindow(before, 11, 2, 100)
-    assert.deepEqual(sorted(after), [9, 10, 11, 12, 13])
-    assert.equal(after.filter(item => !before.includes(item)).length, 1)
+    assert.deepEqual(after, [13, 9, 10, 11, 12])
 })
 
 test("carousel recycles exactly one slot when moving left", () => {
     const before = Carousel.initialWindow(10, 5, 2)
     const after = Carousel.normalizeWindow(before, 9, 2, 100)
-    assert.deepEqual(sorted(after), [7, 8, 9, 10, 11])
-    assert.equal(after.filter(item => !before.includes(item)).length, 1)
+    assert.deepEqual(after, [8, 9, 10, 11, 7])
 })
 
 test("carousel wraps around a small total without duplicates", () => {
@@ -46,8 +44,7 @@ test("carousel keeps an invisible preload buffer on both sides", () => {
     const before = Carousel.initialWindow(10, 7, 3)
     assert.deepEqual(before, [7, 8, 9, 10, 11, 12, 13])
     const after = Carousel.normalizeWindow(before, 11, 3, 100)
-    assert.deepEqual(sorted(after), [8, 9, 10, 11, 12, 13, 14])
-    assert.equal(after.filter(item => !before.includes(item)).length, 1)
+    assert.deepEqual(after, [14, 8, 9, 10, 11, 12, 13])
     // The item that was in the right buffer is still present and has moved in.
     assert.ok(after.includes(13))
 })
