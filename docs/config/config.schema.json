@@ -101,6 +101,15 @@
           "maximum": 2.0,
           "default": 1.25,
           "examples": [1.0, 1.25, 1.5]
+        },
+        "transitionDuration": {
+          "title": "Theme transition duration",
+          "description": "Palette interpolation duration in milliseconds. 0 disables the animation; values outside 0-5000 or non-integers fall back to 500.",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 5000,
+          "default": 500,
+          "examples": [0, 250, 500]
         }
       }
     },
@@ -236,6 +245,23 @@
           "type": "string",
           "default": "",
           "examples": ["", "swaybg -i \"$1\""]
+        },
+        "applyCommandPhase": {
+          "title": "Apply command phase",
+          "description": "\"transition\" starts the command with the wallpaper crossfade so palette generation overlaps it; \"display\" waits until the wallpaper is fully applied.",
+          "type": "string",
+          "enum": ["transition", "display"],
+          "default": "transition",
+          "examples": ["transition", "display"]
+        },
+        "transitionDuration": {
+          "title": "Wallpaper transition duration",
+          "description": "Wallpaper crossfade duration in milliseconds. 0 disables the animation; values outside 0-5000 or non-integers fall back to 720.",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 5000,
+          "default": 720,
+          "examples": [0, 360, 720]
         }
       }
     },
