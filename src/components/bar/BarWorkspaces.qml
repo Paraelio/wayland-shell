@@ -86,9 +86,7 @@ Item {
                     anchors.fill: parent
                     hoverEnabled: true
                     cursorShape: Qt.PointingHandCursor
-                    onClicked: Quickshell.execDetached([
-                        "hyprctl", "dispatch", "workspace", String(modelData)
-                    ])
+                    onClicked: Hyprland.dispatch("workspace " + modelData)
                 }
             }
         }
@@ -98,8 +96,7 @@ Item {
         anchors.fill: parent
         acceptedButtons: Qt.NoButton
         onWheel: (wheel) => {
-            Quickshell.execDetached(["hyprctl", "dispatch", "workspace",
-                wheel.angleDelta.y > 0 ? "e+1" : "e-1"])
+            Hyprland.dispatch("workspace " + (wheel.angleDelta.y > 0 ? "e+1" : "e-1"))
         }
     }
 }
