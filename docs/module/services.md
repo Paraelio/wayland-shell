@@ -7,7 +7,7 @@
 | Service | Responsibility |
 |---------|----------------|
 | `Theme` | Sizes, fonts, glyphs, semantic colors |
-| `Colors` | pywal palette with fallbacks |
+| `Colors` | Shipped palette with optional external palette file |
 | `IconSource` | Icon names and paths converted to valid `Image.source` values |
 | `Audio` | Sinks, per-app volume, idle inhibitor |
 | `MprisBridge` | Active MPRIS player selection and controls |
