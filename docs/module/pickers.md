@@ -39,9 +39,10 @@ Keys: `↑`/`↓`, `Enter` copy, `Delete` remove, `Esc`.
 
 `WallpaperPicker.qml`, `WallpaperCard.qml`, and `src/services/system/Wallpapers.qml`.
 
-- Carousel over images in `~/.config/hypr/wallpapers`.
-- Generates and caches thumbnails under `~/.cache/quickmuse`.
-- Applies the selected wallpaper with `waypaper`.
+- Carousel over images in `wallpaper.directory` (default `$XDG_PICTURES_DIR/Wallpapers`).
+- Renders images at display size; no thumbnail cache is generated.
+- Applies the selected wallpaper to the built-in background surface, or to `wallpaper.applyCommand` when configured.
+- Persists the selection in `$XDG_STATE_HOME/quickmuse/wallpaper.json`.
 - Preloads nearby cards for smooth navigation.
 
 Keys: `←`/`→`, `Enter` apply, `Esc`.
