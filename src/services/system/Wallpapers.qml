@@ -17,7 +17,7 @@ QtObject {
         const configured = Config.expandPath(Config.wallpaper.directory)
         if (configured.length > 0)
             return configured
-        return Config.paths.picturesDir + "/Wallpapers"
+        return Config.paths.picturesDir
     }
 
     readonly property string statePath: Config.paths.stateDir + "/wallpaper.json"
