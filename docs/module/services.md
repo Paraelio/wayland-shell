@@ -7,6 +7,9 @@
 | Service | Responsibility |
 |---------|----------------|
 | `Theme` | Sizes, fonts, glyphs, semantic colors |
+| `Config` | Validated user configuration and XDG paths |
+| `Defaults` | Immutable shipped defaults |
+| `Capabilities` | Runtime availability of optional tools and services |
 | `Colors` | Shipped palette with optional external palette file |
 | `IconSource` | Icon names and paths converted to valid `Image.source` values |
 | `Audio` | Sinks, per-app volume, idle inhibitor |
@@ -32,8 +35,8 @@
 
 | Type | Responsibility |
 |------|----------------|
-| `LyricsService` | LRCLIB fetch, cache, and position matching |
-| `ColorExtractor` | Cover-art dominant color via ImageMagick |
+| `LyricsService` | LRCLIB fetch, bounded cache, and position matching |
+| `ColorExtractor` | Cover-art dominant color via offscreen Canvas sampling |
 
 ## Registration
 
