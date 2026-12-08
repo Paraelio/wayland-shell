@@ -391,6 +391,11 @@ ShellRoot {
             root.controlCenterOpen = false
             root.clipboardPickerOpen = true
         }
+
+        onPowerMenuRequested: {
+            root.controlCenterOpen = false
+            root.powerMenuVisible = true
+        }
     }
 
     WallpaperPicker {
