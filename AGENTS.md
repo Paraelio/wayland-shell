@@ -22,11 +22,12 @@ Quickshell desktop shell written in QML for Hyprland/Wayland. There is no build 
 
 ## Gotchas
 
-- `README.md` is stale: it describes an earlier overlay-only "QuickMuse" launched with `quickshell -c quickmuse` and an outdated project layout. The actual config is `muse` and this is a full shell. Trust `shell.qml` and the code over the README.
+- The Quickshell config name is `muse` even though the project is called QuickMuse. Trust `shell.qml` and the code over prose when they disagree.
 - Layer-shell namespaces are hardcoded as `quickmuse-*` (the overlay uses `quickshell-overlay`) even though the config is `muse`. Hyprland rules may match them; do not rename casually.
 - Audio, Bluetooth, networking, power profiles and Hyprland dispatch use Quickshell's native services (`Pipewire`, `Bluetooth`, `Networking`, `UPower`, `Hyprland`). Do not reintroduce `pactl`, `wpctl`, `nmcli`, `bluetoothctl`, or `hyprctl` calls.
-- QML `Process` does not inherit shell aliases. Remaining external tools are referenced by absolute path or PATH lookup; for example `ytmBin` is configured in `src/components/overlay/ControlBar.qml` and `QueuePopup.qml`.
-- Remaining optional tools: `cava`, ImageMagick `magick`, `grim`/`slurp`/`wf-recorder` (capture), `cliphist`, `brightnessctl`, `waypaper`, `kalker`, `fd`, and the ytm-player binary.
+- QML `Process` does not inherit shell aliases. Remaining external tools are referenced by absolute path or PATH lookup.
+- Remaining optional tools: `cava`, ImageMagick `magick`, `grim`/`slurp`/`wf-recorder` (capture), `cliphist`/`wl-clipboard`, `brightnessctl`, a terminal (`xdg-terminal-exec`, `$TERMINAL`, `foot`, `kitty`, `alacritty`, `wezterm`), and a screen locker.
+- Media integration is generic MPRIS: never add a mandatory player or a player-specific queue/shuffle shortcut.
 - Colors come from pywal's `~/.cache/wal/colors.json` (fallbacks live in `src/services/Colors.qml`); CAVA reads `~/.config/cava/quickmuse-bar.ini`.
 - `auto_commit.sh` and `.opencode/memory/` are intentionally gitignored and local-only. Do not commit them.
 - Fonts/icons assume FiraCode Nerd Font Propo and the Papirus-Dark icon theme (`//@ pragma IconTheme Papirus-Dark` in `shell.qml`).
