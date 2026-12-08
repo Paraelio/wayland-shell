@@ -149,7 +149,7 @@ PanelWindow {
     onVisibleChanged: {
         if (!visible) {
             queuePopup.close()
-            toast.message = ""
+            toastRect.message = ""
         } else {
             controls.focusedIndex = 2
         }
@@ -369,7 +369,7 @@ PanelWindow {
                         animatedContentColor: "#ffffff"
 
                         onQueueRequested: queuePopup.opened ? queuePopup.close() : queuePopup.open()
-                        onToast: message => toast.show(message)
+                        onToast: message => toastRect.show(message)
                     }
                 }
             }
@@ -391,7 +391,7 @@ PanelWindow {
         }
 
         Rectangle {
-            id: toast
+            id: toastRect
 
             property string message: ""
 
@@ -422,7 +422,7 @@ PanelWindow {
             Timer {
                 id: toastTimer
                 interval: 3800
-                onTriggered: toast.message = ""
+                onTriggered: toastRect.message = ""
             }
 
             Text {
@@ -430,7 +430,7 @@ PanelWindow {
                 anchors.centerIn: parent
                 width: parent.width - 44
                 horizontalAlignment: Text.AlignHCenter
-                text: toast.message
+                text: toastRect.message
                 color: Qt.rgba(1, 1, 1, 0.9)
                 font.pixelSize: 13
                 elide: Text.ElideRight
