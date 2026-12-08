@@ -11,7 +11,8 @@ function defaults() {
             "externalPalettePath": "",
             "fontFamily": "",
             "fontScale": 1.25,
-            "barScale": 1.25
+            "barScale": 1.25,
+            "transitionDuration": 500
         },
         "modules": {
             "bar": true,
@@ -34,7 +35,8 @@ function defaults() {
         "wallpaper": {
             "directory": "",
             "applyCommand": "",
-            "applyCommandPhase": "transition"
+            "applyCommandPhase": "transition",
+            "transitionDuration": 720
         },
         "media": {
             "playerDesktopEntry": ""
@@ -122,6 +124,20 @@ function readInt(section, key, fallback, min, max, errors, prefix) {
     return Math.round(value)
 }
 
+// Durations are integers in milliseconds. Unlike readNumber, an out-of-range
+// value is not clamped: it is invalid and falls back to the documented default.
+function readDuration(section, key, fallback, errors, prefix) {
+    var value = section[key]
+    if (value === undefined)
+        return fallback
+    if (typeof value !== "number" || !isFinite(value)
+            || Math.floor(value) !== value || value < 0 || value > 5000) {
+        errors.push(prefix + key + ": expected an integer between 0 and 5000 ms; using the default")
+        return fallback
+    }
+    return value
+}
+
 function readEnum(section, key, allowed, fallback, errors, prefix) {
     var value = section[key]
     if (value === undefined)
@@ -164,12 +180,13 @@ function validate(raw) {
         if (!isPlainObject(raw.theme))
             errors.push("theme: expected an object; using defaults")
         else {
-            warnUnknown(raw.theme, ["palette", "externalPalettePath", "fontFamily", "fontScale", "barScale"], errors, "theme.")
+            warnUnknown(raw.theme, ["palette", "externalPalettePath", "fontFamily", "fontScale", "barScale", "transitionDuration"], errors, "theme.")
             result.theme.palette = readString(raw.theme, "palette", result.theme.palette, errors, "theme.")
             result.theme.externalPalettePath = readString(raw.theme, "externalPalettePath", result.theme.externalPalettePath, errors, "theme.")
             result.theme.fontFamily = readString(raw.theme, "fontFamily", result.theme.fontFamily, errors, "theme.")
             result.theme.fontScale = readNumber(raw.theme, "fontScale", result.theme.fontScale, 0.75, 2.0, errors, "theme.")
             result.theme.barScale = readNumber(raw.theme, "barScale", result.theme.barScale, 0.75, 2.0, errors, "theme.")
+            result.theme.transitionDuration = readDuration(raw.theme, "transitionDuration", result.theme.transitionDuration, errors, "theme.")
         }
     }
 
@@ -208,7 +225,7 @@ function validate(raw) {
         if (!isPlainObject(raw.wallpaper))
             errors.push("wallpaper: expected an object; using defaults")
         else {
-            warnUnknown(raw.wallpaper, ["directory", "applyCommand", "applyCommandPhase"], errors, "wallpaper.")
+            warnUnknown(raw.wallpaper, ["directory", "applyCommand", "applyCommandPhase", "transitionDuration"], errors, "wallpaper.")
             result.wallpaper.directory = readString(raw.wallpaper, "directory", result.wallpaper.directory, errors, "wallpaper.")
             result.wallpaper.applyCommand = readString(raw.wallpaper, "applyCommand", result.wallpaper.applyCommand, errors, "wallpaper.")
             result.wallpaper.applyCommandPhase = readString(raw.wallpaper, "applyCommandPhase", result.wallpaper.applyCommandPhase, errors, "wallpaper.")
@@ -216,6 +233,7 @@ function validate(raw) {
                 errors.push("wallpaper.applyCommandPhase: expected \"transition\" or \"display\"; using \"transition\"")
                 result.wallpaper.applyCommandPhase = "transition"
             }
+            result.wallpaper.transitionDuration = readDuration(raw.wallpaper, "transitionDuration", result.wallpaper.transitionDuration, errors, "wallpaper.")
         }
     }
 
