@@ -128,7 +128,8 @@ Boolean modules accept only `true` or `false`. `clipboard`, `cava` and
 | Field | Type | Default | Accepted | Effect |
 |-------|------|---------|----------|--------|
 | `directory` | string | `""` | Any string; `~`, `$VAR`, `${VAR}` expanded | Directory scanned for images. Empty falls back to `Config.paths.picturesDir` (XDG Pictures). |
-| `applyCommand` | string | `""` | Any command string | When non-empty, run through `sh -c` with the wallpaper path as `$1` after a wallpaper is selected. Empty means QuickMuse only displays and persists the choice. The command is user-owned; QuickMuse does not validate it. |
+| `applyCommand` | string | `""` | Any command string | When non-empty, run through `sh -c` with the wallpaper path as `$1`. By default it starts when the wallpaper crossfade starts, so palette generation overlaps the transition; one invocation at a time, latest request wins, 15 s timeout. Empty means QuickMuse only displays and persists the choice. The command is user-owned; QuickMuse does not validate it. |
+| `applyCommandPhase` | string | `"transition"` | `"transition"`, `"display"` | When `applyCommand` starts: `"transition"` runs it in parallel with the crossfade; `"display"` preserves the previous behaviour of running it only after the wallpaper is fully applied. |
 
 ### `media`
 
@@ -207,9 +208,12 @@ pywal is optional. `src/services/Colors.qml` behaves as follows:
    hardcoded in `Colors.qml`.
 
 Any JSON with pywal's shape works: a `special` object with `background`,
-`foreground` and `cursor`, and a `colors` object with `color0`–`color15`.
-Individual missing colors fall back to the shipped values. Setting
-`externalPalettePath` does not require pywal to be installed.
+`foreground` (and optionally `cursor`), and a `colors` object with
+`color0`–`color15`. A document missing any of those values is treated as
+incomplete and ignored, so a half-written file never replaces the last valid
+palette. Setting `externalPalettePath` does not require pywal to be installed.
+A palette change is interpolated once in `Theme.qml`; components do not animate
+their own theme colors.
 
 ## Migration from legacy locations
 
@@ -261,7 +265,8 @@ your old configuration.
   },
   "wallpaper": {
     "directory": "~/Pictures/Wallpapers",
-    "applyCommand": ""
+    "applyCommand": "",
+    "applyCommandPhase": "transition"
   },
   "media": {
     "playerDesktopEntry": ""
@@ -304,8 +309,10 @@ status with `quickshell -c muse ipc call capabilities status`. CAVA needs
 consulted in this revision (see [`modules`](#modules)).
 
 **Colors do not change.** pywal is optional: set `theme.externalPalettePath`
-explicitly, or ensure `~/.cache/wal/colors.json` exists and is valid JSON. The
-shipped palette is used as the final fallback.
+explicitly, or ensure `~/.cache/wal/colors.json` exists and is a complete
+palette. A palette produced by `wallpaper.applyCommand` is adopted only when
+that command succeeds for the newest wallpaper request; a failed or obsolete
+command keeps the last valid palette. The shipped palette is the final fallback.
 
 **Config file does not exist.** That is expected. Create
 `~/.config/quickmuse/config.json` yourself, or run the migration script.
