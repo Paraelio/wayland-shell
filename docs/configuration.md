@@ -11,7 +11,7 @@ with a warning, and the file is never created automatically.
   "theme": { "fontScale": 1.25, "barScale": 1.25, "externalPalettePath": "" },
   "modules": { "apiHub": true, "cava": "auto", "clipboard": "auto", "capture": "auto" },
   "launcher": { "shellHistory": true, "maxHistory": 200 },
-  "wallpaper": { "directory": "", "applyCommand": "" },
+  "wallpaper": { "directory": "", "applyCommand": "", "applyCommandPhase": "transition" },
   "capture": { "screenshotDirectory": "", "videoDirectory": "" }
 }
 ```
@@ -72,9 +72,10 @@ No file in `~/.config/cava` is required. Both configs produce raw ASCII frames w
 - List images from `wallpaper.directory`, defaulting to `$XDG_PICTURES_DIR/Wallpapers`.
 - Show the selected image on a background layer-shell surface. The crossfade starts only after the next image is ready, and a failed image leaves the previous wallpaper in place.
 - Persist the applied wallpaper in `$XDG_STATE_HOME/quickmuse/wallpaper.json`; the persisted value always matches the wallpaper that was actually displayed.
-- Optionally delegate application to `wallpaper.applyCommand`, which receives the path as `$1`. It runs asynchronously, one invocation at a time, with pending requests collapsed to the latest wallpaper and a 15 s timeout.
+- Optionally delegate palette generation to `wallpaper.applyCommand`, which receives the path as `$1`. By default it starts as soon as the crossfade starts, so palette generation and the wallpaper transition run in parallel; the crossfade duration is unchanged. Set `wallpaper.applyCommandPhase` to `"display"` for hooks that must run only after the wallpaper is fully applied.
+- The command runs asynchronously, one invocation at a time, with pending requests collapsed to the latest wallpaper and a 15 s timeout. When the executor is idle the command starts immediately; there is no fixed debounce.
 - The picker keeps a fixed set of five cards and loads only the selected preview and its immediate neighbours; no thumbnail cache is generated.
-- A valid external palette is preserved when the palette file is temporarily empty or malformed, and `Colors` is refreshed after a successful `applyCommand`, so pywal updates appear without restarting.
+- A valid external palette is preserved when the palette file is temporarily empty or malformed. A palette is adopted only when its command succeeded and it still belongs to the newest wallpaper request; late writes from an obsolete request are ignored. The theme interpolates the whole palette once, in sync with the crossfade when possible.
 
 ## Capture
 
