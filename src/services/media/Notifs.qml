@@ -15,10 +15,10 @@ QtObject {
     readonly property int maxHistory: 100
 
     readonly property var active:
-        server.trackedNotifications.values.concat(root.localToasts)
+        serverObj.trackedNotifications.values.concat(root.localToasts)
 
     property NotificationServer server: NotificationServer {
-        id: server
+        id: serverObj
         keepOnReload: true
         imageSupported: true
         bodyMarkupSupported: true
