@@ -23,12 +23,8 @@ Item {
     property real maxBarLength: 64
     property real barWidth: Math.max(4, Math.round(Math.min(width, height) * 0.014))
 
-    readonly property string cavaConfig: {
-        const xdg = Quickshell.env("XDG_CONFIG_HOME")
-        const home = Quickshell.env("HOME")
-        const base = (xdg && xdg.length > 0) ? xdg : (home + "/.config")
-        return base + "/cava/quickshell.ini"
-    }
+    readonly property string cavaConfig:
+        Quickshell.shellPath("assets/cava/quickshell.ini")
 
     property bool failed: false
     readonly property bool running: cava.running
