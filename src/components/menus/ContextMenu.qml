@@ -24,19 +24,16 @@ PanelWindow {
     property int focusedIndex: 0
     readonly property int columns: 3 
 
-    readonly property string configDir: Quickshell.env("HOME") + "/.config"
-
-    
     readonly property var actions: [
-        { label: "Browser",    icon: "󰖟", color: Theme.blue,     cmd: ["librewolf"] },
-        { label: "Files",     icon: "󰉋", color: Theme.yellow,   cmd: ["ghostty", "-e", "yazi"] },
-        { label: "Music",       icon: "󰝚", color: Theme.green,    cmd: ["sh", root.configDir + "/hypr/scripts/start_ytm.sh"] },
-        { label: "Recording",     icon: "󰕧", color: Theme.red,      cmd: ["kooha"] },
-        { label: "Picker", icon: "󰏘", color: Theme.peach,    cmd: ["hyprpicker", "-a"] },
-        { label: "Wi-Fi",        icon: "󰤨", color: Theme.blue,     cmd: ["quickshell", "-c", "muse", "ipc", "call", "wifipicker", "open"] },
-        { label: "Bluetooth",    icon: "󰂯", color: Theme.blue,     cmd: ["quickshell", "-c", "muse", "ipc", "call", "btpicker", "open"] },
-        { label: "Energy",       icon: "󰐥", color: Theme.red,      cmd: ["quickshell", "-c", "muse", "ipc", "call", "powermenu", "open"] },
-        { label: "Notifications", icon: "󰂚", color: Theme.yellow,   cmd: ["quickshell", "-c", "muse", "ipc", "call", "notifications", "open"] }
+        { label: "Launcher",      icon: "󰀻", color: Theme.blue,     cmd: ["quickshell", "-c", "muse", "ipc", "call", "launcher", "open"] },
+        { label: "Control",       icon: "󰒓", color: Theme.lavender, cmd: ["quickshell", "-c", "muse", "ipc", "call", "controlcenter", "open"] },
+        { label: "Notifications", icon: "󰂚", color: Theme.yellow,   cmd: ["quickshell", "-c", "muse", "ipc", "call", "notifications", "open"] },
+        { label: "Wi-Fi",         icon: "󰤨", color: Theme.blue,     cmd: ["quickshell", "-c", "muse", "ipc", "call", "wifipicker", "open"] },
+        { label: "Bluetooth",     icon: "󰂯", color: Theme.blue,     cmd: ["quickshell", "-c", "muse", "ipc", "call", "btpicker", "open"] },
+        { label: "Wallpaper",     icon: "󰸉", color: Theme.green,    cmd: ["quickshell", "-c", "muse", "ipc", "call", "wallpaper", "open"] },
+        { label: "Clipboard",     icon: "󰅍", color: Theme.peach,    cmd: ["quickshell", "-c", "muse", "ipc", "call", "clipboard", "open"] },
+        { label: "API Hub",       icon: "󰅩", color: Theme.sky,      cmd: ["quickshell", "-c", "muse", "ipc", "call", "apihub", "open"] },
+        { label: "Power",         icon: "󰐥", color: Theme.red,      cmd: ["quickshell", "-c", "muse", "ipc", "call", "powermenu", "open"] }
     ]
 
     onOpenedChanged: {
