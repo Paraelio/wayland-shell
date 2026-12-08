@@ -91,8 +91,15 @@ PanelWindow {
 
         loadTimer.stop()
         phase = "fading"
-        fadeAnimation.restart()
         Wallpapers.markTransitionStarted(loadingPath)
+        if (Wallpapers.activeCrossfadeDuration <= 0) {
+            // A disabled transition still has to complete the state machine.
+            overlayImage.opacity = 1
+            finishFade()
+            return
+        }
+        fadeAnimation.duration = Wallpapers.activeCrossfadeDuration
+        fadeAnimation.restart()
     }
 
     function maybeFailLoad() {
@@ -183,7 +190,6 @@ PanelWindow {
         property: "opacity"
         from: 0
         to: 1
-        duration: Wallpapers.crossfadeDuration
         easing.type: Easing.InOutQuad
         onFinished: root.finishFade()
     }
