@@ -1,0 +1,39 @@
+{
+  "version": 1,
+  "theme": {
+    "palette": "default",
+    "externalPalettePath": "~/.cache/wal/colors.json",
+    "fontFamily": "",
+    "fontScale": 1.25,
+    "barScale": 1.25
+  },
+  "modules": {
+    "bar": true,
+    "controlCenter": true,
+    "launcher": true,
+    "notifications": true,
+    "media": true,
+    "wallpaper": true,
+    "apiHub": true,
+    "clipboard": "auto",
+    "cava": "auto",
+    "capture": "auto",
+    "gitHubContributions": ""
+  },
+  "launcher": {
+    "terminal": "auto",
+    "shellHistory": true,
+    "maxHistory": 200
+  },
+  "wallpaper": {
+    "directory": "~/Pictures/Wallpapers",
+    "applyCommand": ""
+  },
+  "media": {
+    "playerDesktopEntry": ""
+  },
+  "capture": {
+    "screenshotDirectory": "",
+    "videoDirectory": ""
+  }
+}
