@@ -167,6 +167,27 @@
           "default": true,
           "examples": [true]
         },
+        "freeGames": {
+          "title": "Free Games widget",
+          "description": "Shows the GamerPower feed in the API hub and enables its network request.",
+          "type": "boolean",
+          "default": false,
+          "examples": [false, true]
+        },
+        "arxiv": {
+          "title": "arXiv widget",
+          "description": "Shows the arXiv widget in the API hub and enables its network request.",
+          "type": "boolean",
+          "default": false,
+          "examples": [false, true]
+        },
+        "euler": {
+          "title": "Project Euler widget",
+          "description": "Shows the Project Euler widget in the API hub and enables its network request.",
+          "type": "boolean",
+          "default": false,
+          "examples": [false, true]
+        },
         "clipboard": {
           "title": "Clipboard",
           "description": "Validated; the clipboard service currently derives availability from cliphist and wl-copy directly.",
