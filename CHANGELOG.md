@@ -8,6 +8,8 @@ While the major version is `0`, a minor release may contain breaking changes.
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-08
+
 ### Added
 
 - XDG-compliant configuration (`Config`, `Defaults` and `src/lib/config.js`)
