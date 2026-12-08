@@ -1,5 +1,6 @@
 pragma Singleton
 import QtQuick
+import Quickshell
 import Quickshell.Io
 import "../../services"
 
@@ -22,6 +23,38 @@ QtObject {
     property bool applying: false
     property bool applyingHook: false
     property string lastError: ""
+
+    // The background surface crossfades for this long. The palette command runs
+    // in parallel with it, so a request is never delayed by the transition.
+    readonly property int crossfadeDuration: 720
+
+    // Every accepted request gets a new generation. Late results from an older
+    // request (validation, hook, palette) are discarded instead of overwriting
+    // the newest one.
+    property int generation: 0
+
+    readonly property bool traceEnabled:
+        Quickshell.env("QUICKMUSE_WALLPAPER_TRACE") === "1"
+    property var trace: []
+
+    function traceEvent(event, data) {
+        if (!traceEnabled)
+            return
+        const entry = Object.assign({
+            "event": event,
+            "t": Date.now(),
+            "mono": clock(),
+            "generation": generation,
+            "path": requestedPath
+        }, data || {})
+        trace = trace.concat([entry]).slice(-40)
+        console.debug("[Wallpapers]", JSON.stringify(entry))
+    }
+
+    function clock() {
+        // Monotonic milliseconds since this singleton was created.
+        return elapsedTimer.elapsedMs()
+    }
 
     readonly property int count: items.length
 
@@ -51,6 +84,12 @@ QtObject {
     property bool _hookOnDisplay: false
     property bool _selectionTouched: false
     property string _hookPath: ""
+    property int _hookGeneration: 0
+    property int _hookActiveGeneration: 0
+    property bool _hookDiscard: false
+    property int _requestGeneration: 0
+    property int _validatingGeneration: 0
+    property double _transitionStartedAt: 0
     property bool _refreshQueued: false
     property string _applyErr: ""
 
@@ -107,7 +146,11 @@ QtObject {
     function requestApply(path) {
         if (path.length === 0)
             return
+        generation += 1
         _candidatePath = path
+        _transitionStartedAt = 0
+        _hookOnDisplay = false
+        traceEvent("request", { "candidate": path })
         if (validateProc.running)
             return
         startValidation()
@@ -117,11 +160,27 @@ QtObject {
         if (_candidatePath.length === 0)
             return
         _validatingPath = _candidatePath
+        _validatingGeneration = generation
         // The path is a positional argument, never part of the script text.
         validateProc.command = ["sh", "-c",
             "[ -f \"$1\" ] && [ -r \"$1\" ] && [ -s \"$1\" ]",
             "quickmuse-validate", _validatingPath]
         validateProc.running = true
+    }
+
+    // Called by the background surface when the crossfade actually starts. The
+    // palette command runs from here, in parallel with the 720 ms fade.
+    function markTransitionStarted(path) {
+        if (path.length === 0 || path !== requestedPath)
+            return
+        _transitionStartedAt = clock()
+        traceEvent("crossfade-start", {})
+        // A restored wallpaper (generation 0) and a fade superseded by a newer
+        // request must not start a palette command.
+        if (_requestGeneration <= 0 || _requestGeneration !== generation)
+            return
+        if (Config.wallpaper.applyCommandPhase !== "display")
+            scheduleHook(path, _requestGeneration)
     }
 
     // Called by the background surface once an image is actually on screen.
@@ -137,10 +196,11 @@ QtObject {
         applying = false
         persist()
         syncSelection()
+        traceEvent("crossfade-end", {})
 
         if (_hookOnDisplay) {
             _hookOnDisplay = false
-            scheduleHook(path)
+            scheduleHook(path, _requestGeneration)
         }
     }
 
@@ -151,9 +211,15 @@ QtObject {
         displayTimer.stop()
         applying = false
         _hookOnDisplay = false
+        _hookPath = ""
+        _hookGeneration = 0
+        if (_hookActiveGeneration > 0)
+            _hookDiscard = true
+        Colors.rejectPending()
         lastError = message && message.length > 0
                     ? message
                     : "Could not display " + path
+        traceEvent("display-failed", { "message": lastError })
         requestedPath = appliedPath
     }
 
@@ -256,20 +322,32 @@ QtObject {
     }
 
     // --- External apply command --------------------------------------------
-    function scheduleHook(path) {
+    // Runs as soon as the wallpaper transition starts (or after it, when the
+    // user configured applyCommandPhase: "display"). Only one process runs at a
+    // time; a request that arrives meanwhile replaces the pending one, so the
+    // newest wallpaper is always the one applied next. No fixed debounce is
+    // needed: immediate launch when idle, latest-wins while busy.
+    function scheduleHook(path, gen) {
         if (Config.wallpaper.applyCommand.length === 0)
             return
         _hookPath = path
-        hookDebounce.restart()
+        _hookGeneration = gen
+        if (applyProc.running || applyingHook)
+            return
+        launchHook()
     }
 
     function launchHook() {
-        if (_hookPath.length === 0 || applyProc.running)
+        if (_hookPath.length === 0 || applyProc.running || applyingHook)
             return
 
         const path = _hookPath
+        const gen = _hookGeneration
         _hookPath = ""
+        _hookGeneration = 0
         _applyErr = ""
+        _hookActiveGeneration = gen
+        _hookDiscard = false
         // The path is a positional argument, never interpolated into the
         // user-owned command string. The trap lets the timeout stop the
         // command's child instead of leaving an orphan behind.
@@ -279,11 +357,22 @@ QtObject {
                      + " \"$1\" & child=$!; wait \"$child\""
         applyProc.command = ["sh", "-c", script, "quickmuse-wallpaper", path]
         applyingHook = true
+        Colors.beginGeneration(gen)
         applyProc.running = true
         hookTimeout.restart()
+        traceEvent("palette-command-start", { "hookGeneration": gen })
+    }
+
+    function remainingCrossfade() {
+        if (_transitionStartedAt <= 0)
+            return crossfadeDuration
+        const remaining = crossfadeDuration - (clock() - _transitionStartedAt)
+        return remaining > 0 ? remaining : 0
     }
 
     // --- Processes and timers ----------------------------------------------
+    property ElapsedTimer elapsedTimer: ElapsedTimer {}
+
     property Process initProc: Process {
         running: false
         command: ["sh", "-c",
@@ -373,16 +462,20 @@ QtObject {
             }
             if (code !== 0) {
                 root.lastError = "Wallpaper is not a readable file: " + validated
+                root.traceEvent("validation-failed", { "candidate": validated })
                 return
             }
             root.lastError = ""
+            root.traceEvent("validated", { "candidate": validated })
             if (validated === root.appliedPath) {
-                root.scheduleHook(validated)
+                root._requestGeneration = root.generation
+                root.scheduleHook(validated, root.generation)
                 return
             }
             root.requestedPath = validated
+            root._requestGeneration = root.generation
             root.applying = true
-            root._hookOnDisplay = true
+            root._hookOnDisplay = Config.wallpaper.applyCommandPhase === "display"
             root.displayTimer.restart()
         }
     }
@@ -398,6 +491,8 @@ QtObject {
             root.hookTimeout.stop()
             root.hookKill.stop()
             root.applyingHook = false
+            const gen = root._hookActiveGeneration
+            root._hookActiveGeneration = 0
             const err = root._applyErr.trim()
             if (code !== 0) {
                 root.lastError = "applyCommand failed (" + code + ")"
@@ -406,9 +501,23 @@ QtObject {
             } else if (err.length > 0) {
                 console.warn("[Wallpapers] applyCommand:", err)
             }
-            if (code === 0)
-                Colors.refresh()
+            // A palette is only adopted when its command succeeded, still
+            // belongs to the newest request, and the wallpaper was not
+            // abandoned while it ran.
+            const accepted = code === 0 && !root._hookDiscard
+                             && gen > 0 && gen === root._requestGeneration
+                             && gen === root.generation
+            if (accepted)
+                Theme.planPaletteTransition(root.remainingCrossfade())
+            if (gen > 0)
+                Colors.completeGeneration(gen, accepted)
+            root._hookDiscard = false
             root._applyErr = ""
+            root.traceEvent("palette-command-end", {
+                "hookGeneration": gen,
+                "code": code,
+                "accepted": accepted
+            })
             if (root._hookPath.length > 0)
                 root.launchHook()
         }
@@ -418,11 +527,6 @@ QtObject {
         interval: 45000
         onTriggered: root.reportDisplayFailed(root.requestedPath,
                                               "Timed out loading " + root.requestedPath)
-    }
-
-    property Timer hookDebounce: Timer {
-        interval: 250
-        onTriggered: root.launchHook()
     }
 
     property Timer hookTimeout: Timer {
