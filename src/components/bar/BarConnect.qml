@@ -1,6 +1,7 @@
 import QtQuick
 import Quickshell
-import Quickshell.Io
+import Quickshell.Bluetooth
+import Quickshell.Networking
 import Quickshell.Services.UPower
 import "../../services"
 
@@ -9,65 +10,31 @@ Row {
     spacing: Math.round(10 * Theme.barScale)
     signal wifiPickRequested()
     signal bluetoothPickRequested()
-    property string netState: "unknown"
-    property int netSignal: -1
-    property string netIp: ""
-
-    Process {
-        id: netProc
-        running: true
-        command: ["sh", "-c", [
-            'export LC_ALL=C',
-            'wifi_dev=$(nmcli -t -f DEVICE,TYPE device status 2>/dev/null | awk -F: \'$2=="wifi"{print $1; exit}\')',
-            'if [ -n "$wifi_dev" ]; then',
-            '    st=$(nmcli -t -g GENERAL.STATE device show "$wifi_dev" 2>/dev/null)',
-            '    if [ "$st" = "100 (connected)" ]; then',
-            '        nmcli -t -f active,ssid,signal dev wifi 2>/dev/null | awk -F: \'$1=="yes"{print "wifi:"$2":"$3; exit}\'',
-            '        exit 0',
-            '    fi',
-            'fi',
-            'eth_dev=$(nmcli -t -f DEVICE,TYPE device status 2>/dev/null | awk -F: \'$2=="ethernet"{print $1; exit}\')',
-            'if [ -n "$eth_dev" ]; then',
-            '    st=$(nmcli -t -g GENERAL.STATE device show "$eth_dev" 2>/dev/null)',
-            '    if [ "$st" = "100 (connected)" ]; then',
-            '        ip=$(ip -4 addr show "$eth_dev" 2>/dev/null | grep -oP \'(?<=inet\\s)\\d+(\\.\\d+){3}\' | head -1)',
-            '        echo "eth:${ip:-noip}"',
-            '        exit 0',
-            '    fi',
-            'fi',
-            'echo "off"',
-        ].join("\n")]
-        stdout: StdioCollector {
-            onStreamFinished: {
-                const v = text.trim()
-                if (v.startsWith("wifi:")) {
-                    const body = v.substring(5)
-                    const lastColon = body.lastIndexOf(":")
-                    if (lastColon > 0) {
-                        root.netState = "wifi"
-                        root.netSignal = parseInt(body.substring(lastColon + 1)) || 0
-                        root.netIp = ""
-                    } else {
-                        root.netState = "off"
-                        root.netSignal = -1
-                    }
-                } else if (v.startsWith("eth:")) {
-                    const ip = v.substring(4)
-                    root.netState = "eth"
-                    root.netSignal = -1
-                    root.netIp = (ip && ip !== "noip") ? ip : ""
-                } else {
-                    root.netState = "off"
-                    root.netSignal = -1
-                    root.netIp = ""
-                }
-            }
+    readonly property var wiredDevice: {
+        const list = Networking.devices ? Networking.devices.values : []
+        for (let i = 0; i < list.length; i++) {
+            if (list[i] && list[i].type === DeviceType.Wired)
+                return list[i]
         }
+        return null
     }
-    Timer {
-        interval: 10000; running: true; repeat: true; triggeredOnStart: true
-        onTriggered: netProc.running = true
+    readonly property var connectedWifi: {
+        const list = WifiNetworks.networks
+        for (let i = 0; i < list.length; i++) {
+            if (list[i].inUse)
+                return list[i]
+        }
+        return null
     }
+    readonly property string netState: {
+        if (wiredDevice && wiredDevice.connected)
+            return "eth"
+        if (connectedWifi)
+            return "wifi"
+        return "off"
+    }
+    readonly property int netSignal: connectedWifi ? connectedWifi.signal : -1
+    readonly property string netIp: wiredDevice ? (wiredDevice.address || "") : ""
 
     Item {
         width: netRow.implicitWidth
@@ -167,30 +134,12 @@ Row {
         }
     }
 
-    property bool btOn: false
-    property int btDevices: 0
-
-    Process {
-        id: btProc
-        running: true
-        command: ["sh", "-c",
-            "export LC_ALL=C; " +
-            "out=$(bluetoothctl show 2>/dev/null); " +
-            "powered=$(echo \"$out\" | grep 'Powered:' | awk '{print $2}'); " +
-            "count=$(bluetoothctl devices Connected 2>/dev/null | wc -l); " +
-            "echo \"$powered $count\""]
-        stdout: StdioCollector {
-            onStreamFinished: {
-                const parts = text.trim().split(/\s+/)
-                root.btOn = parts[0] === "yes"
-                root.btDevices = parseInt(parts[1]) || 0
-            }
-        }
+    readonly property var btAdapter: {
+        const adapters = Bluetooth.adapters ? Bluetooth.adapters.values : []
+        return adapters.length > 0 ? adapters[0] : null
     }
-    Timer {
-        interval: 10000; running: true; repeat: true; triggeredOnStart: true
-        onTriggered: btProc.running = true
-    }
+    readonly property bool btOn: btAdapter ? btAdapter.enabled : false
+    readonly property int btDevices: BTDevices.devices.filter(d => d.connected).length
 
     Item {
         width: btRow.implicitWidth
@@ -229,9 +178,8 @@ Row {
             acceptedButtons: Qt.LeftButton | Qt.RightButton
             onClicked: (mouse) => {
                 if (mouse.button === Qt.RightButton) {
-                    Quickshell.execDetached(["sh", "-c",
-                        Quickshell.env("HOME") + "/.config/waybar/scripts/bluetooth-toggle.sh 2>/dev/null || " +
-                        "bluetoothctl power toggle"])
+                    if (root.btAdapter)
+                        root.btAdapter.enabled = !root.btAdapter.enabled
                 } else {
                     root.bluetoothPickRequested()
                 }
