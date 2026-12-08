@@ -31,9 +31,12 @@ and exits silently with code 255 on this project. Use the Qt 6 binary:
 ```
 
 `qmllint` must run from the repository root so relative QML imports resolve.
-The current baseline is 0 errors and 363 warnings across all tracked QML files;
-warning cleanup is QM-053. `qmlformat` sorts imports by default; pass `-n` to
-preserve their order.
+The current baseline is 0 errors and 0 non-allowlisted warnings.
+`.qmllint.ini` keeps the categories that stem from Quickshell's runtime-injected
+API (`UnqualifiedAccess`, `UncreatableType`, `MissingProperty`, `ImportFailure`,
+`UnresolvedType`) at `info`; those lines are still printed but do not fail the
+build. Anything else remains a warning. `qmlformat` sorts imports by default;
+pass `-n` to preserve their order.
 
 CI (`.github/workflows/ci.yml`) runs ShellCheck, Gitleaks, Qt 6 QML lint, an
 advisory formatting report, and the Node unit tests.

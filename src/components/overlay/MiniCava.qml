@@ -9,11 +9,11 @@ Item {
     property color barColor: "#ffffff"
     property int bars: 16
     property string cavaConfig: Quickshell.shellPath("assets/cava/quickmuse-bar.ini")
-    readonly property bool enabled: (Config.moduleEnabled("cava") || Config.moduleAuto("cava"))
+    readonly property bool cavaAvailable: (Config.moduleEnabled("cava") || Config.moduleAuto("cava"))
                                       && Capabilities.cava
     property int failures: 0
     property bool stopped: false
-    readonly property bool canRun: enabled && !stopped
+    readonly property bool canRun: cavaAvailable && !stopped
 
     onCanRunChanged: if (canRun && visible) cavaProc.running = true
     onVisibleChanged: {

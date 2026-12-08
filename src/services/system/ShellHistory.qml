@@ -19,7 +19,7 @@ QtObject {
             return
         loaded = true
 
-        if (store.path.length === 0 && Config.paths.stateDir.length > 0) {
+        if (storeFile.path.length === 0 && Config.paths.stateDir.length > 0) {
             initProc.command = ["mkdir", "-p", Config.paths.stateDir]
             initProc.running = true
         }
@@ -40,8 +40,8 @@ QtObject {
         const next = ownHistory.filter(c => c !== command)
         next.unshift(command)
         ownHistory = next.slice(0, Config.launcher.maxHistory)
-        if (store.path.length > 0)
-            store.setText(JSON.stringify(ownHistory))
+        if (storeFile.path.length > 0)
+            storeFile.setText(JSON.stringify(ownHistory))
     }
 
     function search(query) {
@@ -71,12 +71,12 @@ QtObject {
         running: false
         onExited: (code) => {
             if (code === 0)
-                store.path = root.ownPath
+                storeFile.path = root.ownPath
         }
     }
 
     property FileView store: FileView {
-        id: store
+        id: storeFile
         path: ""
         printErrors: false
         onLoaded: {
