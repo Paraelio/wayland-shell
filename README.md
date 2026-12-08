@@ -16,7 +16,7 @@ QuickMuse turns a Hyprland session into a complete desktop: media controls and s
 
 ## Quick start
 
-Requirements: Quickshell 0.3.2+, Qt 6, Hyprland, PipeWire or PulseAudio, `cava`, ImageMagick and pywal. Individual surfaces also use NetworkManager, BlueZ, UPower, `cliphist`, `waypaper`, `kalker`, `grim`/`slurp`/`wf-recorder` and ytm-player.
+Requirements: Quickshell 0.3.2+, Qt 6, Hyprland, PipeWire, `cava`, ImageMagick and pywal. Individual surfaces also use NetworkManager, BlueZ, UPower, `cliphist`, `waypaper`, `kalker`, `grim`/`slurp`/`wf-recorder` and ytm-player.
 
 ```bash
 git clone <repository-url> ~/.config/quickshell/muse
@@ -63,7 +63,7 @@ Keyboard highlights:
 |-----------|------------|
 | Quickshell 0.3.2+, Qt 6 | Runtime |
 | Hyprland | Workspaces, layer-shell placement, shuffle |
-| PipeWire or PulseAudio (`pactl`, `wpctl`) | Audio, OSD |
+| PipeWire | Audio, OSD |
 | `cava` | Bar and overlay visualizers |
 | ImageMagick (`magick`) | Cover palette, wallpaper thumbnails |
 | pywal (`~/.cache/wal/colors.json`) | Color palette (fallbacks exist) |
@@ -76,14 +76,13 @@ Keyboard highlights:
 | `kalker` | Launcher calculator |
 | `grim`, `slurp`, `wf-recorder`, `wl-copy` | Screenshots and recording |
 | `hyprlock`, `systemctl`, `loginctl`, `hyprctl` | Lock, suspend, reboot, shutdown |
-| `curl`, `python3` | Lyrics and API hub |
 | ytm-player | Queue and shuffle integration |
 | FiraCode Nerd Font Propo, Noto Sans, Papirus-Dark | Text, glyphs, icons |
 
 On Arch Linux, the generic set is:
 
 ```bash
-sudo pacman -S --needed quickshell cava imagemagick curl \
+sudo pacman -S --needed quickshell cava imagemagick \
   brightnessctl networkmanager bluez bluez-utils upower \
   cliphist wl-clipboard grim slurp wf-recorder \
   noto-fonts papirus-icon-theme
