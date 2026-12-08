@@ -4,6 +4,13 @@ import Quickshell.Wayland
 import "../../services"
 
 // Background surface for the selected wallpaper. It needs no external daemon.
+//
+// Two images are enough for a crossfade:
+//   baseImage    - the wallpaper that is already committed.
+//   overlayImage - the candidate being loaded or faded in.
+// The overlay is only faded in after it reports Image.Ready, and the base is
+// only replaced once the overlay has finished. A failed candidate leaves the
+// base untouched.
 PanelWindow {
     id: root
 
@@ -15,63 +22,186 @@ PanelWindow {
 
     // Do not cover an existing desktop wallpaper with a black surface when
     // QuickMuse has no wallpaper selected yet.
-    visible: Config.modules.wallpaper && Wallpapers.appliedPath.length > 0
+    visible: Config.modules.wallpaper
+             && (root.displayedPath.length > 0 || root.requestedPath.length > 0)
 
-    property string shownPath: ""
-    property string previousPath: ""
-    property bool fading: false
+    property string displayedPath: ""
+    property string loadingPath: ""
+    property string requestedPath: ""
+    // "idle" | "loading" | "fading" | "swapping"
+    property string phase: "idle"
 
-    Component.onCompleted: shownPath = Wallpapers.appliedPath
+    // Load textures at the physical resolution needed by this surface instead
+    // of decoding a full 4K/8K source.
+    readonly property int textureWidth: Math.max(1, Math.round(width * devicePixelRatio))
+    readonly property int textureHeight: Math.max(1, Math.round(height * devicePixelRatio))
+
+    function sourceFor(path) {
+        return path.length > 0 ? "file://" + path : ""
+    }
+
+    function handleRequest(path) {
+        if (path.length === 0)
+            return
+
+        requestedPath = path
+
+        if (path === displayedPath) {
+            // The service reverted a failed request to the committed image.
+            if (phase === "loading" || phase === "fading") {
+                loadTimer.stop()
+                fadeAnimation.stop()
+                overlayImage.source = ""
+                overlayImage.opacity = 0
+                loadingPath = ""
+                phase = "idle"
+            } else if (phase === "idle") {
+                Wallpapers.markDisplayed(path)
+            }
+            return
+        }
+
+        if (phase === "swapping")
+            return       // The latest request is picked up after the swap.
+
+        if (path === loadingPath && (phase === "loading" || phase === "fading"))
+            return
+
+        startLoad(path)
+    }
+
+    function startLoad(path) {
+        loadTimer.stop()
+        fadeAnimation.stop()
+        loadingPath = path
+        overlayImage.opacity = 0
+        overlayImage.source = sourceFor(path)
+        phase = "loading"
+        loadTimer.restart()
+        maybeStartFade()
+    }
+
+    function maybeStartFade() {
+        if (phase !== "loading")
+            return
+        if (overlayImage.status !== Image.Ready)
+            return
+        if (String(overlayImage.source) !== sourceFor(loadingPath))
+            return
+
+        loadTimer.stop()
+        phase = "fading"
+        fadeAnimation.restart()
+    }
+
+    function maybeFailLoad() {
+        if (phase !== "loading" && phase !== "fading")
+            return
+        if (overlayImage.status !== Image.Error)
+            return
+        if (String(overlayImage.source) !== sourceFor(loadingPath))
+            return
+
+        const failed = loadingPath
+        loadTimer.stop()
+        fadeAnimation.stop()
+        loadingPath = ""
+        overlayImage.source = ""
+        overlayImage.opacity = 0
+        phase = "idle"
+        requestedPath = Wallpapers.appliedPath
+        Wallpapers.reportDisplayFailed(failed, "Could not load " + failed)
+    }
+
+    function finishFade() {
+        if (phase !== "fading")
+            return
+        displayedPath = loadingPath
+        phase = "swapping"
+        maybeFinishSwap()
+    }
+
+    function maybeFinishSwap() {
+        if (phase !== "swapping")
+            return
+        if (baseImage.status !== Image.Ready)
+            return
+
+        overlayImage.source = ""
+        overlayImage.opacity = 0
+        loadingPath = ""
+        phase = "idle"
+        Wallpapers.markDisplayed(displayedPath)
+
+        if (requestedPath.length > 0 && requestedPath !== displayedPath)
+            Qt.callLater(() => root.startLoad(root.requestedPath))
+    }
+
+    Component.onCompleted: handleRequest(Wallpapers.requestedPath)
 
     Connections {
         target: Wallpapers
-        function onAppliedPathChanged() {
-            const next = Wallpapers.appliedPath
-            if (next === root.shownPath)
-                return
-
-            root.previousPath = root.shownPath
-            root.shownPath = next
-            root.fading = next.length > 0
-            currentImage.opacity = 0
-            if (root.fading)
-                fadeAnimation.restart()
-            else
-                root.previousPath = ""
+        function onRequestedPathChanged() {
+            root.handleRequest(Wallpapers.requestedPath)
         }
     }
 
     Image {
-        id: previousImage
+        id: baseImage
         anchors.fill: parent
-        source: root.previousPath.length > 0 ? "file://" + root.previousPath : ""
+        source: root.sourceFor(root.displayedPath)
         fillMode: Image.PreserveAspectCrop
         asynchronous: true
-        cache: true
-        visible: root.fading
+        cache: false
+        smooth: true
+        sourceSize.width: root.textureWidth
+        sourceSize.height: root.textureHeight
+        onStatusChanged: root.maybeFinishSwap()
     }
 
     Image {
-        id: currentImage
+        id: overlayImage
         anchors.fill: parent
-        source: root.shownPath.length > 0 ? "file://" + root.shownPath : ""
+        source: ""
+        opacity: 0
         fillMode: Image.PreserveAspectCrop
         asynchronous: true
-        cache: true
-        opacity: 1
+        cache: false
+        smooth: true
+        sourceSize.width: root.textureWidth
+        sourceSize.height: root.textureHeight
+        onStatusChanged: {
+            root.maybeStartFade()
+            root.maybeFailLoad()
+        }
     }
 
     NumberAnimation {
         id: fadeAnimation
-        target: currentImage
+        target: overlayImage
         property: "opacity"
         from: 0
         to: 1
         duration: 720
         easing.type: Easing.InOutQuad
-        onFinished: {
-            root.fading = false
-            root.previousPath = ""
+        onFinished: root.finishFade()
+    }
+
+    Timer {
+        id: loadTimer
+        interval: 25000
+        onTriggered: {
+            if (root.phase !== "loading" && root.phase !== "fading")
+                return
+            const failed = root.loadingPath
+            loadTimer.stop()
+            fadeAnimation.stop()
+            root.loadingPath = ""
+            overlayImage.source = ""
+            overlayImage.opacity = 0
+            root.phase = "idle"
+            root.requestedPath = Wallpapers.appliedPath
+            Wallpapers.reportDisplayFailed(failed, "Timed out loading " + failed)
         }
     }
 }

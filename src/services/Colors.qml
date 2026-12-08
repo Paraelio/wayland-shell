@@ -16,29 +16,69 @@ QtObject {
                                      ? Config.expandPath(Config.theme.externalPalettePath)
                                      : pywalPath
 
+    // Only a complete, valid palette replaces the previous one. A file that is
+    // momentarily empty or half-written therefore never drops the UI to the
+    // fallback colours.
+    property var _palette: ({})
+    property string _paletteKey: ""
+
+    function resetPalette() {
+        _paletteKey = ""
+        _palette = ({})
+    }
+
+    // External palette writers (pywal, theme scripts) can create the file
+    // after startup, when a watched FileView has nothing to watch yet.
+    function refresh() {
+        root.file.reload()
+    }
+
+    function consume(raw) {
+        if (!raw || raw.trim().length === 0)
+            return
+        let parsed
+        try {
+            parsed = JSON.parse(raw)
+        } catch (e) {
+            return
+        }
+        if (!parsed || typeof parsed !== "object" || Array.isArray(parsed))
+            return
+        if (!parsed.special || typeof parsed.special !== "object")
+            return
+        if (!parsed.colors || typeof parsed.colors !== "object")
+            return
+
+        const key = JSON.stringify(parsed)
+        if (key === _paletteKey)
+            return
+        _paletteKey = key
+        _palette = parsed
+    }
+
     property FileView file: FileView {
         path: root.path
         watchChanges: true
         printErrors: false
-        onFileChanged: reload()
+        onPathChanged: root.resetPalette()
+        onLoaded: root.consume(text())
+        onTextChanged: root.consume(text())
+        // Editors and palette writers often replace the file in several
+        // steps; coalesce the notifications into one reload.
+        onFileChanged: root.reloadTimer.restart()
         onLoadFailed: (error) => {
             if (error !== FileViewError.FileNotFound)
                 console.warn("[Colors] palette load failed", FileViewError.toString(error))
         }
     }
 
-    
-    
-    readonly property var json: {
-        try {
-            return JSON.parse(file.text() || "{}")
-        } catch (e) {
-            return {}
-        }
+    property Timer reloadTimer: Timer {
+        interval: 120
+        onTriggered: root.file.reload()
     }
 
-    readonly property var special: json.special ?? ({})
-    readonly property var colors: json.colors ?? ({})
+    readonly property var special: _palette.special ?? ({})
+    readonly property var colors: _palette.colors ?? ({})
 
     readonly property color background: special.background ?? "#1e1e2e"
     readonly property color foreground: special.foreground ?? "#cdd6f4"

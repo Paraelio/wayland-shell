@@ -1,17 +1,29 @@
 pragma Singleton
 import QtQuick
-import Quickshell
 import Quickshell.Io
 import "../../services"
 
 QtObject {
     id: root
 
+    // --- Collection ---------------------------------------------------------
     property var items: []
     property int currentIndex: 0
     property string currentPath: ""
-    property string appliedPath: ""
     property bool loading: false
+
+    // --- Application --------------------------------------------------------
+    // requestedPath was validated and is waiting for the background surface.
+    // appliedPath is what that surface actually displays.
+    // persistedPath is the last value successfully written to disk.
+    property string requestedPath: ""
+    property string appliedPath: ""
+    property string persistedPath: ""
+    property bool applying: false
+    property bool applyingHook: false
+    property string lastError: ""
+
+    readonly property int count: items.length
 
     readonly property string dir: {
         const configured = Config.expandPath(Config.wallpaper.directory)
@@ -20,119 +32,416 @@ QtObject {
         return Config.paths.picturesDir
     }
 
-    readonly property string statePath: Config.paths.stateDir + "/wallpaper.json"
+    readonly property string statePath: Config.paths.stateDir.length > 0
+                                        ? Config.paths.stateDir + "/wallpaper.json"
+                                        : ""
 
-    // The picker loads images at their display size, so no thumbnail cache is
-    // generated or persisted anymore.
-    readonly property bool thumbsReady: true
-    readonly property bool thumbsGenerating: false
-    readonly property int thumbsTotal: items.length
-    readonly property int thumbsDone: items.length
+    property bool _stateReady: false
+    property bool _listReady: false
+    property bool _restorePending: true
+    property string _restorePath: ""
+    property string _candidatePath: ""
+    property string _validatingPath: ""
+    property string _desiredDoc: ""
+    property string _lastSavedDoc: ""
+    property string _writeDoc: ""
+    property bool _writing: false
+    property int _persistAttempts: 0
+    property bool _persistError: false
+    property bool _hookOnDisplay: false
+    property bool _selectionTouched: false
+    property string _hookPath: ""
+    property bool _refreshQueued: false
+    property string _applyErr: ""
 
-    readonly property int count: items.length
+    Component.onCompleted: {
+        if (statePath.length > 0)
+            initProc.running = true
+        else
+            _stateReady = true
+        refresh()
+    }
 
+    onDirChanged: refresh()
+
+    // --- Selection ----------------------------------------------------------
     function at(index) {
         if (items.length === 0) return ""
         const n = items.length
-        const i = ((index % n) + n) % n
-        return items[i]
+        return items[((index % n) + n) % n]
     }
 
-    function thumbFor(path) {
-        return path
+    function select(index) {
+        _selectionTouched = true
+        if (items.length === 0) {
+            currentIndex = 0
+            currentPath = ""
+            return
+        }
+        const n = items.length
+        currentIndex = ((index % n) + n) % n
+        currentPath = items[currentIndex]
     }
 
     function next() {
-        if (items.length === 0) return
-        currentIndex = (currentIndex + 1) % items.length
-        currentPath = items[currentIndex]
+        if (items.length > 0)
+            select(currentIndex + 1)
     }
 
     function prev() {
-        if (items.length === 0) return
-        currentIndex = (currentIndex - 1 + items.length) % items.length
-        currentPath = items[currentIndex]
-    }
-
-    function applyCurrent() {
-        if (!currentPath) return
-        appliedPath = currentPath
-        persist()
-        if (Config.wallpaper.applyCommand.length > 0) {
-            // The user owns this command; the path is passed as a positional
-            // argument instead of being interpolated into the command string.
-            applyProc.command = ["sh", "-c",
-                Config.wallpaper.applyCommand + " \"$1\"",
-                "quickmuse-wallpaper", currentPath]
-            applyProc.running = true
-        }
-    }
-
-    function persist() {
-        if (stateFile.path.length > 0)
-            stateFile.setText(JSON.stringify({ "path": appliedPath }))
+        if (items.length > 0)
+            select(currentIndex - 1)
     }
 
     function prepare() {
         refresh()
     }
 
+    // --- Apply --------------------------------------------------------------
+    function applyCurrent() {
+        if (currentPath.length === 0)
+            return
+        requestApply(currentPath)
+    }
+
+    function requestApply(path) {
+        if (path.length === 0)
+            return
+        _candidatePath = path
+        if (validateProc.running)
+            return
+        startValidation()
+    }
+
+    function startValidation() {
+        if (_candidatePath.length === 0)
+            return
+        _validatingPath = _candidatePath
+        // The path is a positional argument, never part of the script text.
+        validateProc.command = ["sh", "-c",
+            "[ -f \"$1\" ] && [ -r \"$1\" ] && [ -s \"$1\" ]",
+            "quickmuse-validate", _validatingPath]
+        validateProc.running = true
+    }
+
+    // Called by the background surface once an image is actually on screen.
+    function markDisplayed(path) {
+        if (path.length === 0)
+            return
+        if (path !== requestedPath && path !== appliedPath)
+            return
+
+        displayTimer.stop()
+        requestedPath = path
+        appliedPath = path
+        applying = false
+        persist()
+        syncSelection()
+
+        if (_hookOnDisplay) {
+            _hookOnDisplay = false
+            scheduleHook(path)
+        }
+    }
+
+    // Called by the background surface when an image cannot be decoded.
+    function reportDisplayFailed(path, message) {
+        if (path !== requestedPath)
+            return
+        displayTimer.stop()
+        applying = false
+        _hookOnDisplay = false
+        lastError = message && message.length > 0
+                    ? message
+                    : "Could not display " + path
+        requestedPath = appliedPath
+    }
+
+    // --- Persistence --------------------------------------------------------
+    function consumeState(raw) {
+        let path = ""
+        try {
+            const data = JSON.parse(raw || "{}")
+            if (data && typeof data.path === "string")
+                path = data.path
+        } catch (e) {
+            path = ""
+        }
+        _restorePath = path
+        persistedPath = path
+        _lastSavedDoc = path.length > 0 ? JSON.stringify({ "path": path }) : ""
+        _stateReady = true
+        pumpPersist()
+        reconcile()
+    }
+
+    function persist() {
+        _desiredDoc = JSON.stringify({ "path": appliedPath })
+        pumpPersist()
+    }
+
+    function pumpPersist() {
+        if (!_stateReady || stateFile.path.length === 0 || _writing)
+            return
+        if (_desiredDoc === _lastSavedDoc) {
+            persistedPath = appliedPath
+            return
+        }
+        _writing = true
+        _writeDoc = _desiredDoc
+        stateFile.setText(_writeDoc)
+    }
+
+    // --- Collection loading -------------------------------------------------
     function refresh() {
-        if (listProc.running) return
         if (dir.length === 0) {
             items = []
+            loading = false
+            _listReady = true
+            reconcile()
+            return
+        }
+        if (listProc.running) {
+            _refreshQueued = true
             return
         }
         loading = true
         listProc.running = true
     }
 
+    function acceptListing(text) {
+        const lines = text.split("\n").filter(line => line.length > 0).sort()
+        items = lines
+        loading = false
+        _listReady = true
+        reconcile()
+    }
+
+    function reconcile() {
+        if (!_stateReady || !_listReady)
+            return
+
+        if (_restorePending) {
+            _restorePending = false
+            if (_restorePath.length > 0) {
+                const idx = items.indexOf(_restorePath)
+                if (idx >= 0) {
+                    currentIndex = idx
+                    currentPath = _restorePath
+                }
+                requestedPath = _restorePath
+                applying = requestedPath !== appliedPath
+                if (applying)
+                    displayTimer.start()
+            }
+        }
+        syncSelection()
+    }
+
+    function syncSelection() {
+        if (items.length === 0) {
+            currentIndex = 0
+            currentPath = ""
+            return
+        }
+        let idx = -1
+        if (!_selectionTouched && appliedPath.length > 0)
+            idx = items.indexOf(appliedPath)
+        if (idx < 0 && currentPath.length > 0)
+            idx = items.indexOf(currentPath)
+        if (idx < 0)
+            idx = Math.min(Math.max(currentIndex, 0), items.length - 1)
+        currentIndex = idx
+        currentPath = items[idx]
+    }
+
+    // --- External apply command --------------------------------------------
+    function scheduleHook(path) {
+        if (Config.wallpaper.applyCommand.length === 0)
+            return
+        _hookPath = path
+        hookDebounce.restart()
+    }
+
+    function launchHook() {
+        if (_hookPath.length === 0 || applyProc.running)
+            return
+
+        const path = _hookPath
+        _hookPath = ""
+        _applyErr = ""
+        // The path is a positional argument, never interpolated into the
+        // user-owned command string. The trap lets the timeout stop the
+        // command's child instead of leaving an orphan behind.
+        const script = "set -m; child=; "
+                     + "trap 'kill -- -\"$child\" 2>/dev/null' TERM INT; "
+                     + Config.wallpaper.applyCommand
+                     + " \"$1\" & child=$!; wait \"$child\""
+        applyProc.command = ["sh", "-c", script, "quickmuse-wallpaper", path]
+        applyingHook = true
+        applyProc.running = true
+        hookTimeout.restart()
+    }
+
+    // --- Processes and timers ----------------------------------------------
     property Process initProc: Process {
-        running: true
-        command: ["mkdir", "-p", Config.paths.stateDir]
+        running: false
+        command: ["sh", "-c",
+            "mkdir -p -- \"$1\" && if [ ! -s \"$2\" ]; then printf '{}' > \"$2\"; fi",
+            "quickmuse-state", Config.paths.stateDir, root.statePath]
         onExited: (code) => {
-            if (code === 0)
-                stateFile.path = root.statePath
+            if (code !== 0) {
+                console.warn("[Wallpapers] failed to prepare state at", root.statePath)
+                root._stateReady = true
+                root.pumpPersist()
+                root.reconcile()
+                return
+            }
+            root.stateFile.path = root.statePath
         }
     }
 
     property FileView stateFile: FileView {
         path: ""
+        atomicWrites: true
         printErrors: false
-        onLoaded: {
+
+        onLoaded: root.consumeState(text())
+        onLoadFailed: (error) => {
+            if (error !== FileViewError.FileNotFound)
+                console.warn("[Wallpapers] failed to load", root.statePath,
+                             FileViewError.toString(error))
+            root._stateReady = true
+            root.pumpPersist()
+            root.reconcile()
+        }
+        onSaved: {
+            root._writing = false
+            root._lastSavedDoc = root._writeDoc
             try {
-                const data = JSON.parse(text() || "{}")
-                root.appliedPath = data.path || ""
+                root.persistedPath = JSON.parse(root._writeDoc).path || ""
             } catch (e) {
-                root.appliedPath = ""
+                root.persistedPath = root.appliedPath
+            }
+            root._persistAttempts = 0
+            if (root._persistError) {
+                root._persistError = false
+                root.lastError = ""
+            }
+            root.pumpPersist()
+        }
+        onSaveFailed: (error) => {
+            root._writing = false
+            root._persistError = true
+            root.lastError = "Could not persist the wallpaper state"
+            console.warn("[Wallpapers] failed to save", root.statePath,
+                         FileViewError.toString(error))
+            if (root._persistAttempts < 3) {
+                root._persistAttempts++
+                root.persistRetry.restart()
             }
         }
     }
 
     property Process listProc: Process {
         running: false
-        command: dir.length > 0
+        command: root.dir.length > 0
                  ? ["find", root.dir, "-maxdepth", "1", "-type", "f", "(",
                     "-iname", "*.jpg", "-o", "-iname", "*.jpeg", "-o",
                     "-iname", "*.png", "-o", "-iname", "*.webp", "-o",
                     "-iname", "*.bmp", ")"]
                  : []
         stdout: StdioCollector {
-            onStreamFinished: {
-                const lines = text.split("\n").filter(l => l.length > 0).sort()
-                root.items = lines
-                if (root.appliedPath) {
-                    const idx = lines.indexOf(root.appliedPath)
-                    if (idx >= 0) root.currentIndex = idx
-                }
-                root.currentPath = root.at(root.currentIndex)
-                root.loading = false
+            onStreamFinished: root.acceptListing(text)
+        }
+        onExited: (code) => {
+            root.loading = false
+            if (root._refreshQueued) {
+                root._refreshQueued = false
+                root.refresh()
             }
         }
-        onExited: root.loading = false
+    }
+
+    property Process validateProc: Process {
+        running: false
+        onExited: (code) => {
+            const validated = root._validatingPath
+            if (root._candidatePath !== validated) {
+                root.startValidation()
+                return
+            }
+            if (code !== 0) {
+                root.lastError = "Wallpaper is not a readable file: " + validated
+                return
+            }
+            root.lastError = ""
+            if (validated === root.appliedPath) {
+                root.scheduleHook(validated)
+                return
+            }
+            root.requestedPath = validated
+            root.applying = true
+            root._hookOnDisplay = true
+            root.displayTimer.restart()
+        }
     }
 
     property Process applyProc: Process {
         running: false
+        stderr: SplitParser {
+            onRead: (line) => {
+                root._applyErr = (root._applyErr + line + "\n").slice(-2000)
+            }
+        }
+        onExited: (code, status) => {
+            root.hookTimeout.stop()
+            root.hookKill.stop()
+            root.applyingHook = false
+            const err = root._applyErr.trim()
+            if (code !== 0) {
+                root.lastError = "applyCommand failed (" + code + ")"
+                                + (err.length > 0 ? ": " + err : "")
+                console.warn("[Wallpapers]", root.lastError)
+            } else if (err.length > 0) {
+                console.warn("[Wallpapers] applyCommand:", err)
+            }
+            if (code === 0)
+                Colors.refresh()
+            root._applyErr = ""
+            if (root._hookPath.length > 0)
+                root.launchHook()
+        }
+    }
+
+    property Timer displayTimer: Timer {
+        interval: 45000
+        onTriggered: root.reportDisplayFailed(root.requestedPath,
+                                              "Timed out loading " + root.requestedPath)
+    }
+
+    property Timer hookDebounce: Timer {
+        interval: 250
+        onTriggered: root.launchHook()
+    }
+
+    property Timer hookTimeout: Timer {
+        interval: 15000
+        onTriggered: {
+            root.lastError = "applyCommand timed out"
+            console.warn("[Wallpapers]", root.lastError)
+            root.applyProc.signal(15)
+            root.hookKill.restart()
+        }
+    }
+
+    property Timer hookKill: Timer {
+        interval: 2000
+        onTriggered: root.applyProc.signal(9)
+    }
+
+    property Timer persistRetry: Timer {
+        interval: 500
+        onTriggered: root.pumpPersist()
     }
 }

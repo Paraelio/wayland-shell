@@ -6,6 +6,9 @@ Item {
     id: root
 
     property string filePath: ""
+    // Slots outside the immediate neighbourhood keep their card but do not
+    // decode an image, so the picker never holds more than three previews.
+    property bool previewEnabled: true
     property real cornerRadius: 4
     property int shadowOffset: 8
     property real cardOpacity: 1.0
@@ -15,14 +18,18 @@ Item {
 
     signal clicked()
 
-    readonly property string imageSource: {
-        if (!filePath) return ""
-        const thumb = Wallpapers.thumbFor(filePath)
-        return thumb ? "file://" + thumb : "file://" + filePath
-    }
+    readonly property string imageSource: root.filePath.length > 0 && root.previewEnabled
+                                           ? "file://" + root.filePath
+                                           : ""
 
     property string _lastGood: ""
+
     opacity: cardOpacity
+
+    onImageSourceChanged: {
+        if (imageSource.length === 0)
+            _lastGood = ""
+    }
 
     Item {
         anchors.fill: parent
@@ -64,10 +71,12 @@ Item {
 
             Image {
                 anchors.fill: parent
-                source: root._lastGood ? "file://" + root._lastGood : ""
+                source: root.previewEnabled && root._lastGood.length > 0
+                        ? "file://" + root._lastGood
+                        : ""
                 fillMode: Image.PreserveAspectCrop
                 asynchronous: true
-                cache: true
+                cache: false
                 sourceSize.width: root.thumbWidth
                 sourceSize.height: root.thumbHeight
             }
@@ -78,7 +87,7 @@ Item {
                 source: root.imageSource
                 fillMode: Image.PreserveAspectCrop
                 asynchronous: true
-                cache: true
+                cache: false
                 sourceSize.width: root.thumbWidth
                 sourceSize.height: root.thumbHeight
                 opacity: status === Image.Ready ? 1 : 0
@@ -88,10 +97,12 @@ Item {
                 }
 
                 onStatusChanged: {
-                    if (status === Image.Ready && source === root.imageSource) {
-                        const p = Wallpapers.thumbFor(root.filePath)
-                        root._lastGood = p ? p : root.filePath
-                    }
+                    if (String(source) !== root.imageSource)
+                        return
+                    if (status === Image.Ready)
+                        root._lastGood = root.filePath
+                    else if (status === Image.Error)
+                        root._lastGood = ""
                 }
             }
         }
