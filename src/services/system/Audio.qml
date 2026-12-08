@@ -12,11 +12,18 @@ QtObject {
 
     readonly property var nodes: Pipewire.nodes ? Pipewire.nodes.values : []
 
+    // PwNodeAudio properties are only valid for objects bound by a tracker.
+    readonly property var trackedNodes:
+        nodes.filter(n => n && (n.isSink || n.isStream))
+    property PwObjectTracker tracker: PwObjectTracker {
+        objects: root.trackedNodes
+    }
+
     readonly property var sinks: {
         const out = []
         for (let i = 0; i < nodes.length; i++) {
             const n = nodes[i]
-            if (!n || !n.isSink || !n.audio)
+            if (!n || !n.isSink || n.isStream || !n.audio)
                 continue
             out.push({
                 index: n.id,
@@ -36,7 +43,7 @@ QtObject {
         const out = []
         for (let i = 0; i < nodes.length; i++) {
             const n = nodes[i]
-            if (!n || !n.isStream || !n.audio)
+            if (!n || !n.isStream || !n.isSink || !n.audio)
                 continue
             const props = n.properties || {}
             const name = props["application.name"]
