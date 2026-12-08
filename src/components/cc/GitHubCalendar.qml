@@ -9,10 +9,11 @@ Item {
     readonly property var recentDays: GitHubService && GitHubService.days ? GitHubService.days.slice(-120) : []
     
     // Número de colunas (semanas)
-    readonly property int numWeeks: Math.ceil(root.recentDays.length / 7)
+    readonly property int numWeeks: Math.max(1, Math.ceil(root.recentDays.length / 7))
 
     // MÁGICA AQUI: Calcula o tamanho do quadrado para preencher a largura total fornecida
-    readonly property int cellSize: Math.floor((width - (numWeeks - 1) * spacing) / numWeeks)
+    readonly property int cellSize:
+        Math.max(1, Math.floor((width - (numWeeks - 1) * spacing) / numWeeks))
 
     implicitWidth: numWeeks * cellSize + (numWeeks - 1) * spacing
     implicitHeight: 7 * cellSize + 6 * spacing
