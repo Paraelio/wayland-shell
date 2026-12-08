@@ -70,10 +70,11 @@ No file in `~/.config/cava` is required. Both configs produce raw ASCII frames w
 `src/services/system/Wallpapers.qml` and `src/components/background/WallpaperWindow.qml`:
 
 - List images from `wallpaper.directory`, defaulting to `$XDG_PICTURES_DIR/Wallpapers`.
-- Show the selected image on a background layer-shell surface.
-- Persist the applied wallpaper in `$XDG_STATE_HOME/quickmuse/wallpaper.json`.
-- Optionally delegate application to `wallpaper.applyCommand`, which receives the path as `$1`.
-- Thumbnails are rendered by Qt at display size; no thumbnail cache is generated.
+- Show the selected image on a background layer-shell surface. The crossfade starts only after the next image is ready, and a failed image leaves the previous wallpaper in place.
+- Persist the applied wallpaper in `$XDG_STATE_HOME/quickmuse/wallpaper.json`; the persisted value always matches the wallpaper that was actually displayed.
+- Optionally delegate application to `wallpaper.applyCommand`, which receives the path as `$1`. It runs asynchronously, one invocation at a time, with pending requests collapsed to the latest wallpaper and a 15 s timeout.
+- The picker keeps a fixed set of five cards and loads only the selected preview and its immediate neighbours; no thumbnail cache is generated.
+- A valid external palette is preserved when the palette file is temporarily empty or malformed, and `Colors` is refreshed after a successful `applyCommand`, so pywal updates appear without restarting.
 
 ## Capture
 
