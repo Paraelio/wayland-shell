@@ -9,7 +9,7 @@ with a warning, and the file is never created automatically.
 {
   "version": 1,
   "theme": { "fontScale": 1.25, "barScale": 1.25, "externalPalettePath": "" },
-  "modules": { "apiHub": false, "cava": "auto", "clipboard": "auto", "capture": "auto" },
+  "modules": { "apiHub": true, "cava": "auto", "clipboard": "auto", "capture": "auto" },
   "launcher": { "shellHistory": true, "maxHistory": 200 },
   "wallpaper": { "directory": "", "applyCommand": "" },
   "capture": { "screenshotDirectory": "", "videoDirectory": "" }
