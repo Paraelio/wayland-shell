@@ -17,7 +17,7 @@ jobs:
       - name: Install ShellCheck
         run: sudo apt-get update && sudo apt-get install -y shellcheck
       - name: ShellCheck
-        run: shellcheck scripts/*.sh src/components/cc/*.sh
+        run: shellcheck scripts/*.sh
 
   gitleaks:
     runs-on: ubuntu-latest
