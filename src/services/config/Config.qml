@@ -23,8 +23,15 @@ QtObject {
     property FileView file: FileView {
         path: root.configPath
         watchChanges: true
+        // A missing config file is the normal first-run state.
+        printErrors: false
         onFileChanged: reload()
         onTextChanged: Qt.callLater(root.reportErrors)
+        onLoadFailed: (error) => {
+            if (error !== FileViewError.FileNotFound)
+                console.warn("[Config] failed to read", root.configPath,
+                             FileViewError.toString(error))
+        }
     }
 
     readonly property var parsed: {
