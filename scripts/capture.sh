@@ -12,9 +12,8 @@ if [ -n "$geom" ]; then
 
     # grim accepts the raw format (966,160 618x826)
     tmpfile="$runtime_dir/capture_$(date +%s%N).png"
-    grim -g "$geom" -t png "$tmpfile"
 
-    if [ $? -eq 0 ]; then
+    if grim -g "$geom" -t png "$tmpfile"; then
         # wf-recorder requires (618x826+966+160); sed converts the format.
         formatted_geom=$(printf '%s' "$geom" | sed -E 's/([0-9]+),([0-9]+) ([0-9]+)x([0-9]+)/\3x\4+\1+\2/')
         printf '%s\n' "$formatted_geom" > "$runtime_dir/geometry"
