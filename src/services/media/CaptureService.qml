@@ -2,6 +2,7 @@ pragma Singleton
 import QtQuick
 import Quickshell
 import Quickshell.Io
+import Quickshell.Services.Pipewire
 import "../../services"
 
 QtObject {
@@ -21,8 +22,10 @@ QtObject {
     property string recordPath: ""
     property int recordTime: 0
 
-    property string defaultMic: ""
-    property string defaultMonitor: ""
+    readonly property string defaultMic:
+        Pipewire.defaultAudioSource ? Pipewire.defaultAudioSource.name : ""
+    readonly property string defaultMonitor:
+        Pipewire.defaultAudioSink ? Pipewire.defaultAudioSink.name + ".monitor" : ""
 
     readonly property string runtimeDir: Config.paths.runtimeDir
     readonly property string imagePathFile: runtimeDir + "/image_path"
@@ -39,26 +42,7 @@ QtObject {
     }
 
     Component.onCompleted: {
-        fetchAudioDevices()
         ensureOutputDirs()
-    }
-
-    function fetchAudioDevices() {
-        audioProc.running = true
-    }
-
-    property Process audioProc: Process {
-        running: false
-        command: ["sh", "-c", "echo $(pactl get-default-source) && echo $(pactl get-default-sink).monitor"]
-        stdout: StdioCollector {
-            onStreamFinished: {
-                const lines = text.trim().split("\n")
-                if (lines.length >= 2) {
-                    root.defaultMic = lines[0]
-                    root.defaultMonitor = lines[1]
-                }
-            }
-        }
     }
 
     property Process pathReader: Process {
@@ -105,15 +89,7 @@ QtObject {
         const dest = Config.paths.picturesDir + "/quickmuse-" + dateStr + ".png"
         
         Quickshell.execDetached(["cp", root.tempImagePath, dest])
-        
-        Quickshell.execDetached([
-            "notify-send", 
-            "-a", "Capture", 
-            "-i", root.tempImagePath, 
-            "Screenshot Saved", 
-            "Saved to " + dest
-        ])
-        
+        Notifs.notify("Screenshot Saved", "Saved to " + dest, "camera-photo")
         root.popupOpen = false
     }
 
@@ -161,13 +137,11 @@ QtObject {
         command: ["sh", "-c", "test -s \"" + root.recordPath + "\""]
         onExited: (code) => {
             const ok = code === 0
-            Quickshell.execDetached([
-                "notify-send", "-a", "Capture",
-                "-i", ok ? "media-record" : "dialog-error",
+            Notifs.notify(
                 ok ? "Recording Saved" : "Recording Failed",
                 ok ? "Saved to " + root.recordPath
-                : "File not written — see Quickshell logs"
-            ])
+                   : "File not written — see Quickshell logs",
+                ok ? "media-record" : "dialog-error")
         }
     }
 
