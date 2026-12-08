@@ -6,9 +6,6 @@ Item {
     id: root
 
     property string filePath: ""
-    // Slots outside the immediate neighbourhood keep their card but do not
-    // decode an image, so the picker never holds more than three previews.
-    property bool previewEnabled: true
     property real cornerRadius: 4
     property int shadowOffset: 8
     property real cardOpacity: 1.0
@@ -18,7 +15,7 @@ Item {
 
     signal clicked()
 
-    readonly property string imageSource: root.filePath.length > 0 && root.previewEnabled
+    readonly property string imageSource: root.filePath.length > 0
                                            ? "file://" + root.filePath
                                            : ""
 
@@ -26,6 +23,9 @@ Item {
 
     opacity: cardOpacity
 
+    // Keep the previous frame visible while the new item decodes. A recycled
+    // slot is only ever at the edge of the carousel, so it never replaces the
+    // focused wallpaper. Clear it only when the slot is unloaded.
     onImageSourceChanged: {
         if (imageSource.length === 0)
             _lastGood = ""
@@ -67,13 +67,11 @@ Item {
         ClippingRectangle {
             anchors.fill: parent
             radius: root.cornerRadius
-            color: Theme.mantle
+            color: root._lastGood.length > 0 ? Theme.mantle : "transparent"
 
             Image {
                 anchors.fill: parent
-                source: root.previewEnabled && root._lastGood.length > 0
-                        ? "file://" + root._lastGood
-                        : ""
+                source: root._lastGood.length > 0 ? "file://" + root._lastGood : ""
                 fillMode: Image.PreserveAspectCrop
                 asynchronous: true
                 cache: false

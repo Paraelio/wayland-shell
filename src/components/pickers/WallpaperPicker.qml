@@ -5,6 +5,7 @@ import Quickshell.Wayland
 import Quickshell.Widgets
 import QtQuick.Effects
 import "../../services"
+import "../../lib/carousel.js" as CarouselLib
 import "."
 
 PanelWindow {
@@ -24,10 +25,19 @@ PanelWindow {
 
     visible: opened
 
-    readonly property int maxCards: 5
-    readonly property int cardCount: Math.min(maxCards, Math.max(1, Wallpapers.count))
-    readonly property int centerSlot: Math.floor(cardCount / 2)
-    readonly property bool canSlide: Wallpapers.count >= maxCards
+    // Five visible cards plus one preload buffer on each side. The buffers sit
+    // at ±3, where opacity is zero, so an entering card is already decoded
+    // before it becomes visible.
+    readonly property int maxSlots: 7
+    // Seven slots give one invisible preload buffer per side. Five items are
+    // kept on a five-slot rail so the buffers cannot duplicate a visible card.
+    readonly property int slotCount: Wallpapers.count === 5
+                                     ? 5
+                                     : (Wallpapers.count >= 6
+                                        ? maxSlots
+                                        : Math.max(1, Wallpapers.count))
+    readonly property int centerSlot: Math.floor(slotCount / 2)
+    readonly property bool canSlide: Wallpapers.count >= 5
 
     readonly property real cardHeight: height * 0.25
     readonly property real cardWidth: cardHeight * 16 / 9
@@ -36,17 +46,31 @@ PanelWindow {
     readonly property real centerX: width / 2
     readonly property real centerY: height / 2
 
-    readonly property string currentFile: Wallpapers.at(Wallpapers.currentIndex)
+    readonly property int displayIndex: {
+        const n = Wallpapers.count
+        if (n === 0) return 0
+        const i = Math.round(carouselPosition)
+        return ((i % n) + n) % n
+    }
+    readonly property string currentFile: Wallpapers.at(displayIndex)
 
-    // Fractional offset used to animate the rail while the five card objects
-    // themselves stay in place. Content is updated when the animation ends.
-    property real slideOffset: 0
-    property int slideDirection: 0
+    // A rolling window of absolute item indices. Moving one step recycles the
+    // slot that left the window to the opposite side; the other four keep their
+    // identity and only move.
+    property var carouselItems: []
+    property real carouselPosition: 0
+    property real carouselTarget: 0
+    property bool carouselSliding: false
     property int queuedDirection: 0
-    property bool sliding: false
 
-    function effectivePosition(slot) {
-        return (slot - centerSlot) + slideOffset / slotStep
+    function itemForSlot(slot) {
+        if (slot < 0 || slot >= carouselItems.length)
+            return Wallpapers.currentIndex
+        return carouselItems[slot]
+    }
+
+    function relativeForSlot(slot) {
+        return CarouselLib.relative(itemForSlot(slot), carouselPosition)
     }
 
     function opacityFor(position) {
@@ -62,49 +86,87 @@ PanelWindow {
         return 0.94 - 0.06 * Math.min(distance - 1, 1)
     }
 
-    function navigate(direction) {
+    function rebuildWindow() {
+        if (Wallpapers.count === 0) {
+            carouselItems = []
+            return
+        }
+        carouselItems = CarouselLib.initialWindow(
+            Math.round(carouselTarget), slotCount, centerSlot)
+    }
+
+    function resetCarousel() {
+        slideAnimation.stop()
+        carouselSliding = false
+        queuedDirection = 0
+        carouselPosition = Wallpapers.currentIndex
+        carouselTarget = carouselPosition
+        rebuildWindow()
+    }
+
+    function syncFromService() {
+        if (carouselSliding)
+            return
+        if (carouselItems.length !== slotCount
+                || Math.round(carouselPosition) !== Wallpapers.currentIndex)
+            resetCarousel()
+    }
+
+    function step(direction) {
         if (Wallpapers.count <= 1)
             return
         if (!canSlide) {
             if (direction > 0) Wallpapers.next()
             else Wallpapers.prev()
+            resetCarousel()
             return
         }
-        if (sliding) {
+        if (carouselSliding) {
             queuedDirection = direction
             return
         }
-        slideDirection = direction
-        sliding = true
-        slideAnimation.from = 0
-        slideAnimation.to = -direction * slotStep
+        startStep(direction)
+    }
+
+    function startStep(direction) {
+        carouselSliding = true
+        carouselTarget = carouselPosition + direction
+        carouselItems = CarouselLib.normalizeWindow(
+            carouselItems, carouselTarget, centerSlot, Wallpapers.count)
+        slideAnimation.stop()
+        slideAnimation.from = carouselPosition
+        slideAnimation.to = carouselTarget
         slideAnimation.restart()
     }
 
-    function commitSlide() {
-        const direction = slideDirection
-        slideOffset = 0
-        sliding = false
-        slideDirection = 0
-        if (direction > 0) Wallpapers.next()
-        else Wallpapers.prev()
+    function finishStep() {
+        carouselPosition = carouselTarget
+        carouselSliding = false
+        Wallpapers.select(Math.round(carouselPosition))
 
         if (queuedDirection !== 0) {
-            const nextDirection = queuedDirection
+            const direction = queuedDirection
             queuedDirection = 0
-            Qt.callLater(() => root.navigate(nextDirection))
+            Qt.callLater(() => root.startStep(direction))
         }
+    }
+
+    Component.onCompleted: resetCarousel()
+
+    Connections {
+        target: Wallpapers
+        function onCurrentIndexChanged() { root.syncFromService() }
+        function onCountChanged() { root.resetCarousel() }
     }
 
     onOpenedChanged: {
         if (opened) {
             Wallpapers.prepare()
+            resetCarousel()
             contentRoot.forceActiveFocus()
         } else {
             slideAnimation.stop()
-            sliding = false
-            slideOffset = 0
-            slideDirection = 0
+            carouselSliding = false
             queuedDirection = 0
         }
     }
@@ -120,8 +182,8 @@ PanelWindow {
         focus: root.opened
 
         Keys.onEscapePressed: (event) => { root.closeRequested(); event.accepted = true }
-        Keys.onLeftPressed:   (event) => { root.navigate(-1); event.accepted = true }
-        Keys.onRightPressed:  (event) => { root.navigate(1); event.accepted = true }
+        Keys.onLeftPressed:   (event) => { root.step(-1); event.accepted = true }
+        Keys.onRightPressed:  (event) => { root.step(1); event.accepted = true }
         Keys.onReturnPressed: (event) => { root.applyCurrent(); event.accepted = true }
         Keys.onEnterPressed:  (event) => { root.applyCurrent(); event.accepted = true }
 
@@ -132,14 +194,13 @@ PanelWindow {
         }
 
         Repeater {
-            model: root.cardCount
+            model: root.slotCount
 
             WallpaperCard {
-                id: card
                 required property int index
 
-                readonly property int slot: index - root.centerSlot
-                readonly property real position: root.effectivePosition(index)
+                readonly property int slotOffset: index - root.centerSlot
+                readonly property real position: root.relativeForSlot(index)
 
                 x: root.centerX + position * root.slotStep - root.cardWidth / 2
                 y: root.centerY - root.cardHeight / 2
@@ -148,15 +209,15 @@ PanelWindow {
                 height: root.cardHeight
 
                 filePath: root.opened
-                          ? Wallpapers.at(Wallpapers.currentIndex + slot)
+                          ? Wallpapers.at(root.itemForSlot(index))
                           : ""
-                previewEnabled: Math.abs(position) <= 1.5
-                                || (root.sliding && Math.abs(position) <= 2.5)
 
                 visible: root.opened && Wallpapers.count > 0
-                         && Math.abs(position) < 3
-                enabled: !root.sliding && Math.abs(slot) <= 2
+                enabled: !root.carouselSliding && Math.abs(slotOffset) <= 2
 
+                // Stack by proximity to the centre instead of delegate order,
+                // so both directions overlap the same way.
+                z: -Math.abs(position)
                 cardOpacity: root.opacityFor(position)
                 scale: root.scaleFor(position)
 
@@ -165,8 +226,8 @@ PanelWindow {
                 shadowOffset: 8
 
                 onClicked: {
-                    if (slot === 0) root.applyCurrent()
-                    else root.navigate(slot < 0 ? -1 : 1)
+                    if (slotOffset === 0) root.applyCurrent()
+                    else root.step(slotOffset < 0 ? -1 : 1)
                 }
             }
         }
@@ -208,7 +269,7 @@ PanelWindow {
 
                 Text {
                     text: Wallpapers.count > 0
-                          ? (Wallpapers.currentIndex + 1) + " / " + Wallpapers.count
+                          ? (root.displayIndex + 1) + " / " + Wallpapers.count
                           : "—"
                     color: Qt.rgba(1, 1, 1, 0.75)
                     style: Text.Outline
@@ -224,9 +285,9 @@ PanelWindow {
     NumberAnimation {
         id: slideAnimation
         target: root
-        property: "slideOffset"
+        property: "carouselPosition"
         duration: 320
         easing.type: Easing.OutCubic
-        onFinished: root.commitSlide()
+        onFinished: root.finishStep()
     }
 }
