@@ -32,9 +32,11 @@ QtObject {
     
     
     
-    readonly property string currentLine: {
-        tick
+    // `tick` is an argument so this binding re-evaluates when the service
+    // bumps it, without an effect-less expression statement.
+    readonly property string currentLine: root.lineAt(tick)
 
+    function lineAt(_tick): string {
         if (!player || !lines || lines.length === 0)
             return ""
 
