@@ -32,6 +32,14 @@ quickshell -c muse ipc call overlay status
 quickshell -c muse ipc call launcher toggle
 ```
 
+## Known runtime warnings
+
+Some warnings originate in Qt or in the environment rather than in the configuration:
+
+- `qt.qpa.wayland.textinput: ... Trying to disable ... but ... is focused` is emitted by the Qt Wayland text-input plugin when a layer-shell surface loses or releases keyboard focus. It does not mean that QML state was lost.
+- `qt.qpa.services: Failed to register with host portal ... Connection already associated with an application ID` appears when another process using the same portal application ID is already registered. Running a single Quickshell instance avoids it.
+- `quickshell.service.notifications: Could not register notification server at org.freedesktop.Notifications` means another notification daemon or Quickshell instance already owns the D-Bus name. Stop the other daemon or keep using the existing instance.
+
 ## Adding a service
 
 1. Create the QML file under `src/services/system`, `src/services/media`, or `src/services/apis`.
