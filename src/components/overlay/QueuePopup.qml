@@ -10,7 +10,7 @@ Rectangle {
     property color accent: "#ffffff"
     property bool opened: false
 
-    property string ytmBin: "/home/reinhack/Projects/ytm-player/.venv/bin/ytm"
+    property string ytmBin: Quickshell.env("HOME") + "/Projects/ytm-player/.venv/bin/ytm"
 
     property var queueItems: []
     property int currentIndex: -1
