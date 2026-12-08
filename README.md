@@ -2,12 +2,12 @@
 
 **A Quickshell desktop shell for Hyprland** — a top bar, control center, launcher, notification center, pickers, OSD, and a full-screen now-playing overlay, built as one cohesive QML interface.
 
-QuickMuse turns a Hyprland session into a complete desktop: media controls and system status in the bar, a keyboard-driven launcher and control center, native-feeling panels for Wi-Fi, Bluetooth, clipboard and wallpapers, and an immersive MPRIS overlay with cover art, a radial CAVA visualizer, synced lyrics and a queue browser.
+QuickMuse turns a Hyprland session into a complete desktop: media controls and system status in the bar, a keyboard-driven launcher and control center, native-feeling panels for Wi-Fi, Bluetooth, clipboard and wallpapers, and an immersive MPRIS overlay with cover art, a radial CAVA visualizer and synced lyrics.
 
 ## Highlights
 
 - **Top bar** with Hyprland workspaces, clock, MPRIS music widget, mini CAVA, volume, CPU, RAM, network, battery, Bluetooth, notification and power controls.
-- **Now-playing overlay** with a blurred cover backdrop, circular cover, 64-bar radial visualizer, LRCLIB lyrics, adaptive palette, keyboard controls and a ytm-player queue.
+- **Now-playing overlay** with a blurred cover backdrop, circular cover, 64-bar radial visualizer, LRCLIB lyrics, adaptive palette and keyboard controls.
 - **Control center** for audio, brightness, Wi-Fi, Bluetooth, DND, idle inhibition, per-app volume, RAM/disk rings, GitHub activity and lock/power actions.
 - **Launcher** for applications, files, calculator expressions and shell commands with history.
 - **Notification daemon** with toast popups, history, Do Not Disturb and optional sound.
@@ -16,7 +16,7 @@ QuickMuse turns a Hyprland session into a complete desktop: media controls and s
 
 ## Quick start
 
-Requirements: Quickshell 0.3.2+, Qt 6, Hyprland, PipeWire, `cava`, ImageMagick and pywal. Individual surfaces also use NetworkManager, BlueZ, UPower, `cliphist`, `waypaper`, `kalker`, `grim`/`slurp`/`wf-recorder` and ytm-player.
+Requirements: Quickshell 0.3.2+, Qt 6, Hyprland and PipeWire. NetworkManager, BlueZ and UPower enable the corresponding system features; `cava`, ImageMagick, `cliphist`/`wl-clipboard`, `grim`/`slurp`/`wf-recorder`, `brightnessctl` and a screen locker are optional and degrade their own feature only.
 
 ```bash
 git clone <repository-url> ~/.config/quickshell/muse
@@ -62,33 +62,27 @@ Keyboard highlights:
 | Component | Needed for |
 |-----------|------------|
 | Quickshell 0.3.2+, Qt 6 | Runtime |
-| Hyprland | Workspaces, layer-shell placement, shuffle |
+| Hyprland | Workspaces, layer-shell placement |
 | PipeWire | Audio, OSD |
-| `cava` | Bar and overlay visualizers |
-| ImageMagick (`magick`) | Cover palette, wallpaper thumbnails |
-| pywal (`~/.cache/wal/colors.json`) | Color palette (fallbacks exist) |
-| NetworkManager (`nmcli`) | Network status, Wi-Fi picker |
-| BlueZ (`bluetoothctl`) | Bluetooth status and picker |
-| UPower | Battery indicator |
-| `cliphist`, `wl-clipboard` | Clipboard history |
-| `brightnessctl` | Control-center brightness |
-| `waypaper` | Wallpaper application |
-| `kalker` | Launcher calculator |
-| `grim`, `slurp`, `wf-recorder`, `wl-copy` | Screenshots and recording |
-| `hyprlock`, `systemctl`, `loginctl`, `hyprctl` | Lock, suspend, reboot, shutdown |
-| ytm-player | Queue and shuffle integration |
-| FiraCode Nerd Font Propo, Noto Sans, Papirus-Dark | Text, glyphs, icons |
+| NetworkManager | Network status and Wi-Fi picker |
+| BlueZ | Bluetooth status and picker |
+| UPower / power-profiles-daemon | Battery and power profile |
+| `cava` | Optional bar and overlay visualizers |
+| ImageMagick (`magick`) | Optional cover palette extraction |
+| `cliphist`, `wl-clipboard` | Optional clipboard history |
+| `brightnessctl` | Optional control-center brightness |
+| `grim`, `slurp`, `wf-recorder`, `wl-copy` | Optional screenshots and recording |
+| `hyprlock` or `swaylock`, `systemctl`, `loginctl` | Optional lock, suspend, reboot, shutdown |
+| FiraCode Nerd Font Propo, Noto Sans | Recommended text and glyphs |
 
 On Arch Linux, the generic set is:
 
 ```bash
-sudo pacman -S --needed quickshell cava imagemagick \
-  brightnessctl networkmanager bluez bluez-utils upower \
-  cliphist wl-clipboard grim slurp wf-recorder \
-  noto-fonts papirus-icon-theme
+sudo pacman -S --needed quickshell pipewire networkmanager bluez bluez-utils upower \
+  cava imagemagick brightnessctl cliphist wl-clipboard grim slurp wf-recorder noto-fonts
 ```
 
-`waypaper`, `kalker`, `ghostty`, `ytm-player` and `hyprlock` may need separate installation.
+Optional tools may live in the AUR or in separate packages depending on the distribution; the shell starts without them.
 
 ## Documentation
 
@@ -114,11 +108,10 @@ muse/
 
 ## Limitations
 
-- The queue popup requires a ytm-player build with `ytm play-index`.
-- Shuffle depends on ytm-player's TUI key binding and `hyprctl sendshortcut`.
+- Queue browsing and shuffle are disabled unless the active MPRIS player exposes them; no player is required.
 - Lyrics depend on LRCLIB having a synced version of the track.
-- Several integrations use machine-specific paths (ytm-player binary, window class, waybar/hypr scripts, wallpaper directory).
-- Missing external tools fail silently or leave the affected widget empty.
+- Optional tools are detected at runtime; when missing, only their feature is disabled.
+- The wallpaper picker uses the built-in background surface. Set `wallpaper.applyCommand` to delegate to an external daemon if desired.
 - The project targets Hyprland/Wayland; other compositors are not supported.
 
 ## Contributing
@@ -128,10 +121,8 @@ Bug reports and pull requests are welcome. Run `qmllint` on changed QML, format 
 ## Acknowledgments
 
 - [Quickshell](https://quickshell.org) for the QML shell framework
-- [ytm-player](https://github.com/peternaame-boop/ytm-player) for the YouTube Music TUI
 - [LRCLIB](https://lrclib.net) for synced lyrics
 - [cava](https://github.com/karlstav/cava) for the visualizer
-- [pywal](https://github.com/dylanaraps/pywal) for the color palette
 
 ## License
 
