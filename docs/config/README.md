@@ -91,7 +91,7 @@ All fields are optional. Types and defaults below are exactly those in
 | Field | Type | Default | Accepted | Effect |
 |-------|------|---------|----------|--------|
 | `palette` | string | `"default"` | Any string | Validated and exposed as `Config.theme.palette`; not read by the shell in this revision. |
-| `externalPalettePath` | string | `""` | Any string; `~`, `$VAR` and `${VAR}` are expanded | Palette JSON to load. Empty means "use pywal if present, otherwise the shipped palette" (see [Colors and pywal](#colors-and-pywal)). |
+| `externalPalettePath` | string | `""` | Any string; `~`, `$VAR` and `${VAR}` are expanded | Palette JSON to load. Empty means "use the shipped palette" (see [Colors and external palettes](#colors-and-external-palettes)). |
 | `fontFamily` | string | `""` | Any string | Glyph font used by `Theme.nerdFont`; empty falls back to `FiraCode Nerd Font Propo`. |
 | `fontScale` | number | `1.25` | `0.75`–`2.0` | Validated and exposed as `Config.theme.fontScale`. In this revision `Theme.qml` keeps its own `fontScale` property and does not bind it to the config value. |
 | `barScale` | number | `1.25` | `0.75`–`2.0` | Validated and exposed as `Config.theme.barScale`. In this revision `Theme.qml` keeps its own `barScale` property and does not bind it to the config value. |
@@ -199,21 +199,22 @@ visible to expansion even if they exist in the compositor environment.
 No other string field is path-expanded, and no field checks that the path
 exists.
 
-## Colors and pywal
+## Colors and external palettes
 
-pywal is optional. `src/services/Colors.qml` behaves as follows:
+No external palette generator is required. `src/services/Colors.qml` behaves
+as follows:
 
 1. If `theme.externalPalettePath` is non-empty, load that file (after path
    expansion).
-2. Otherwise try `~/.cache/wal/colors.json`.
-3. If the file is missing or invalid, use the shipped fallback palette
+2. If the file is missing or invalid, use the shipped fallback palette
    hardcoded in `Colors.qml`.
 
 Any JSON with pywal's shape works: a `special` object with `background`,
 `foreground` (and optionally `cursor`), and a `colors` object with
 `color0`–`color15`. A document missing any of those values is treated as
 incomplete and ignored, so a half-written file never replaces the last valid
-palette. Setting `externalPalettePath` does not require pywal to be installed.
+palette. Pointing `externalPalettePath` at `~/.cache/wal/colors.json` keeps the
+old pywal behavior without requiring pywal to be installed.
 A palette change is interpolated once in `Theme.qml`; components do not animate
 their own theme colors.
 
