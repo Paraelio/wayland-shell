@@ -111,6 +111,9 @@ Boolean modules accept only `true` or `false`. `clipboard`, `cava` and
 | `media` | boolean | `true` | Validated; not consulted by the current media integration. |
 | `wallpaper` | boolean | `true` | `WallpaperWindow.visible` requires it (together with an applied wallpaper path). |
 | `apiHub` | boolean | `true` | Gates the API hub in `shell.qml`; when false the `apihub` IPC actions do nothing. |
+| `freeGames` | boolean | `false` | Shows the Free Games widget in the API hub and enables its network request. |
+| `arxiv` | boolean | `false` | Shows the arXiv widget in the API hub and enables its network request. |
+| `euler` | boolean | `false` | Shows the Project Euler widget in the API hub and enables its network request. |
 | `clipboard` | boolean or `"auto"` | `"auto"` | Validated; the clipboard service currently derives availability from `cliphist` and `wl-copy` directly. |
 | `cava` | boolean or `"auto"` | `"auto"` | Enables the CAVA visualizers: they run when the value is `true` or `"auto"` **and** `cava` is detected. `false` disables them. |
 | `capture` | boolean or `"auto"` | `"auto"` | Validated; screenshot/recording availability currently comes from `grim`+`slurp` and `wf-recorder` directly. |
@@ -164,7 +167,7 @@ from `Capabilities.clipboardAvailable`, `Capabilities.screenshotAvailable` and
 therefore has no runtime effect yet, although it validates cleanly.
 
 Capability detection is in `src/services/config/Capabilities.qml`: it probes a
-fixed allowlist of executables (`cava`, `magick`, `cliphist`, `wl-copy`,
+fixed allowlist of executables (`cava`, `cliphist`, `wl-copy`,
 `wl-paste`, `grim`, `slurp`, `wf-recorder`, `hyprlock`, `swaylock`,
 `brightnessctl`, `canberra-gtk-play`, `paplay`, `powerprofilesctl`, terminals)
 and checks Quickshell services (PipeWire, Bluetooth, networking, UPower).
