@@ -1,5 +1,6 @@
 pragma Singleton
 import QtQuick
+import "../lib/transition.js" as TransitionLib
 
 QtObject {
     id: root
@@ -86,102 +87,116 @@ QtObject {
     readonly property int workspaceSize:    Math.round(24 * barScale)
     readonly property int trayIconSize:     Math.round(18 * barScale)
 
-    // Palette transition. The raw palette is interpolated once here and every
-    // semantic colour below derives from these animated values, so a palette
-    // change never stacks one animation per component.
-    property int paletteTransitionDuration: 720
+    // Palette transition. One animation drives the whole raw palette; every
+    // semantic colour below derives from it, so no component animates colours
+    // on its own. The duration is captured when a transition starts: changing
+    // the configuration mid-transition only affects the next one.
+    readonly property int configuredPaletteDuration: Config.theme.transitionDuration
+    property int paletteTransitionDuration: 0
+    property var _paletteFrom: []
+    property var _paletteTo: []
+    property real _paletteProgress: 1
+    property int _plannedRemaining: 0
+    property double _plannedAt: 0
 
+    function paletteSource() {
+        return [Colors.background, Colors.foreground, Colors.cursor,
+                Colors.color0,  Colors.color1,  Colors.color2,  Colors.color3,
+                Colors.color4,  Colors.color5,  Colors.color6,  Colors.color7,
+                Colors.color8,  Colors.color9,  Colors.color10, Colors.color11,
+                Colors.color12, Colors.color13, Colors.color14, Colors.color15]
+    }
+
+    function mixAt(index) {
+        const a = index < _paletteFrom.length ? _paletteFrom[index] : undefined
+        const b = index < _paletteTo.length ? _paletteTo[index] : undefined
+        if (a === undefined)
+            return b === undefined ? "#000000" : b
+        if (b === undefined)
+            return a
+        const t = _paletteProgress
+        return Qt.rgba(a.r + (b.r - a.r) * t,
+                       a.g + (b.g - a.g) * t,
+                       a.b + (b.b - a.b) * t,
+                       a.a + (b.a - a.a) * t)
+    }
+
+    function mixedPalette() {
+        const out = []
+        for (let i = 0; i < 19; i++)
+            out.push(mixAt(i))
+        return out
+    }
+
+    function startPaletteTransition() {
+        const current = mixedPalette()
+        const target = paletteSource()
+
+        let duration = TransitionLib.resolveDuration(
+            configuredPaletteDuration, _plannedRemaining, _plannedAt, Date.now())
+        _plannedRemaining = 0
+        _plannedAt = 0
+
+        paletteAnimation.stop()
+        _paletteFrom = current
+        _paletteTo = target
+        paletteTransitionDuration = duration
+        if (duration <= 0) {
+            _paletteProgress = 1
+            return
+        }
+        _paletteProgress = 0
+        paletteAnimation.duration = duration
+        paletteAnimation.start()
+    }
+
+    // The wallpaper crossfade reports how much of its transition is left. It
+    // only shortens the next theme transition, never extends the configured
+    // maximum, and a late palette simply uses the configured duration.
     function planPaletteTransition(remainingMs) {
-        if (remainingMs > 0 && remainingMs <= 720)
-            paletteTransitionDuration = Math.max(80, Math.round(remainingMs))
-        else
-            paletteTransitionDuration = 720
-        paletteResetTimer.restart()
+        _plannedRemaining = Math.max(0, Math.round(remainingMs))
+        _plannedAt = Date.now()
     }
 
-    // The synced duration only applies to the next palette change; return to
-    // the full crossfade duration so later external palette edits stay smooth.
-    property Timer paletteResetTimer: Timer {
-        interval: root.paletteTransitionDuration + 50
-        onTriggered: root.paletteTransitionDuration = 720
+    property Connections paletteConnections: Connections {
+        target: Colors
+        function onPaletteChanged() { root.startPaletteTransition() }
     }
 
-    property color paletteBackground: Colors.background
-    Behavior on paletteBackground {
-        ColorAnimation { duration: root.paletteTransitionDuration; easing.type: Easing.InOutQuad }
+    property NumberAnimation paletteAnimation: NumberAnimation {
+        target: root
+        property: "_paletteProgress"
+        from: 0
+        to: 1
+        easing.type: Easing.InOutQuad
     }
-    property color paletteForeground: Colors.foreground
-    Behavior on paletteForeground {
-        ColorAnimation { duration: root.paletteTransitionDuration; easing.type: Easing.InOutQuad }
+
+    Component.onCompleted: {
+        const initial = paletteSource()
+        _paletteFrom = initial
+        _paletteTo = initial
+        _paletteProgress = 1
     }
-    property color paletteCursor: Colors.cursor
-    Behavior on paletteCursor {
-        ColorAnimation { duration: root.paletteTransitionDuration; easing.type: Easing.InOutQuad }
-    }
-    property color paletteColor0: Colors.color0
-    Behavior on paletteColor0 {
-        ColorAnimation { duration: root.paletteTransitionDuration; easing.type: Easing.InOutQuad }
-    }
-    property color paletteColor1: Colors.color1
-    Behavior on paletteColor1 {
-        ColorAnimation { duration: root.paletteTransitionDuration; easing.type: Easing.InOutQuad }
-    }
-    property color paletteColor2: Colors.color2
-    Behavior on paletteColor2 {
-        ColorAnimation { duration: root.paletteTransitionDuration; easing.type: Easing.InOutQuad }
-    }
-    property color paletteColor3: Colors.color3
-    Behavior on paletteColor3 {
-        ColorAnimation { duration: root.paletteTransitionDuration; easing.type: Easing.InOutQuad }
-    }
-    property color paletteColor4: Colors.color4
-    Behavior on paletteColor4 {
-        ColorAnimation { duration: root.paletteTransitionDuration; easing.type: Easing.InOutQuad }
-    }
-    property color paletteColor5: Colors.color5
-    Behavior on paletteColor5 {
-        ColorAnimation { duration: root.paletteTransitionDuration; easing.type: Easing.InOutQuad }
-    }
-    property color paletteColor6: Colors.color6
-    Behavior on paletteColor6 {
-        ColorAnimation { duration: root.paletteTransitionDuration; easing.type: Easing.InOutQuad }
-    }
-    property color paletteColor7: Colors.color7
-    Behavior on paletteColor7 {
-        ColorAnimation { duration: root.paletteTransitionDuration; easing.type: Easing.InOutQuad }
-    }
-    property color paletteColor8: Colors.color8
-    Behavior on paletteColor8 {
-        ColorAnimation { duration: root.paletteTransitionDuration; easing.type: Easing.InOutQuad }
-    }
-    property color paletteColor9: Colors.color9
-    Behavior on paletteColor9 {
-        ColorAnimation { duration: root.paletteTransitionDuration; easing.type: Easing.InOutQuad }
-    }
-    property color paletteColor10: Colors.color10
-    Behavior on paletteColor10 {
-        ColorAnimation { duration: root.paletteTransitionDuration; easing.type: Easing.InOutQuad }
-    }
-    property color paletteColor11: Colors.color11
-    Behavior on paletteColor11 {
-        ColorAnimation { duration: root.paletteTransitionDuration; easing.type: Easing.InOutQuad }
-    }
-    property color paletteColor12: Colors.color12
-    Behavior on paletteColor12 {
-        ColorAnimation { duration: root.paletteTransitionDuration; easing.type: Easing.InOutQuad }
-    }
-    property color paletteColor13: Colors.color13
-    Behavior on paletteColor13 {
-        ColorAnimation { duration: root.paletteTransitionDuration; easing.type: Easing.InOutQuad }
-    }
-    property color paletteColor14: Colors.color14
-    Behavior on paletteColor14 {
-        ColorAnimation { duration: root.paletteTransitionDuration; easing.type: Easing.InOutQuad }
-    }
-    property color paletteColor15: Colors.color15
-    Behavior on paletteColor15 {
-        ColorAnimation { duration: root.paletteTransitionDuration; easing.type: Easing.InOutQuad }
-    }
+
+    readonly property color paletteBackground: mixAt(0)
+    readonly property color paletteForeground: mixAt(1)
+    readonly property color paletteCursor: mixAt(2)
+    readonly property color paletteColor0: mixAt(3)
+    readonly property color paletteColor1: mixAt(4)
+    readonly property color paletteColor2: mixAt(5)
+    readonly property color paletteColor3: mixAt(6)
+    readonly property color paletteColor4: mixAt(7)
+    readonly property color paletteColor5: mixAt(8)
+    readonly property color paletteColor6: mixAt(9)
+    readonly property color paletteColor7: mixAt(10)
+    readonly property color paletteColor8: mixAt(11)
+    readonly property color paletteColor9: mixAt(12)
+    readonly property color paletteColor10: mixAt(13)
+    readonly property color paletteColor11: mixAt(14)
+    readonly property color paletteColor12: mixAt(15)
+    readonly property color paletteColor13: mixAt(16)
+    readonly property color paletteColor14: mixAt(17)
+    readonly property color paletteColor15: mixAt(18)
 
     readonly property color background: paletteBackground
     readonly property color foreground: paletteForeground
