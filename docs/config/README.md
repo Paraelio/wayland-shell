@@ -95,6 +95,7 @@ All fields are optional. Types and defaults below are exactly those in
 | `fontFamily` | string | `""` | Any string | Glyph font used by `Theme.nerdFont`; empty falls back to `FiraCode Nerd Font Propo`. |
 | `fontScale` | number | `1.25` | `0.75`–`2.0` | Validated and exposed as `Config.theme.fontScale`. In this revision `Theme.qml` keeps its own `fontScale` property and does not bind it to the config value. |
 | `barScale` | number | `1.25` | `0.75`–`2.0` | Validated and exposed as `Config.theme.barScale`. In this revision `Theme.qml` keeps its own `barScale` property and does not bind it to the config value. |
+| `transitionDuration` | integer | `500` | `0`–`5000` ms | Palette interpolation duration. `0` disables the animation. Runtime changes apply to the next transition, never to one already running. |
 
 ### `modules`
 
@@ -130,6 +131,7 @@ Boolean modules accept only `true` or `false`. `clipboard`, `cava` and
 | `directory` | string | `""` | Any string; `~`, `$VAR`, `${VAR}` expanded | Directory scanned for images. Empty falls back to `Config.paths.picturesDir` (XDG Pictures). |
 | `applyCommand` | string | `""` | Any command string | When non-empty, run through `sh -c` with the wallpaper path as `$1`. By default it starts when the wallpaper crossfade starts, so palette generation overlaps the transition; one invocation at a time, latest request wins, 15 s timeout. Empty means QuickMuse only displays and persists the choice. The command is user-owned; QuickMuse does not validate it. |
 | `applyCommandPhase` | string | `"transition"` | `"transition"`, `"display"` | When `applyCommand` starts: `"transition"` runs it in parallel with the crossfade; `"display"` preserves the previous behaviour of running it only after the wallpaper is fully applied. |
+| `transitionDuration` | integer | `720` | `0`–`5000` ms | Wallpaper crossfade duration. `0` disables the animation but still completes the state machine. Runtime changes apply to the next transition, never to one already running. |
 
 ### `media`
 
@@ -243,7 +245,8 @@ your old configuration.
     "externalPalettePath": "~/.cache/wal/colors.json",
     "fontFamily": "",
     "fontScale": 1.25,
-    "barScale": 1.25
+    "barScale": 1.25,
+    "transitionDuration": 500
   },
   "modules": {
     "bar": true,
@@ -266,7 +269,8 @@ your old configuration.
   "wallpaper": {
     "directory": "~/Pictures/Wallpapers",
     "applyCommand": "",
-    "applyCommandPhase": "transition"
+    "applyCommandPhase": "transition",
+    "transitionDuration": 720
   },
   "media": {
     "playerDesktopEntry": ""
