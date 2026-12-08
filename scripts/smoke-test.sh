@@ -37,7 +37,18 @@ trap cleanup EXIT
 mkdir -p "$work/run" "$work/config" "$work/cache" "$work/state" "$work/data"
 chmod 700 "$work/run"
 mkdir -p "$work/config/quickshell"
-ln -s "$repo" "$work/config/quickshell/muse"
+
+config_source="$repo"
+# Self-check: QUICKMUSE_SMOKE_INJECT_ERROR=1 must make the script fail.
+if [ "${QUICKMUSE_SMOKE_INJECT_ERROR:-0}" = "1" ]; then
+    echo "injecting a QML error for the self-check"
+    mkdir -p "$work/muse"
+    tar -C "$repo" --exclude=.git -cf - . | tar -C "$work/muse" -xf -
+    printf '\nBrokenSmokeTestType { }\n' >>"$work/muse/shell.qml"
+    config_source="$work/muse"
+fi
+
+ln -s "$config_source" "$work/config/quickshell/muse"
 
 cat > "$work/hyprland.conf" <<'EOF'
 monitor=,preferred,auto,1
