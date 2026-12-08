@@ -10,9 +10,12 @@ QtObject {
     property bool dnd: false
     property bool soundEnabled: true
     property var history: []
+    property var localToasts: []
+    property int _localSeq: 0
     readonly property int maxHistory: 100
-    
-    readonly property var active: server.trackedNotifications.values
+
+    readonly property var active:
+        server.trackedNotifications.values.concat(root.localToasts)
 
     property NotificationServer server: NotificationServer {
         id: server
@@ -43,11 +46,47 @@ QtObject {
                     ? "alarm-clock-elapsed"
                     : "message-new-instant"
 
-        Quickshell.execDetached(["sh", "-c",
-            "canberra-gtk-play -i " + sndId + " 2>/dev/null " +
-            "|| paplay /usr/share/sounds/freedesktop/stereo/message-new-instant.oga 2>/dev/null " +
-            "|| true"
-        ])
+        if (Capabilities.canberra) {
+            Quickshell.execDetached(["canberra-gtk-play", "-i", sndId])
+            return
+        }
+        if (Capabilities.paplay) {
+            Quickshell.execDetached(["paplay",
+                "/usr/share/sounds/freedesktop/stereo/message-new-instant.oga"])
+        }
+    }
+
+    // Internal feedback channel for the shell's own actions.
+    function notify(summary, body, icon) {
+        const id = -1 * (++root._localSeq)
+        const toast = {
+            "id": id,
+            "appName": "QuickMuse",
+            "appIcon": icon || "",
+            "summary": summary || "",
+            "body": body || "",
+            "urgency": NotificationUrgency.Normal,
+            "image": "",
+            "expiresAt": Date.now() + 4000,
+            "dismiss": function() { root.dismissLocal(id) },
+            "expire": function() { root.dismissLocal(id) }
+        }
+        root.pushHistory(toast)
+        root.localToasts = [toast].concat(root.localToasts)
+    }
+
+    function dismissLocal(id) {
+        root.localToasts = root.localToasts.filter(t => t.id !== id)
+    }
+
+    property Timer localTimer: Timer {
+        interval: 500
+        repeat: true
+        running: root.localToasts.length > 0
+        onTriggered: {
+            const now = Date.now()
+            root.localToasts = root.localToasts.filter(t => t.expiresAt > now)
+        }
     }
 
     function pushHistory(notif) {
