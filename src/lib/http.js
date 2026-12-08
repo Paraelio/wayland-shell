@@ -1,9 +1,13 @@
 // Small HTTP helper around XMLHttpRequest.
 // A factory can be injected so the logic is testable outside QML.
 
+// Honest identification for servers that reject the default Qt user agent.
+var USER_AGENT = "QuickMuse/0.1 (+https://github.com/Caetanoag/QuickMuse)"
+
 function get(url, handlers, xhrFactory) {
     handlers = handlers || {}
     var factory = xhrFactory || function() { return new XMLHttpRequest() }
+    var headers = handlers.headers || {}
     var xhr = null
     var timer = null
     var finished = false
@@ -43,6 +47,10 @@ function get(url, handlers, xhrFactory) {
         try {
             xhr = factory()
             xhr.open("GET", url, true)
+            for (var name in headers) {
+                if (!Object.prototype.hasOwnProperty.call(headers, name)) continue
+                if (xhr.setRequestHeader) xhr.setRequestHeader(name, headers[name])
+            }
             xhr.timeout = handlers.timeout || 10000
             xhr.onreadystatechange = function() {
                 if (xhr.readyState !== 4) return
@@ -133,6 +141,7 @@ if (typeof module !== "undefined" && module.exports) {
         get: get,
         encodeQuery: encodeQuery,
         parseJson: parseJson,
-        createCache: createCache
+        createCache: createCache,
+        USER_AGENT: USER_AGENT
     }
 }
