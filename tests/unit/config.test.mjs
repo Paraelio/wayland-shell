@@ -22,6 +22,18 @@ test("empty input returns defaults without errors", () => {
     }
 })
 
+test("wallpaper command phase defaults to the transition and rejects unknown values", () => {
+    assert.equal(Config.defaults().wallpaper.applyCommandPhase, "transition")
+
+    const explicit = Config.validate({ wallpaper: { applyCommandPhase: "display" } })
+    assert.equal(explicit.value.wallpaper.applyCommandPhase, "display")
+    assert.deepEqual(explicit.errors, [])
+
+    const invalid = Config.validate({ wallpaper: { applyCommandPhase: "later" } })
+    assert.equal(invalid.value.wallpaper.applyCommandPhase, "transition")
+    assert.equal(invalid.errors.length, 1)
+})
+
 test("invalid types fall back and are reported", () => {
     const result = Config.validate({
         theme: { fontScale: "big", barScale: true },
