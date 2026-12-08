@@ -67,7 +67,7 @@ PanelWindow {
         property: "opacity"
         from: 0
         to: 1
-        duration: 320
+        duration: 720
         easing.type: Easing.InOutQuad
         onFinished: {
             root.fading = false
