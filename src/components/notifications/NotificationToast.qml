@@ -109,7 +109,7 @@ Rectangle {
                     IconImage {
                         width: 16
                         height: 16
-                        source: root.notification?.appIcon || ""
+                        source: IconSource.resolve(root.notification?.appIcon)
                         visible: !root.isWhatsApp && source.toString().length > 0
                     }
                     Image {
