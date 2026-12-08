@@ -409,16 +409,9 @@ PanelWindow {
                         readonly property string subtitle: isFile ? modelData.path : (isScript ? "Pressione Enter para executar" : (modelData.comment || modelData.genericName || ""))
                         
                         readonly property string resolvedIcon: {
-                            if (isScript) return Quickshell.iconPath("utilities-terminal", true)
-                            if (isFile) return Quickshell.iconPath("text-x-generic", true)
-                            
-                            const icon = modelData.icon
-                            if (!icon) return ""
-                            if (icon.startsWith("/")) return "file://" + icon
-                            if (icon.startsWith("file://") || icon.startsWith("image://") || icon.startsWith("qrc:"))
-                                return icon
-                            const p = Quickshell.iconPath(icon, false)
-                            return (p && p.length > 0) ? p : ""
+                            if (isScript) return IconSource.resolve("utilities-terminal")
+                            if (isFile) return IconSource.resolve("text-x-generic")
+                            return IconSource.resolve(modelData.icon)
                         }
 
                         width: resultsList.width
