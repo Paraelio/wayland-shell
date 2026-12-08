@@ -12,7 +12,7 @@ Full-screen MPRIS overlay under `src/components/overlay/`. It is loaded lazily b
 | `CoverArt.qml` | Circular cover with fallback |
 | `CavaRing.qml` | 64-bar radial CAVA visualizer |
 | `MiniCava.qml` | 16-bar linear CAVA visualizer used by the bar |
-| `QueuePopup.qml` | ytm-player queue browser |
+| `QueuePopup.qml` | Explicit "queue unsupported" panel |
 | `ShuffleIcon.qml` | Shuffle glyph |
 
 ## Behavior
@@ -30,17 +30,11 @@ Full-screen MPRIS overlay under `src/components/overlay/`. It is loaded lazily b
 
 ## Queue
 
-`QueuePopup.qml` runs:
-
-- `ytm queue` to populate the list (signature check avoids rebuilding unchanged models).
-- `ytm status` to identify the current track.
-- `ytm play-index <n>` to jump to a track.
-
-It refreshes every two seconds while open. Queue navigation requires a ytm-player build with `play-index`.
+MPRIS does not expose a portable playback queue, so `QueuePopup.qml` no longer shells out to a player. It shows the current track and an explicit "queue browsing is not supported" message. Playback controls and metadata remain available.
 
 ## Shuffle
 
-`ControlBar.qml` reads `ytm status` and toggles shuffle through `hyprctl dispatch sendshortcut` using the configured window class, because ytm-player does not expose shuffle over MPRIS. If a player exposes `shuffleSupported`, the standard MPRIS property is used instead.
+`ControlBar.qml` uses the standard MPRIS `shuffle` property when `shuffleSupported` is true. Otherwise the shuffle control reports that the player does not support it; no compositor shortcut or player-specific binding is used.
 
 ## IPC
 
