@@ -22,6 +22,7 @@ quickshell -c muse ipc call <target> <action>
 | `btpicker` | `toggle`, `open`, `close` | Bluetooth picker |
 | `wifipicker` | `toggle`, `open`, `close` | Wi-Fi picker |
 | `contextmenu` | `toggle`, `open`, `close` | Context menu |
+| `capabilities` | `status` | Capability report (JSON) |
 
 `overlay status` returns JSON with the current player, palette, CAVA state, and lyric state.
 
