@@ -29,9 +29,11 @@ function shell(env) {
 }
 
 function build(entry, shellPath, command) {
+    // The user command is intentionally shell text. The shell path is data,
+    // so pass it as a positional argument instead of concatenating it.
     return entry.command.concat(
         entry.separator,
-        ["sh", "-c", command + "; exec " + shellPath]
+        ["sh", "-c", command + "; exec \"$1\"", "quickmuse-terminal", shellPath]
     )
 }
 

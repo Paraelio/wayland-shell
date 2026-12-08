@@ -27,15 +27,19 @@ QtObject {
         listProc.running = true
     }
 
+    function validId(id) {
+        return /^[0-9]+$/.test(String(id))
+    }
+
     function copyEntry(id) {
-        if (!available) return
+        if (!available || !validId(id)) return
         copyProc.command = ["sh", "-c", "cliphist decode \"$1\" | wl-copy",
             "quickmuse-clipboard", String(id)]
         copyProc.running = true
     }
 
     function deleteEntry(id) {
-        if (!available) return
+        if (!available || !validId(id)) return
         deleteProc.command = ["cliphist", "delete", String(id)]
         deleteProc.running = true
     }
@@ -52,17 +56,31 @@ QtObject {
             job.destroy()
     }
 
+    // Created from a Component so ids and directories are values, never
+    // interpolated into QML source text.
+    property Component decodeComponent: Component {
+        Process {
+            property string entryId: ""
+            property string targetDir: ""
+            running: false
+            command: ["sh", "-c",
+                "cliphist decode \"$1\" > \"$2/$1.png\" 2>/dev/null",
+                "quickmuse-clipboard", entryId, targetDir]
+        }
+    }
+
     function startDecode(id) {
-        const job = Qt.createQmlObject(`
-            import Quickshell.Io
-            Process {
-                running: true
-                command: ["sh", "-c", "cliphist decode \\"$1\\" > \\"$2/$1.png\\" 2>/dev/null",
-                    "quickmuse-clipboard", String(${id}), "${root.clipboardDir}"]
-            }
-        `, root)
+        if (!validId(id))
+            return
+        const job = decodeComponent.createObject(root, {
+            "entryId": String(id),
+            "targetDir": root.clipboardDir
+        })
+        if (!job)
+            return
         root.decodeJobs = root.decodeJobs.concat([job])
         job.exited.connect(() => root.finishDecode(job))
+        job.running = true
     }
 
     Component.onDestruction: {

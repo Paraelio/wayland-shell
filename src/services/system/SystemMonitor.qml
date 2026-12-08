@@ -17,17 +17,18 @@ QtObject {
     function refresh() {
         if (!ramProc.running) ramProc.running = true
         if (!diskProc.running) {
-            diskProc.command = ["sh", "-c", "df -B1 --output=used,size,pcent " + root.targetPath + " | tail -1"]
+            diskProc.command = ["df", "-B1", "--output=used,size,pcent", root.targetPath]
             diskProc.running = true
         }
     }
 
     property Process ramProc: Process {
         running: false
-        command: ["sh", "-c", "free -b | grep Mem"]
+        command: ["free", "-b"]
         stdout: StdioCollector {
             onStreamFinished: {
-                const parts = text.trim().split(/\s+/)
+                const line = text.split("\n").find(l => /^Mem/.test(l.trim())) || ""
+                const parts = line.trim().split(/\s+/)
                 if (parts.length >= 7) {
                     const total = parseInt(parts[1])
                     const available = parseInt(parts[6])
@@ -48,7 +49,8 @@ QtObject {
         running: false
         stdout: StdioCollector {
             onStreamFinished: {
-                const parts = text.trim().split(/\s+/)
+                const lines = text.trim().split("\n").filter(l => l.trim().length > 0)
+                const parts = lines.length > 0 ? lines[lines.length - 1].trim().split(/\s+/) : []
                 if (parts.length >= 3) {
                     const used = parseInt(parts[0])
                     const total = parseInt(parts[1])
