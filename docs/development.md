@@ -38,6 +38,9 @@ preserve their order.
 CI (`.github/workflows/ci.yml`) runs ShellCheck, Gitleaks, Qt 6 QML lint, an
 advisory formatting report, and the Node unit tests.
 
+`QUICKMUSE_SMOKE_INJECT_ERROR=1 scripts/smoke-test.sh` must fail: it injects a
+broken QML file to prove the smoke test detects load errors.
+
 Runtime changes need a Hyprland session with the relevant services running:
 
 ```bash
