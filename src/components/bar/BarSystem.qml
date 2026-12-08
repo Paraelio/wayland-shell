@@ -2,21 +2,28 @@ import "../../services"
 import QtQuick
 import Quickshell
 import Quickshell.Io
+import Quickshell.Services.Pipewire
+import Quickshell.Services.UPower
 
 Row {
     id: root
 
-    property string performanceStatusScript: Quickshell.env("HOME") + "/.config/waybar/scripts/performance-status.sh"
-    property string performanceCycleScript: Quickshell.env("HOME") + "/.config/waybar/scripts/performance-cycle.sh"
-    property int volValue: -1
-    property bool volMuted: false
-    property string volKind: "speaker"
     property int cpuValue: -1
     property var cpuPrevious: null
     property real memValue: -1
     property real memTotal: -1
-    property string perfText: "--"
-    property string perfClass: ""
+
+    readonly property int powerProfile: PowerProfiles.profile
+    readonly property string perfText: {
+        if (powerProfile === PowerProfile.Performance) return "Perf"
+        if (powerProfile === PowerProfile.PowerSaver) return "Saver"
+        return "Balanced"
+    }
+    readonly property string perfClass: {
+        if (powerProfile === PowerProfile.Performance) return "performance"
+        if (powerProfile === PowerProfile.PowerSaver) return "low-power"
+        return "balanced"
+    }
     property string perfTooltip: ""
     readonly property color perfColor: {
         if (root.perfClass === "performance")
@@ -32,75 +39,34 @@ Row {
     }
     readonly property string perfGlyph: ""
 
+    function cyclePowerProfile(): void {
+        if (powerProfile === PowerProfile.Performance)
+            PowerProfiles.profile = PowerProfile.PowerSaver
+        else if (powerProfile === PowerProfile.PowerSaver)
+            PowerProfiles.profile = PowerProfile.Balanced
+        else
+            PowerProfiles.profile = PowerProfile.Performance
+    }
+
     spacing: Math.round(10 * Theme.barScale)
 
-    Process {
-        id: volKindProc
-
-        running: true
-        command: ["sh", "-c", "export LC_ALL=C; " + "sink=$(pactl get-default-sink); " + "info=$(pactl list sinks | grep -A20 \"Name: $sink\" | head -40); " + "if echo \"$info\" | grep -qi 'bluez'; then echo bluetooth; " + "elif echo \"$info\" | grep -qiE 'headphone|headset|analog-output-headphones'; then echo headphone; " + "else echo speaker; fi"]
-
-        stdout: StdioCollector {
-            onStreamFinished: {
-                const v = text.trim();
-                if (v === "bluetooth" || v === "headphone" || v === "speaker")
-                    root.volKind = v;
-
-            }
-        }
-
-    }
-
-    Process {
-        id: volProc
-
-        running: true
-        command: ["sh", "-c", "pactl get-sink-volume @DEFAULT_SINK@ | grep -oP '\\d+(?=%)' | head -1"]
-
-        stdout: StdioCollector {
-            onStreamFinished: {
-                const v = parseInt(text.trim());
-                if (!isNaN(v))
-                    root.volValue = v;
-
-            }
-        }
-
-    }
-
-    Process {
-        id: volMuteProc
-
-        running: true
-        command: ["sh", "-c", "pactl get-sink-mute @DEFAULT_SINK@ | grep -oP '(yes|no)$'"]
-
-        stdout: StdioCollector {
-            onStreamFinished: root.volMuted = text.trim() === "yes"
-        }
-
-    }
-
-    Timer {
-        interval: 5000
-        running: true
-        repeat: true
-        triggeredOnStart: true
-        onTriggered: {
-            volProc.running = true;
-            volMuteProc.running = true;
-            volKindProc.running = true;
-        }
-    }
-
-    Timer {
-        id: volRefreshTimer
-
-        interval: 60
-        onTriggered: {
-            volProc.running = true;
-            volMuteProc.running = true;
-            volKindProc.running = true;
-        }
+    readonly property var sink: Pipewire.defaultAudioSink
+    readonly property var sinkAudio: sink ? sink.audio : null
+    readonly property int volValue: sinkAudio
+                                    ? Math.round((sinkAudio.volume || 0) * 100)
+                                    : -1
+    readonly property bool volMuted: sinkAudio ? sinkAudio.muted === true : false
+    readonly property string volKind: {
+        if (!sink)
+            return "speaker"
+        const props = sink.properties || {}
+        const blob = ((sink.name || "") + " " + (sink.description || "") + " "
+                      + (props["device.icon_name"] || "")).toLowerCase()
+        if (blob.indexOf("bluez") >= 0 || blob.indexOf("bluetooth") >= 0)
+            return "bluetooth"
+        if (blob.indexOf("headphone") >= 0 || blob.indexOf("headset") >= 0)
+            return "headphone"
+        return "speaker"
     }
 
     Item {
@@ -140,16 +106,19 @@ Row {
             acceptedButtons: Qt.LeftButton | Qt.RightButton
             onClicked: (mouse) => {
                 if (mouse.button === Qt.RightButton) {
-                    Quickshell.execDetached(["pactl", "set-sink-mute", "@DEFAULT_SINK@", "toggle"]);
-                    volRefreshTimer.restart();
+                    if (root.sinkAudio)
+                        root.sinkAudio.muted = !root.sinkAudio.muted
                 } else {
-                    Quickshell.execDetached(["pavucontrol"]);
+                    Quickshell.execDetached(["quickshell", "-c", "muse",
+                                             "ipc", "call", "controlcenter", "open"])
                 }
             }
             onWheel: (wheel) => {
-                const delta = wheel.angleDelta.y > 0 ? "+2%" : "-2%";
-                Quickshell.execDetached(["pactl", "set-sink-volume", "@DEFAULT_SINK@", delta]);
-                volRefreshTimer.restart();
+                if (!root.sinkAudio)
+                    return
+                const delta = wheel.angleDelta.y > 0 ? 0.02 : -0.02
+                root.sinkAudio.volume = Math.max(0, Math.min(1,
+                    (root.sinkAudio.volume || 0) + delta))
             }
         }
 
@@ -310,45 +279,6 @@ Row {
 
     }
 
-    Process {
-        id: perfProc
-
-        running: true
-        command: ["sh", "-c", root.performanceStatusScript + " 2>/dev/null || echo '--'"]
-
-        stdout: StdioCollector {
-            onStreamFinished: {
-                const t = text.trim();
-                try {
-                    const j = JSON.parse(t);
-                    root.perfText = j.text || j.tooltip || "--";
-                    root.perfClass = j.class || "";
-                    root.perfTooltip = j.tooltip || "";
-                } catch (e) {
-                    root.perfText = t || "--";
-                    root.perfClass = "";
-                    root.perfTooltip = "";
-                }
-            }
-        }
-
-    }
-
-    Timer {
-        interval: 5000
-        running: true
-        repeat: true
-        triggeredOnStart: true
-        onTriggered: perfProc.running = true
-    }
-
-    Process {
-        id: perfCycleProc
-
-        running: false
-        onExited: perfProc.running = true
-    }
-
     Item {
         id: perfItem
 
@@ -385,10 +315,7 @@ Row {
             anchors.fill: parent
             hoverEnabled: true
             cursorShape: Qt.PointingHandCursor
-            onClicked: {
-                perfCycleProc.command = ["sh", "-c", root.performanceCycleScript];
-                perfCycleProc.running = true;
-            }
+            onClicked: root.cyclePowerProfile()
         }
 
     }
