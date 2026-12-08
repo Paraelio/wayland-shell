@@ -26,7 +26,7 @@ PanelWindow {
 
     screen: Quickshell.screens.length > 0 ? Quickshell.screens[0] : null
 
-    readonly property url placeholder: Qt.resolvedUrl("../../assets/placeholder.png")
+    readonly property url placeholder: Qt.resolvedUrl("../../../assets/placeholder.png")
     readonly property real coverSize: Math.min(Math.min(width, height) * 0.34, 460)
     readonly property real ringGap: Math.max(8, Math.round(coverSize * 0.03))
     readonly property real ringBarLength: Math.max(36, Math.round(coverSize * 0.16))
