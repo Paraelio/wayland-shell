@@ -8,10 +8,14 @@ PanelWindow {
     id: root
 
     anchors { top: true; left: true; right: true; bottom: true }
-    color: "#000000"
+    color: "transparent"
     exclusionMode: ExclusionMode.Ignore
     WlrLayershell.layer: WlrLayer.Background
     WlrLayershell.namespace: "quickmuse-wallpaper"
+
+    // Do not cover an existing desktop wallpaper with a black surface when
+    // QuickMuse has no wallpaper selected yet.
+    visible: Config.modules.wallpaper && Wallpapers.appliedPath.length > 0
 
     Image {
         anchors.fill: parent
