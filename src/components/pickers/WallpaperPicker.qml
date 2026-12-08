@@ -29,9 +29,13 @@ PanelWindow {
     // at ±3, where opacity is zero, so an entering card is already decoded
     // before it becomes visible.
     readonly property int maxSlots: 7
-    readonly property int slotCount: Wallpapers.count >= 5
-                                     ? maxSlots
-                                     : Math.max(1, Wallpapers.count)
+    // Seven slots give one invisible preload buffer per side. Five items are
+    // kept on a five-slot rail so the buffers cannot duplicate a visible card.
+    readonly property int slotCount: Wallpapers.count === 5
+                                     ? 5
+                                     : (Wallpapers.count >= 6
+                                        ? maxSlots
+                                        : Math.max(1, Wallpapers.count))
     readonly property int centerSlot: Math.floor(slotCount / 2)
     readonly property bool canSlide: Wallpapers.count >= 5
 
@@ -211,6 +215,9 @@ PanelWindow {
                 visible: root.opened && Wallpapers.count > 0
                 enabled: !root.carouselSliding && Math.abs(slotOffset) <= 2
 
+                // Stack by proximity to the centre instead of delegate order,
+                // so both directions overlap the same way.
+                z: -Math.abs(position)
                 cardOpacity: root.opacityFor(position)
                 scale: root.scaleFor(position)
 
