@@ -14,6 +14,16 @@ QuickMuse turns a Hyprland session into a complete desktop: media controls and s
 - **Pickers and menus** for Wi-Fi, Bluetooth, clipboard, wallpapers, power and context actions.
 - **Extras**: volume/brightness OSD, API hub (Free Games, arXiv, Project Euler) and a screenshot/recording UI.
 
+## Screenshots
+
+Captured in an isolated session; the wallpaper picker shows sample images.
+
+| | |
+|---|---|
+| ![Top bar](docs/screenshots/bar.png) | ![API hub](docs/screenshots/api-hub.png) |
+| ![Power menu](docs/screenshots/power-menu.png) | ![Context menu](docs/screenshots/context-menu.png) |
+| ![Clipboard](docs/screenshots/clipboard.png) | ![Wallpaper picker](docs/screenshots/wallpaper.png) |
+
 ## Quick start
 
 Requirements: Quickshell 0.3.2+, Qt 6, Hyprland and PipeWire. NetworkManager, BlueZ and UPower enable the corresponding system features; `cava`, `cliphist`/`wl-clipboard`, `grim`/`slurp`/`wf-recorder`, `brightnessctl` and a screen locker are optional and degrade their own feature only.
