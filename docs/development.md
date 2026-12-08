@@ -16,7 +16,7 @@ There is no automated QML test suite yet. Run:
 ```bash
 scripts/qml-lint.sh          # Qt 6 qmllint; import-only diagnostics are non-fatal
 node --test tests/unit       # pure-JS config helpers
-shellcheck scripts/*.sh src/components/cc/*.sh
+shellcheck scripts/*.sh
 scripts/bench.sh             # only in a running Hyprland session
 ```
 
