@@ -129,7 +129,11 @@ PanelWindow {
             }
         } else {
             bgRunner._cmdName = cmd
-            bgRunner.command = ["sh", "-c", cmd + " 2>&1"]
+            bgRunner._out = ""
+            bgRunner._err = ""
+            // The command is user-authored shell text; stderr is collected
+            // separately instead of appending a shell redirection to it.
+            bgRunner.command = ["sh", "-c", cmd]
             bgRunner.running = true
         }
         root.closeRequested()
@@ -209,14 +213,23 @@ PanelWindow {
         id: bgRunner
         running: false
         property string _cmdName: ""
-        stdout: StdioCollector {
-            onStreamFinished: {
-                let out = text.trim()
-                if (out.length > 200) out = out.substring(0, 197) + "..."
-                const title = "Comando: " + bgRunner._cmdName
-                const body = out.length > 0 ? out : "Executado com sucesso (sem saída)."
-                Notifs.notify(title, body, "utilities-terminal")
-            }
+        property string _out: ""
+        property string _err: ""
+        stdout: SplitParser {
+            onRead: (line) => bgRunner._out = (bgRunner._out + line + "\n").slice(-4000)
+        }
+        stderr: SplitParser {
+            onRead: (line) => bgRunner._err = (bgRunner._err + line + "\n").slice(-4000)
+        }
+        onExited: (code) => {
+            let out = (bgRunner._out + bgRunner._err).trim()
+            if (out.length > 200) out = out.substring(0, 197) + "..."
+            const title = "Comando: " + bgRunner._cmdName
+            const body = out.length > 0
+                ? out
+                : (code === 0 ? "Executado com sucesso (sem saída)."
+                              : "Falhou com código " + code + ".")
+            Notifs.notify(title, body, "utilities-terminal")
         }
     }
 
