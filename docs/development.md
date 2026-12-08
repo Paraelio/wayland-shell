@@ -11,10 +11,11 @@
 
 ## Validation
 
-There is no automated QML test suite yet. Run:
+There is a small Qt Quick Test suite for non-visual QML logic. Run:
 
 ```bash
 scripts/qml-lint.sh          # Qt 6 qmllint; import-only diagnostics are non-fatal
+scripts/qml-test.sh          # Qt Quick tests (offscreen)
 node --test tests/unit       # pure-JS config helpers
 shellcheck scripts/*.sh
 scripts/bench.sh             # only in a running Hyprland session
