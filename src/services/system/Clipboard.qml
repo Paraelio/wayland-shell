@@ -2,6 +2,7 @@ pragma Singleton
 import QtQuick
 import Quickshell
 import Quickshell.Io
+import "../../services"
 
 QtObject {
     id: root
@@ -10,6 +11,9 @@ QtObject {
     property bool loading: false
     property string filter: ""
 
+    readonly property bool available: Capabilities.clipboardAvailable
+    readonly property string clipboardDir: Config.paths.runtimeDir + "/clipboard"
+
     readonly property var filtered: {
         const f = (filter || "").toLowerCase()
         if (f.length === 0) return entries
@@ -17,13 +21,15 @@ QtObject {
     }
 
     function refresh() {
-        if (listProc.running) return
+        if (!available || listProc.running) return
         loading = true
         listProc.running = true
     }
 
     function copyEntry(id) {
-        copyProc.command = ["sh", "-c", "cliphist decode " + id + " | wl-copy"]
+        if (!available) return
+        copyProc.command = ["sh", "-c", "cliphist decode \"$1\" | wl-copy",
+            "quickmuse-clipboard", String(id)]
         copyProc.running = true
     }
 
@@ -39,7 +45,8 @@ QtObject {
 
     property Process listProc: Process {
         running: false
-        command: ["sh", "-c", "mkdir -p /tmp/quickmuse-clipboard && cliphist list"]
+        command: ["sh", "-c", "mkdir -p -- \"$1\" && cliphist list",
+            "quickmuse-clipboard", root.clipboardDir]
         stdout: StdioCollector {
             onStreamFinished: {
                 const lines = text.split("\n")
@@ -56,8 +63,8 @@ QtObject {
                     const raw = line.substring(tab + 1)
                     const isImage = raw.startsWith("[[ binary data")
                     
-                    const previewPath = isImage 
-                        ? "/tmp/quickmuse-clipboard/" + id + ".png" 
+                    const previewPath = isImage
+                        ? root.clipboardDir + "/" + id + ".png"
                         : ""
 
                     out.push({
@@ -72,7 +79,8 @@ QtObject {
                             import Quickshell.Io
                             Process {
                                 running: true
-                                command: ["sh", "-c", "cliphist decode ${id} > /tmp/quickmuse-clipboard/${id}.png 2>/dev/null"]
+                                command: ["sh", "-c", "cliphist decode \"$1\" > \"$2/$1.png\" 2>/dev/null",
+                                    "quickmuse-clipboard", String(id), root.clipboardDir]
                             }
                         `, root)
                     }
