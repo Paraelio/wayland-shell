@@ -36,6 +36,4 @@ QtObject {
             }
         })
     }
-
-    Component.onCompleted: fetchRandom()
 }
