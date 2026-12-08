@@ -20,7 +20,7 @@ QtObject {
         if (request)
             request.abort()
 
-        const url = "http://export.arxiv.org/api/query?search_query=cat:"
+        const url = "https://export.arxiv.org/api/query?search_query=cat:"
             + encodeURIComponent(category)
             + "&sortBy=submittedDate&sortOrder=descending&max_results=10"
 
@@ -40,6 +40,4 @@ QtObject {
             }
         })
     }
-
-    Component.onCompleted: fetch()
 }
