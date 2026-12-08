@@ -28,8 +28,8 @@ QtObject {
         Pipewire.defaultAudioSink ? Pipewire.defaultAudioSink.name + ".monitor" : ""
 
     readonly property string runtimeDir: Config.paths.runtimeDir
-    readonly property string imagePathFile: runtimeDir + "/image_path"
-    readonly property string geometryFile: runtimeDir + "/geometry"
+    readonly property string imagePathFile: runtimeDir.length > 0 ? runtimeDir + "/image_path" : ""
+    readonly property string geometryFile: runtimeDir.length > 0 ? runtimeDir + "/geometry" : ""
     readonly property bool screenshotAvailable: Capabilities.screenshotAvailable
     readonly property bool recordingAvailable: Capabilities.recordingAvailable
 
@@ -37,8 +37,12 @@ QtObject {
     // selectionPath and reports the geometry in global coordinates.
     property bool selecting: false
     property string selectionMode: "screenshot"
+    // Native frames and the legacy handshake files are short-lived. Keep them
+    // in the private runtime dir, or in the cache dir if it is unavailable.
+    readonly property string selectionDir:
+        runtimeDir.length > 0 ? runtimeDir : Config.paths.cacheDir
     readonly property string selectionPath:
-        runtimeDir + (selectionMode === "record" ? "/native-preview.png" : "/native-capture.png")
+        selectionDir + (selectionMode === "record" ? "/native-preview.png" : "/native-capture.png")
 
     function beginSelection(mode): void {
         if (mode === "record" && !recordingAvailable) {
@@ -83,6 +87,17 @@ QtObject {
         ensureOutputDirs()
     }
 
+    // Best-effort cleanup so a clean exit leaves no handshake or preview files.
+    Component.onDestruction: {
+        if (root.runtimeDir.length === 0)
+            return
+        Quickshell.execDetached(["rm", "-f",
+            root.imagePathFile,
+            root.geometryFile,
+            root.runtimeDir + "/native-capture.png",
+            root.runtimeDir + "/native-preview.png"])
+    }
+
     property Process pathReader: Process {
         running: false
         command: ["cat", root.imagePathFile]
@@ -103,6 +118,10 @@ QtObject {
             Notifs.notify("Screenshot unavailable", "Install grim and slurp to capture the screen.", "camera-photo")
             return
         }
+        if (root.imagePathFile.length === 0) {
+            Notifs.notify("Screenshot unavailable", "The runtime directory is not available.", "dialog-error")
+            return
+        }
         isScreenshotMode = true
         pathReader.running = true
     }
@@ -110,6 +129,10 @@ QtObject {
     function openRecord() {
         if (!recordingAvailable) {
             Notifs.notify("Recording unavailable", "Install wf-recorder to record the screen.", "media-record")
+            return
+        }
+        if (root.imagePathFile.length === 0) {
+            Notifs.notify("Recording unavailable", "The runtime directory is not available.", "dialog-error")
             return
         }
         isRecording = false
