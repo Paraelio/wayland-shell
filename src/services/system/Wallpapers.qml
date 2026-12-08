@@ -2,6 +2,7 @@ pragma Singleton
 import QtQuick
 import Quickshell
 import Quickshell.Io
+import "../../services"
 
 QtObject {
     id: root
@@ -14,7 +15,7 @@ QtObject {
     readonly property string dir: Quickshell.env("HOME") + "/.config/hypr/wallpapers"
     
     
-    readonly property string thumbDir: Quickshell.env("HOME") + "/.cache/quickmuse/wallpaper-thumbs-v440"
+    readonly property string thumbDir: Config.paths.cacheDir + "/wallpaper-thumbs-v440"
 
     property bool thumbsReady: false
     property bool thumbsGenerating: false
