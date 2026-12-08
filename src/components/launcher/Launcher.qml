@@ -397,7 +397,11 @@ PanelWindow {
                         readonly property bool isFile: root.fileMode
                         readonly property bool isScript: root.scriptMode
                         
-                        readonly property string title: isFile || isScript ? modelData : (modelData.name || modelData)
+                        readonly property string title: {
+                            if (isFile) return modelData.name || modelData.path || ""
+                            if (isScript) return String(modelData || "")
+                            return modelData.name || modelData.genericName || ""
+                        }
                         readonly property string subtitle: isFile ? modelData.path : (isScript ? "Pressione Enter para executar" : (modelData.comment || modelData.genericName || ""))
                         
                         readonly property string resolvedIcon: {
