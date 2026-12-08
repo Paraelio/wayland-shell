@@ -1,190 +1,99 @@
 pragma Singleton
 import QtQuick
-import Quickshell
-import Quickshell.Io
+import Quickshell.Services.Pipewire
 
 QtObject {
     id: root
 
-    
+    // Kept for API compatibility with the surfaces that used to poll.
     property bool active: false
-
-    property var sinks: []
-    property string defaultSinkName: ""
-    property var apps: []
-
-    property bool idleRunning: false
     property bool idleInhibited: false
+    readonly property bool idleRunning: true
 
-    
-    function refreshSinks() {
-        if (!sinksProc.running) sinksProc.running = true
-        if (!defaultSinkProc.running) defaultSinkProc.running = true
-    }
+    readonly property var nodes: Pipewire.nodes ? Pipewire.nodes.values : []
 
-    property Process sinksProc: Process {
-        running: false
-        command: ["pactl", "-f", "json", "list", "sinks"]
-        stdout: StdioCollector {
-            onStreamFinished: {
-                try {
-                    const data = JSON.parse(text || "[]")
-                    const out = []
-                    for (let i = 0; i < data.length; i++) {
-                        const s = data[i]
-                        out.push({
-                            index: s.index,
-                            name: s.name,
-                            description: s.description || s.name,
-                            state: s.state || ""
-                        })
-                    }
-                    root.sinks = out
-                } catch (e) {
-                    console.warn("[audio] sinks parse failed:", e)
-                }
-            }
+    readonly property var sinks: {
+        const out = []
+        for (let i = 0; i < nodes.length; i++) {
+            const n = nodes[i]
+            if (!n || !n.isSink || !n.audio)
+                continue
+            out.push({
+                index: n.id,
+                name: n.name,
+                description: n.description || n.nickname || n.name,
+                state: n.ready ? "RUNNING" : ""
+            })
         }
+        out.sort((a, b) => a.description.localeCompare(b.description))
+        return out
     }
 
-    property Process defaultSinkProc: Process {
-        running: false
-        command: ["pactl", "get-default-sink"]
-        stdout: StdioCollector {
-            onStreamFinished: {
-                const n = text.trim()
-                if (n.length > 0) root.defaultSinkName = n
-            }
+    readonly property string defaultSinkName:
+        Pipewire.defaultAudioSink ? Pipewire.defaultAudioSink.name : ""
+
+    readonly property var apps: {
+        const out = []
+        for (let i = 0; i < nodes.length; i++) {
+            const n = nodes[i]
+            if (!n || !n.isStream || !n.audio)
+                continue
+            const props = n.properties || {}
+            const name = props["application.name"]
+                       || props["media.name"]
+                       || props["application.process.binary"]
+                       || n.description
+                       || n.name
+                       || ("App " + n.id)
+            out.push({
+                index: n.id,
+                name: name,
+                volume: Math.round((n.audio.volume || 0) * 100),
+                muted: n.audio.muted === true
+            })
         }
+        out.sort((a, b) => a.name.localeCompare(b.name))
+        return out
     }
+
+    function nodeById(id) {
+        for (let i = 0; i < nodes.length; i++) {
+            if (nodes[i] && nodes[i].id === id)
+                return nodes[i]
+        }
+        return null
+    }
+
+    // Native signals replace the old polling loops.
+    function refreshSinks() {}
+    function refreshApps() {}
+    function refreshIdle() {}
+    function refreshAll() {}
 
     function setDefaultSink(name) {
-        setDefaultSinkProc.command = ["pactl", "set-default-sink", name]
-        setDefaultSinkProc.running = true
-    }
-
-    property Process setDefaultSinkProc: Process {
-        running: false
-        onExited: {
-            if (!defaultSinkProc.running) defaultSinkProc.running = true
-        }
-    }
-
-    
-    function refreshApps() {
-        if (!appsProc.running) appsProc.running = true
-    }
-
-    property Process appsProc: Process {
-        running: false
-        command: ["pactl", "-f", "json", "list", "sink-inputs"]
-        stdout: StdioCollector {
-            onStreamFinished: {
-                try {
-                    const data = JSON.parse(text || "[]")
-                    const out = []
-                    for (let i = 0; i < data.length; i++) {
-                        const s = data[i]
-                        const props = s.properties || {}
-                        const name = props["application.name"]
-                                  || props["media.name"]
-                                  || props["application.process.binary"]
-                                  || ("App " + s.index)
-
-                        
-                        const volAny = s.volume || {}
-                        const volKey = Object.keys(volAny)[0]
-                        const volValue = volKey ? (volAny[volKey].value || 0) : 0
-                        const volumePercent = Math.round(volValue / 65536 * 100)
-
-                        out.push({
-                            index: s.index,
-                            name: name,
-                            volume: volumePercent,
-                            muted: s.mute === true
-                        })
-                    }
-                    out.sort((a, b) => a.name.localeCompare(b.name))
-                    root.apps = out
-                } catch (e) {
-                    console.warn("[audio] apps parse failed:", e)
-                }
+        for (let i = 0; i < nodes.length; i++) {
+            const n = nodes[i]
+            if (n && n.isSink && n.name === name) {
+                Pipewire.preferredDefaultAudioSink = n
+                return
             }
         }
     }
 
     function setAppVolume(index, percent) {
-        setAppVolProc.command = ["pactl", "set-sink-input-volume",
-                                  String(index), percent + "%"]
-        setAppVolProc.running = true
+        const n = nodeById(index)
+        if (n && n.audio)
+            n.audio.volume = Math.max(0, Math.min(100, percent)) / 100
     }
-
-    property Process setAppVolProc: Process { running: false }
 
     function toggleAppMute(index) {
-        setAppMuteProc.command = ["pactl", "set-sink-input-mute",
-                                   String(index), "toggle"]
-        setAppMuteProc.running = true
+        const n = nodeById(index)
+        if (n && n.audio)
+            n.audio.muted = !n.audio.muted
     }
 
-    property Process setAppMuteProc: Process {
-        running: false
-        onExited: refreshApps()
-    }
-
-    
-    function refreshIdle() {
-        if (!idleCheckProc.running) idleCheckProc.running = true
-    }
-
-    property Process idleCheckProc: Process {
-        running: false
-        command: ["sh", "-c",
-            "pid=$(pgrep -x hypridle 2>/dev/null | head -1); " +
-            "if [ -z \"$pid\" ]; then echo absent; " +
-            "else " +
-            "  stat=$(ps -o stat= -p $pid 2>/dev/null | tr -d ' '); " +
-            "  case \"$stat\" in *T*) echo paused ;; *) echo active ;; esac; " +
-            "fi"]
-        stdout: StdioCollector {
-            onStreamFinished: {
-                const v = text.trim()
-                root.idleRunning = (v === "active" || v === "paused")
-                root.idleInhibited = (v === "paused")
-            }
-        }
-    }
-
+    // The actual IdleInhibitor lives in the always-present bar window.
     function toggleIdle() {
-        if (!root.idleRunning) return
-        if (root.idleInhibited)
-            idleActionProc.command = ["sh", "-c", "pkill -CONT -x hypridle"]
-        else
-            idleActionProc.command = ["sh", "-c", "pkill -STOP -x hypridle"]
-        idleActionProc.running = true
-    }
-
-    property Process idleActionProc: Process {
-        running: false
-        onExited: idleCheckTimer.restart()
-    }
-
-    property Timer idleCheckTimer: Timer {
-        interval: 300
-        onTriggered: refreshIdle()
-    }
-
-    
-    function refreshAll() {
-        refreshSinks()
-        refreshApps()
-        refreshIdle()
-    }
-
-    property Timer pollTimer: Timer {
-        interval: 1000
-        running: root.active
-        repeat: true
-        onTriggered: root.refreshAll()
+        root.idleInhibited = !root.idleInhibited
     }
 }
