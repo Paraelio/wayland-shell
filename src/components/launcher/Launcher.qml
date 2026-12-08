@@ -138,7 +138,10 @@ PanelWindow {
     function launch(index, inTerminal = false) {
         if (calcMode) {
             if (calcResult.length > 0) {
-                Quickshell.execDetached(["wl-copy", calcResult])
+                if (Capabilities.wlCopy)
+                    Quickshell.execDetached(["wl-copy", calcResult])
+                else
+                    Notifs.notify("Clipboard unavailable", "Install wl-clipboard to copy the result.", "edit-copy")
                 root.closeRequested()
             }
             return
