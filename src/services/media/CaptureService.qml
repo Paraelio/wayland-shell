@@ -118,12 +118,12 @@ QtObject {
     }
 
     function stopRecording() {
-    Quickshell.execDetached(["pkill", "-INT", "wf-recorder"])
-    isRecording = false
-    recordTimer.stop()
-    root.popupOpen = false
-
-    verifyFileTimer.restart() 
+        if (recordProc.running)
+            recordProc.signal(2) // SIGINT, only to the recorder we started
+        isRecording = false
+        recordTimer.stop()
+        root.popupOpen = false
+        verifyFileTimer.restart()
     }
 
     property Timer verifyFileTimer: Timer {

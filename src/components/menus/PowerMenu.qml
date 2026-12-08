@@ -5,6 +5,7 @@ import Quickshell.Hyprland
 import Quickshell.Wayland
 import QtQuick.Effects
 import "../../services"
+import "../../lib/session.js" as Session
 
 PanelWindow {
     id: root
@@ -45,7 +46,7 @@ PanelWindow {
 
     function executeAction(index) {
         switch(index) {
-            case 0: Quickshell.execDetached(["sh", "-c", "hyprlock || loginctl lock-session"]); root.closeRequested(); break
+            case 0: Quickshell.execDetached(Session.lockCommand(Capabilities.detected)); root.closeRequested(); break
             case 1: Quickshell.execDetached(["systemctl", "suspend"]); root.closeRequested(); break
             case 2: pendingAction = index; confirmIndex = 0; confirmationMode = true; break
             case 3: pendingAction = index; confirmIndex = 0; confirmationMode = true; break

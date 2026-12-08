@@ -175,7 +175,7 @@ QtObject {
         
         
         
-        if (fetchProc.running) {
+        if (fetchHandle !== null) {
             root.loading = true
             retryTimer.restart()
             return
