@@ -8,6 +8,7 @@ import Quickshell.Networking
 import Quickshell.Services.Pipewire
 import QtQuick.Effects
 import "../../services"
+import "../../lib/session.js" as Session
 import "."
 
 PanelWindow {
@@ -19,6 +20,7 @@ PanelWindow {
     signal wifiPickRequested()
     signal bluetoothPickRequested()
     signal clipboardRequested()
+    signal powerMenuRequested()
 
     anchors { top: true; right: true; bottom: true; left: true }
     color: "transparent"
@@ -386,8 +388,8 @@ PanelWindow {
                             label: "Lock"
                             accent: Theme.text
                             onClicked: {
-                                Quickshell.execDetached(["sh", "-c",
-                                    "hyprlock || loginctl lock-session"])
+                                Quickshell.execDetached(
+                                    Session.lockCommand(Capabilities.detected))
                                 root.closeRequested()
                             }
                         }
@@ -398,8 +400,7 @@ PanelWindow {
                             label: "Power"
                             accent: Theme.red
                             onClicked: {
-                                Quickshell.execDetached(["sh", "-c",
-                                    "hyprlock || loginctl lock-session"])
+                                root.powerMenuRequested()
                                 root.closeRequested()
                             }
                         }
