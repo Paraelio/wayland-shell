@@ -13,6 +13,7 @@ QtObject {
 
     readonly property bool available: Capabilities.clipboardAvailable
     readonly property string clipboardDir: Config.paths.runtimeDir + "/clipboard"
+    property var decodeJobs: []
 
     readonly property var filtered: {
         const f = (filter || "").toLowerCase()
@@ -34,13 +35,40 @@ QtObject {
     }
 
     function deleteEntry(id) {
+        if (!available) return
         deleteProc.command = ["cliphist", "delete", String(id)]
         deleteProc.running = true
     }
 
     function clearAll() {
+        if (!available) return
         wipeProc.command = ["cliphist", "wipe"]
         wipeProc.running = true
+    }
+
+    function finishDecode(job) {
+        root.decodeJobs = root.decodeJobs.filter(j => j !== job)
+        if (job)
+            job.destroy()
+    }
+
+    function startDecode(id) {
+        const job = Qt.createQmlObject(`
+            import Quickshell.Io
+            Process {
+                running: true
+                command: ["sh", "-c", "cliphist decode \\"$1\\" > \\"$2/$1.png\\" 2>/dev/null",
+                    "quickmuse-clipboard", String(${id}), "${root.clipboardDir}"]
+            }
+        `, root)
+        root.decodeJobs = root.decodeJobs.concat([job])
+        job.exited.connect(() => root.finishDecode(job))
+    }
+
+    Component.onDestruction: {
+        for (let i = 0; i < decodeJobs.length; i++)
+            if (decodeJobs[i]) decodeJobs[i].destroy()
+        decodeJobs = []
     }
 
     property Process listProc: Process {
@@ -75,14 +103,7 @@ QtObject {
                     })
                     if (isImage && decodeCount < 15) {
                         decodeCount++
-                        Qt.createQmlObject(`
-                            import Quickshell.Io
-                            Process {
-                                running: true
-                                command: ["sh", "-c", "cliphist decode \"$1\" > \"$2/$1.png\" 2>/dev/null",
-                                    "quickmuse-clipboard", String(id), root.clipboardDir]
-                            }
-                        `, root)
+                        root.startDecode(id)
                     }
                 }
                 root.entries = out
