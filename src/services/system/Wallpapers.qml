@@ -24,9 +24,12 @@ QtObject {
     property bool applyingHook: false
     property string lastError: ""
 
-    // The background surface crossfades for this long. The palette command runs
-    // in parallel with it, so a request is never delayed by the transition.
-    readonly property int crossfadeDuration: 720
+    // The background surface crossfades for the configured duration. The
+    // palette command runs in parallel with it, so a request is never delayed
+    // by the transition. The active value is captured when the fade starts so
+    // a runtime configuration change cannot retime a transition in progress.
+    readonly property int configuredCrossfadeDuration: Config.wallpaper.transitionDuration
+    property int activeCrossfadeDuration: 0
 
     // Every accepted request gets a new generation. Late results from an older
     // request (validation, hook, palette) are discarded instead of overwriting
@@ -169,12 +172,13 @@ QtObject {
     }
 
     // Called by the background surface when the crossfade actually starts. The
-    // palette command runs from here, in parallel with the 720 ms fade.
+    // palette command runs from here, in parallel with the fade.
     function markTransitionStarted(path) {
         if (path.length === 0 || path !== requestedPath)
             return
+        activeCrossfadeDuration = configuredCrossfadeDuration
         _transitionStartedAt = clock()
-        traceEvent("crossfade-start", {})
+        traceEvent("crossfade-start", { "duration": activeCrossfadeDuration })
         // A restored wallpaper (generation 0) and a fade superseded by a newer
         // request must not start a palette command.
         if (_requestGeneration <= 0 || _requestGeneration !== generation)
@@ -364,9 +368,9 @@ QtObject {
     }
 
     function remainingCrossfade() {
-        if (_transitionStartedAt <= 0)
-            return crossfadeDuration
-        const remaining = crossfadeDuration - (clock() - _transitionStartedAt)
+        if (_transitionStartedAt <= 0 || activeCrossfadeDuration <= 0)
+            return 0
+        const remaining = activeCrossfadeDuration - (clock() - _transitionStartedAt)
         return remaining > 0 ? remaining : 0
     }
 
