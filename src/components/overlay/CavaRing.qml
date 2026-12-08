@@ -9,9 +9,9 @@ Item {
     id: root
 
     property bool active: false
-    readonly property bool enabled: (Config.moduleEnabled("cava") || Config.moduleAuto("cava"))
+    readonly property bool cavaAvailable: (Config.moduleEnabled("cava") || Config.moduleAuto("cava"))
                                      && Capabilities.cava
-    readonly property bool unavailable: active && !enabled
+    readonly property bool unavailable: active && !cavaAvailable
     property color barColor: "#ffffff"
     property color messageColor: Qt.rgba(1, 1, 1, 0.55)
     property int barCount: 64
@@ -58,7 +58,7 @@ Item {
 
     Process {
         id: cava
-        running: root.active && root.enabled
+        running: root.active && root.cavaAvailable
         command: ["cava", "-p", root.cavaConfig]
 
         stdout: SplitParser {
@@ -67,7 +67,7 @@ Item {
         }
 
         onExited: (exitCode, exitStatus) => {
-            if (root.active && root.enabled)
+            if (root.active && root.cavaAvailable)
                 root.failed = true
         }
     }
