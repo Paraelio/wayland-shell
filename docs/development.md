@@ -29,7 +29,7 @@ and exits silently with code 255 on this project. Use the Qt 6 binary:
 ```
 
 `qmllint` must run from the repository root so relative QML imports resolve.
-The current baseline is 0 errors and 371 warnings across all tracked QML files;
+The current baseline is 0 errors and 363 warnings across all tracked QML files;
 warning cleanup is QM-053. `qmlformat` sorts imports by default; pass `-n` to
 preserve their order.
 
