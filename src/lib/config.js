@@ -22,6 +22,9 @@ function defaults() {
             "media": true,
             "wallpaper": true,
             "apiHub": true,
+            "freeGames": false,
+            "arxiv": false,
+            "euler": false,
             "clipboard": "auto",
             "cava": "auto",
             "capture": "auto",
@@ -194,7 +197,7 @@ function validate(raw) {
         if (!isPlainObject(raw.modules))
             errors.push("modules: expected an object; using defaults")
         else {
-            var moduleKeys = ["bar", "controlCenter", "launcher", "notifications", "media", "wallpaper", "apiHub", "clipboard", "cava", "capture", "gitHubContributions"]
+            var moduleKeys = ["bar", "controlCenter", "launcher", "notifications", "media", "wallpaper", "apiHub", "freeGames", "arxiv", "euler", "clipboard", "cava", "capture", "gitHubContributions"]
             warnUnknown(raw.modules, moduleKeys, errors, "modules.")
             result.modules.bar = readBool(raw.modules, "bar", result.modules.bar, errors, "modules.")
             result.modules.controlCenter = readBool(raw.modules, "controlCenter", result.modules.controlCenter, errors, "modules.")
@@ -203,6 +206,9 @@ function validate(raw) {
             result.modules.media = readBool(raw.modules, "media", result.modules.media, errors, "modules.")
             result.modules.wallpaper = readBool(raw.modules, "wallpaper", result.modules.wallpaper, errors, "modules.")
             result.modules.apiHub = readBool(raw.modules, "apiHub", result.modules.apiHub, errors, "modules.")
+            result.modules.freeGames = readBool(raw.modules, "freeGames", result.modules.freeGames, errors, "modules.")
+            result.modules.arxiv = readBool(raw.modules, "arxiv", result.modules.arxiv, errors, "modules.")
+            result.modules.euler = readBool(raw.modules, "euler", result.modules.euler, errors, "modules.")
             result.modules.clipboard = readAutoBool(raw.modules, "clipboard", result.modules.clipboard, errors, "modules.")
             result.modules.cava = readAutoBool(raw.modules, "cava", result.modules.cava, errors, "modules.")
             result.modules.capture = readAutoBool(raw.modules, "capture", result.modules.capture, errors, "modules.")
