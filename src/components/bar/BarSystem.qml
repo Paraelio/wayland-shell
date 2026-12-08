@@ -13,7 +13,8 @@ Row {
     property real memValue: -1
     property real memTotal: -1
 
-    readonly property int powerProfile: PowerProfiles.profile
+    readonly property int powerProfile:
+        Capabilities.powerProfiles ? PowerProfiles.profile : -1
     readonly property string perfText: {
         if (powerProfile === PowerProfile.Performance) return "Perf"
         if (powerProfile === PowerProfile.PowerSaver) return "Saver"
@@ -40,6 +41,8 @@ Row {
     readonly property string perfGlyph: ""
 
     function cyclePowerProfile(): void {
+        if (!Capabilities.powerProfiles)
+            return
         if (powerProfile === PowerProfile.Performance)
             PowerProfiles.profile = PowerProfile.PowerSaver
         else if (powerProfile === PowerProfile.PowerSaver)
@@ -282,6 +285,7 @@ Row {
     Item {
         id: perfItem
 
+        visible: Capabilities.powerProfiles
         width: perfRow.implicitWidth
         height: Math.round(24 * Theme.barScale)
         anchors.verticalCenter: parent.verticalCenter
