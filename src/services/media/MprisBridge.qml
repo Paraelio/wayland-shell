@@ -3,38 +3,28 @@ pragma Singleton
 import QtQuick
 import Quickshell
 import Quickshell.Services.Mpris
-import Quickshell.Io
 import "../../services"
+
 QtObject {
     id: bridge
 
-    readonly property string ytmBin: Quickshell.env("HOME") + "/Projects/ytm-player/.venv/bin/ytm"
-    readonly property string startScript: Quickshell.env("HOME") + "/.config/hypr/scripts/start_ytm.sh"
-    readonly property string fallbackTerm: "ghostty"
-    readonly property string fallbackClass: "com.reinhack.ytm"
-    
-    property bool _launching: false
-    property int _resumeRetries: 0
+    readonly property var players: Mpris.players ? Mpris.players.values : []
 
-    
+    // Prefer the player that is actually playing and has metadata. No
+    // player-specific identity bonuses: any MPRIS player competes equally.
     readonly property var realPlayer: {
-        const list = Mpris.players.values
-        if (!list || list.length === 0) return null
-
         let best = null
         let bestScore = -1
 
-        for (let i = 0; i < list.length; ++i) {
-            const p = list[i]
-            if (!p) continue
+        for (let i = 0; i < players.length; ++i) {
+            const p = players[i]
+            if (!p)
+                continue
 
             let score = 0
-            const identity = ((p.identity || "") + " " + (p.desktopEntry || "")).toLowerCase()
-
             if (p.playbackState === MprisPlaybackState.Playing) score += 100
-            if (identity.indexOf("youtube") !== -1 || identity.indexOf("mixtapes") !== -1
-                    || identity.indexOf("ytm") !== -1) score += 60
-            if (p.trackTitle) score += 10
+            if (p.trackTitle && p.trackTitle.length > 0) score += 20
+            if (p.trackArtist && p.trackArtist.length > 0) score += 5
             if (p.canControl) score += 5
 
             if (score > bestScore) {
@@ -45,13 +35,13 @@ QtObject {
         return best
     }
 
-    
-    readonly property bool hasRealTrack: realPlayer !== null 
-        && realPlayer.trackTitle !== undefined 
-        && realPlayer.trackTitle !== null 
+    readonly property bool hasRealTrack: realPlayer !== null
+        && realPlayer.trackTitle !== undefined
+        && realPlayer.trackTitle !== null
         && realPlayer.trackTitle.length > 0
 
-    
+    readonly property bool hasRealPlayer: realPlayer !== null
+
     property QtObject fakePlayer: QtObject {
         property int playbackState: MprisPlaybackState.Paused
         property bool isPlaying: false
@@ -65,28 +55,26 @@ QtObject {
         property double position: LastPlayed.adapter.position
         property double length: LastPlayed.adapter.length
 
-        property bool canControl: true
+        property bool canControl: false
         property bool canGoNext: false
         property bool canGoPrevious: false
-        property bool canTogglePlaying: true
-        property bool canPlay: true
-        property bool canPause: true
+        property bool canTogglePlaying: false
+        property bool canPlay: false
+        property bool canPause: false
+        property bool shuffleSupported: false
+        property bool shuffle: false
 
         function togglePlaying() {}
+        function play() {}
+        function pause() {}
         function next() {}
         function previous() {}
     }
 
-    
     readonly property var player: {
-        
-        if (hasRealTrack) return realPlayer;
-        
-        
-        if (LastPlayed.adapter.title.length > 0) return fakePlayer;
-        
-        
-        return realPlayer; 
+        if (hasRealTrack) return realPlayer
+        if (LastPlayed.adapter.title.length > 0) return fakePlayer
+        return realPlayer
     }
 
     readonly property bool hasPlayer: player !== null
@@ -102,35 +90,45 @@ QtObject {
     readonly property double position: player ? (player.position || 0) : 0
     readonly property double length: player ? (player.length || 0) : 0
 
-    readonly property bool canNext: player ? (player.canGoNext || player.canControl) : false
-    readonly property bool canPrevious: player ? (player.canGoPrevious || player.canControl) : false
-    readonly property bool canToggle: player ? (player.canTogglePlaying || player.canPlay
-                                                || player.canPause || player.canControl) : false
+    readonly property bool canNext: realPlayer
+                                    ? (realPlayer.canGoNext || realPlayer.canControl)
+                                    : false
+    readonly property bool canPrevious: realPlayer
+                                        ? (realPlayer.canGoPrevious || realPlayer.canControl)
+                                        : false
+    readonly property bool canToggle: realPlayer
+                                      ? (realPlayer.canTogglePlaying || realPlayer.canPlay
+                                         || realPlayer.canPause || realPlayer.canControl)
+                                      : false
+    readonly property bool shuffleSupported: realPlayer
+                                             ? realPlayer.shuffleSupported === true
+                                             : false
+    readonly property bool shuffleEnabled: realPlayer && shuffleSupported
+                                           ? realPlayer.shuffle === true
+                                           : false
 
-    
     onRealPlayerChanged: {
-        if (realPlayer) {
-            _launching = false
-            _resumeRetries = 0
+        if (realPlayer)
             updateLastPlayed()
-        }
     }
 
     property Connections connections: Connections {
         target: bridge.realPlayer
-        function onTrackTitleChanged() { if (bridge.realPlayer) updateLastPlayed() }
-        function onTrackArtistChanged() { if (bridge.realPlayer) updateLastPlayed() }
-        function onTrackArtUrlChanged() { if (bridge.realPlayer) updateLastPlayed() }
-        function onPlaybackStateChanged() { if (bridge.realPlayer) updateLastPlayed() }
+        function onTrackTitleChanged() { if (bridge.realPlayer) bridge.updateLastPlayed() }
+        function onTrackArtistChanged() { if (bridge.realPlayer) bridge.updateLastPlayed() }
+        function onTrackArtUrlChanged() { if (bridge.realPlayer) bridge.updateLastPlayed() }
+        function onPlaybackStateChanged() { if (bridge.realPlayer) bridge.updateLastPlayed() }
         function onPositionChanged() {
-            if (bridge.realPlayer && bridge.realPlayer.isPlaying) updateLastPlayed()
+            if (bridge.realPlayer && bridge.realPlayer.isPlaying)
+                bridge.updateLastPlayed()
         }
     }
 
-    function updateLastPlayed() {
-        if (!realPlayer) return
-        
-        if (!realPlayer.trackTitle || realPlayer.trackTitle.length === 0) return
+    function updateLastPlayed(): void {
+        if (!realPlayer)
+            return
+        if (!realPlayer.trackTitle || realPlayer.trackTitle.length === 0)
+            return
 
         LastPlayed.update(
             realPlayer.trackTitle,
@@ -142,76 +140,29 @@ QtObject {
         )
     }
 
-    
-    function launchPlayer() {
-        if (_launching) return
-        _launching = true
-        _resumeRetries = 0
-
-        console.log("[MprisBridge] Abrindo ytm-player...")
-        
-        const cmd = "if [ -x \"" + startScript + "\" ]; then \"" + startScript + "\"; " +
-                    "else " + fallbackTerm + " --class=" + fallbackClass + " -e \"" + ytmBin + "\"; fi"
-        
-        Quickshell.execDetached(["sh", "-c", cmd])
-        resumeTimer.start()
-    }
-
-    property Timer resumeTimer: Timer {
-        interval: 3000
-        repeat: true
-        onTriggered: {
-            if (bridge.hasRealTrack) {
-                running = false
-                return
-            }
-            
-            if (bridge._resumeRetries >= 4) {
-                console.log("[MprisBridge] Timeout trying to resume session.")
-                running = false
-                bridge._launching = false
-                return
-            }
-
-            bridge._resumeRetries++
-            Quickshell.execDetached(["sh", "-c", bridge.ytmBin + " play 2>/dev/null"])
-            console.log("Tocamos")
-        }
-    }
-
-    
     function togglePlay(): void {
-        
-        
-        if (realPlayer !== null && !hasRealTrack) {
-            if (realPlayer.canPlay) realPlayer.play()
-            else if (realPlayer.canTogglePlaying) realPlayer.togglePlaying()
-            
-            Quickshell.execDetached(["sh", "-c", bridge.ytmBin + " play 2>/dev/null"])
+        const p = realPlayer
+        if (!p)
             return
-        }
-
-        
-        if (realPlayer === null && LastPlayed.adapter.title.length > 0) {
-            launchPlayer()
-            return
-        }
-
-        
-        if (realPlayer !== null) {
-            const p = realPlayer
-            if (p.canTogglePlaying) p.togglePlaying()
-            else if (p.isPlaying && p.canPause) p.pause()
-            else if (!p.isPlaying && p.canPlay) p.play()
-            else if (p.canControl) p.togglePlaying()
-        }
+        if (p.canTogglePlaying) p.togglePlaying()
+        else if (p.isPlaying && p.canPause) p.pause()
+        else if (!p.isPlaying && p.canPlay) p.play()
+        else if (p.canControl) p.togglePlaying()
     }
 
     function next(): void {
-        if (realPlayer !== null) realPlayer.next()
+        if (realPlayer)
+            realPlayer.next()
     }
 
     function previous(): void {
-        if (realPlayer !== null) realPlayer.previous()
+        if (realPlayer)
+            realPlayer.previous()
+    }
+
+    function toggleShuffle(): void {
+        if (!realPlayer || !shuffleSupported || !realPlayer.canControl)
+            return
+        realPlayer.shuffle = !realPlayer.shuffle
     }
 }
