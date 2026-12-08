@@ -206,6 +206,27 @@ test("http.get abort cancels a scheduled retry", () => {
     assert.equal(scheduler.pending, 0)
 })
 
+test("http.get sends the configured headers", () => {
+    const sent = {}
+    Http.get("https://example.test/headers", {
+        headers: { "User-Agent": "QuickMuse-test", "Accept": "text/html" },
+        onSuccess: () => {},
+        onError: () => assert.fail("should not fail")
+    }, () => ({
+        readyState: 0,
+        open() {},
+        setRequestHeader(name, value) { sent[name] = value },
+        send() {
+            this.readyState = 4
+            this.status = 200
+            this.responseText = "ok"
+            this.onreadystatechange()
+        },
+        abort() {}
+    }))
+    assert.deepEqual(sent, { "User-Agent": "QuickMuse-test", "Accept": "text/html" })
+})
+
 test("http.parseJson rejects empty and malformed documents", () => {
     assert.equal(Http.parseJson(""), null)
     assert.equal(Http.parseJson("   "), null)
