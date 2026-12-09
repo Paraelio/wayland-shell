@@ -16,7 +16,7 @@ description, the affected file, steps to reproduce, and the impact if known.
 
 ## Scope
 
-QuickMuse runs with the user's session privileges and launches external tools.
+Paraelio Shell runs with the user's session privileges and launches external tools.
 Relevant areas include command construction and argument handling, file and
 path handling, clipboard and screen-capture data, HTTP responses from external
 APIs, and the scripts in `scripts/`.
