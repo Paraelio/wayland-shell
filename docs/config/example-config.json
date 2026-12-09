@@ -41,5 +41,11 @@
   "capture": {
     "screenshotDirectory": "",
     "videoDirectory": ""
+  },
+  "notifications": {
+    "expireTimeout": 8000,
+    "maxToasts": 3,
+    "historyLimit": 100,
+    "animationDuration": 180
   }
 }

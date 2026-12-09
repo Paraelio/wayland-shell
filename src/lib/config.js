@@ -47,6 +47,12 @@ function defaults() {
         "capture": {
             "screenshotDirectory": "",
             "videoDirectory": ""
+        },
+        "notifications": {
+            "expireTimeout": 8000,
+            "maxToasts": 3,
+            "historyLimit": 100,
+            "animationDuration": 180
         }
     }
 }
@@ -262,7 +268,21 @@ function validate(raw) {
         }
     }
 
-    warnUnknown(raw, ["version", "theme", "modules", "launcher", "wallpaper", "media", "capture"], errors, "")
+    if (raw.notifications !== undefined) {
+        if (!isPlainObject(raw.notifications))
+            errors.push("notifications: expected an object; using defaults")
+        else {
+            warnUnknown(raw.notifications, ["expireTimeout", "maxToasts", "historyLimit", "animationDuration"], errors, "notifications.")
+            // Kept as an integer in 0-60000 ms. 0 disables automatic expiry
+            // for notifications that rely on the server default.
+            result.notifications.expireTimeout = readInt(raw.notifications, "expireTimeout", result.notifications.expireTimeout, 0, 60000, errors, "notifications.")
+            result.notifications.maxToasts = readInt(raw.notifications, "maxToasts", result.notifications.maxToasts, 0, 10, errors, "notifications.")
+            result.notifications.historyLimit = readInt(raw.notifications, "historyLimit", result.notifications.historyLimit, 0, 1000, errors, "notifications.")
+            result.notifications.animationDuration = readDuration(raw.notifications, "animationDuration", result.notifications.animationDuration, errors, "notifications.")
+        }
+    }
+
+    warnUnknown(raw, ["version", "theme", "modules", "launcher", "wallpaper", "media", "capture", "notifications"], errors, "")
     return { "value": result, "errors": errors }
 }
 

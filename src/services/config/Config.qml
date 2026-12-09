@@ -53,6 +53,7 @@ QtObject {
     readonly property var wallpaper: value.wallpaper
     readonly property var media: value.media
     readonly property var capture: value.capture
+    readonly property var notifications: value.notifications
 
     property var _reported: ({})
 

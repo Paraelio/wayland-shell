@@ -8,6 +8,31 @@ While the major version is `0`, a minor release may contain breaking changes.
 
 ## [Unreleased]
 
+### Added
+
+- Notification actions, the Freedesktop default action, urgency-aware
+  expiration and native `resident`/`transient` handling.
+- Shared `NotificationCard` with plain, avatar, content-image and action
+  layouts for toasts and the notification center.
+- Grouped notification history with per-group expansion, per-app and global
+  dismissal, timestamps and preserved expired entries.
+- `notifications.expireTimeout`, `maxToasts`, `historyLimit` and
+  `animationDuration` configuration fields, validation, JSON Schema and
+  documentation.
+
+### Changed
+
+- `Notifs` now owns the full notification lifecycle, including expiration,
+  deduplication by id, Do Not Disturb and history retention; visual components
+  only render records and forward user intent.
+- The notification server advertises only the capabilities the UI implements.
+- Toasts and notification groups animate entry/exit, and hover pauses a toast's
+  remaining lifetime.
+
+### Removed
+
+- `NotificationToast.qml`, replaced by the shared `NotificationCard.qml`.
+
 ## [1.0.0] - 2026-12-08
 
 ### Added

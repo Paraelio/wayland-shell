@@ -149,6 +149,23 @@ Boolean modules accept only `true` or `false`. `clipboard`, `cava` and
 | `screenshotDirectory` | string | `""` | Any string | Validated and exposed as `Config.capture.screenshotDirectory`; `CaptureService` currently saves screenshots to `Config.paths.picturesDir`. |
 | `videoDirectory` | string | `""` | Any string | Validated and exposed as `Config.capture.videoDirectory`; `CaptureService` currently saves recordings to `Config.paths.videosDir`. |
 
+### `notifications`
+
+These values are applied at runtime by the `Notifs` service. A running shell
+picks up edits because `Config.qml` watches the file.
+
+| Field | Type | Default | Accepted | Effect |
+|-------|------|---------|----------|--------|
+| `expireTimeout` | integer | `8000` | `0`–`60000` ms | Fallback toast lifetime when a sender does not supply `expire_timeout`. `0` disables automatic expiry for normal notifications. Critical notifications without an explicit timeout never expire. The runtime rounds a number and clamps it to the range. |
+| `maxToasts` | integer | `3` | `0`–`10` | Maximum toast cards shown simultaneously. Notifications beyond the limit stay in the center until they expire or are dismissed. `0` disables toast popups without dropping history. The runtime rounds and clamps. |
+| `historyLimit` | integer | `100` | `0`–`1000` | Maximum expired notifications retained. Live toasts are always kept, so `0` keeps no archived history while toasts still work. The runtime rounds and clamps. |
+| `animationDuration` | integer | `180` | `0`–`5000` ms | Toast entry/exit, group expansion and notification center transitions. `0` disables the animations. Non-integers and out-of-range values fall back to `180`. |
+
+The sender still wins where the Freedesktop specification gives it control:
+`expire_timeout` in seconds overrides `expireTimeout`, `-1` means "use the
+configured default", `0` means "never expire", `resident` notifications stay
+until dismissed, and `transient` notifications skip the history entirely.
+
 ## "auto" semantics
 
 `modules.clipboard`, `modules.cava` and `modules.capture` accept `true`,
@@ -282,6 +299,12 @@ your old configuration.
   "capture": {
     "screenshotDirectory": "",
     "videoDirectory": ""
+  },
+  "notifications": {
+    "expireTimeout": 8000,
+    "maxToasts": 3,
+    "historyLimit": 100,
+    "animationDuration": 180
   }
 }
 ```

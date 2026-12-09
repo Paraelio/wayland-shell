@@ -10,7 +10,7 @@ QuickMuse turns a Hyprland session into a complete desktop: media controls and s
 - **Now-playing overlay** with a blurred cover backdrop, circular cover, 64-bar radial visualizer, LRCLIB lyrics, adaptive palette and keyboard controls.
 - **Control center** for audio, brightness, Wi-Fi, Bluetooth, DND, idle inhibition, per-app volume, RAM/disk rings, GitHub activity and lock/power actions.
 - **Launcher** for applications, files, calculator expressions and shell commands with history.
-- **Notification daemon** with toast popups, history, Do Not Disturb and optional sound.
+- **Notification daemon** with action-aware toast popups, grouped history, Do Not Disturb and optional sound.
 - **Pickers and menus** for Wi-Fi, Bluetooth, clipboard, wallpapers, power and context actions.
 - **Extras**: volume/brightness OSD, API hub (Free Games, arXiv, Project Euler) and a screenshot/recording UI.
 

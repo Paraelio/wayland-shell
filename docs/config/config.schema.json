@@ -42,6 +42,11 @@
       "title": "Capture",
       "description": "Screenshot and recording output settings.",
       "$ref": "#/$defs/capture"
+    },
+    "notifications": {
+      "title": "Notifications",
+      "description": "Toast lifetime, toast stack size, history size and animation speed.",
+      "$ref": "#/$defs/notifications"
     }
   },
   "$defs": {
@@ -318,6 +323,49 @@
           "type": "string",
           "default": "",
           "examples": ["", "~/Videos/Recordings"]
+        }
+      }
+    },
+    "notifications": {
+      "title": "Notifications",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "expireTimeout": {
+          "title": "Default expiration",
+          "description": "Fallback lifetime in milliseconds for notifications that do not request an explicit expire_timeout. 0 disables automatic expiration for normal notifications; critical notifications without an explicit timeout never expire. Values are rounded and clamped to 0-60000.",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 60000,
+          "default": 8000,
+          "examples": [0, 5000, 8000, 15000]
+        },
+        "maxToasts": {
+          "title": "Maximum simultaneous toasts",
+          "description": "Maximum number of toast cards visible at once. Older notifications remain available in the center until they expire or are dismissed. Values are rounded and clamped to 0-10.",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 10,
+          "default": 3,
+          "examples": [0, 1, 3, 5]
+        },
+        "historyLimit": {
+          "title": "Maximum archived notifications",
+          "description": "Maximum number of expired notifications kept in the history. Live toasts are not counted against the limit. Values are rounded and clamped to 0-1000.",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000,
+          "default": 100,
+          "examples": [0, 50, 100, 500]
+        },
+        "animationDuration": {
+          "title": "Notification animation duration",
+          "description": "Toast and group animation duration in milliseconds. 0 disables animations; non-integers and values outside 0-5000 fall back to 180.",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 5000,
+          "default": 180,
+          "examples": [0, 120, 180, 300]
         }
       }
     }
