@@ -2,7 +2,7 @@
 
 ## Supported versions
 
-Only the `main` branch is supported. There are no released versions yet.
+Only the latest release and the `main` branch are supported.
 
 ## Reporting a vulnerability
 
