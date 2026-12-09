@@ -17,7 +17,7 @@ Centered command palette implemented by `src/components/launcher/Launcher.qml`.
 - File search debounces input and runs `find` with an explicit argument list (no shell).
 - Calculator evaluates locally without `eval()` and copies the result to the clipboard with `wl-copy` on `Enter`.
 - Command mode lists the shell's own history plus `$HISTFILE` when set; `Shift+Enter` runs the command in a resolved terminal, otherwise it runs in the background and posts the output through the internal notification channel.
-- Executed commands are recorded in `$XDG_STATE_HOME/quickmuse/launcher-history.json`.
+- Executed commands are recorded in `$XDG_STATE_HOME/paraelio-shell/launcher-history.json`.
 - Clicking a result activates it; hovering updates the selection.
 
 ## Keys
