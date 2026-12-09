@@ -2,7 +2,7 @@
 // A factory can be injected so the logic is testable outside QML.
 
 // Honest identification for servers that reject the default Qt user agent.
-var USER_AGENT = "QuickMuse/0.1 (+https://github.com/Caetanoag/QuickMuse)"
+var USER_AGENT = "ParaelioShell/0.1 (+https://github.com/Paraelio/wayland-shell)"
 
 function get(url, handlers, xhrFactory) {
     handlers = handlers || {}
