@@ -26,7 +26,7 @@ PanelWindow {
     color: "transparent"
     exclusionMode: ExclusionMode.Ignore
     WlrLayershell.layer: WlrLayer.Overlay
-    WlrLayershell.namespace: "quickmuse-control-center"
+    WlrLayershell.namespace: "paraelio-shell-control-center"
     WlrLayershell.keyboardFocus: opened
                                 ? WlrKeyboardFocus.OnDemand
                                 : WlrKeyboardFocus.None
