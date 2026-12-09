@@ -1,16 +1,105 @@
-import QtQuick
-import Quickshell
-import Quickshell.Wayland
-import Quickshell.Hyprland
-import QtQuick.Effects
-import "../../services/Thumb.js" as Thumb
 import "../../services"
+import "../../services/Thumb.js" as Thumb
+import QtQuick
+import QtQuick.Effects
+import Quickshell
+import Quickshell.Hyprland
+import Quickshell.Wayland
 
 PanelWindow {
     id: overlay
 
+    readonly property url placeholder: Qt.resolvedUrl("../../../assets/placeholder.png")
+    readonly property real coverSize: Math.min(Math.min(width, height) * 0.34, 460)
+    readonly property real ringGap: Math.max(8, Math.round(coverSize * 0.03))
+    readonly property real ringBarLength: Math.max(36, Math.round(coverSize * 0.16))
+    readonly property real coverStageSize: coverSize + 2 * (ringGap + ringBarLength)
+    property color animatedBackgroundStart: controls.backgroundStart
+    property color animatedBackgroundEnd: controls.backgroundEnd
+    property color animatedContentColor: controls.contentColor
+    property color animatedTopContentColor: controls.topContentColor
+    readonly property var player: MprisBridge.player
+
+    function prepareShow() {
+        const monitor = Hyprland.focusedMonitor;
+        if (monitor) {
+            for (let i = 0; i < Quickshell.screens.length; ++i) {
+                if (Quickshell.screens[i].name === monitor.name) {
+                    screen = Quickshell.screens[i];
+                    return ;
+                }
+            }
+        }
+        if (Quickshell.screens.length > 0)
+            screen = Quickshell.screens[0];
+
+    }
+
+    function invokeNext() {
+        controls.next();
+    }
+
+    function invokePrevious() {
+        controls.previous();
+    }
+
+    function invokePlayPause() {
+        controls.playPause();
+    }
+
+    function invokeShuffle() {
+        controls.toggleShuffle();
+    }
+
+    function invokeQueue() {
+        if (queuePopup.opened)
+            queuePopup.close();
+        else
+            queuePopup.open();
+    }
+
+    function debugStatus() : string {
+        return JSON.stringify({
+            "visible": overlay.visible,
+            "player": MprisBridge.identity,
+            "title": MprisBridge.title,
+            "artist": MprisBridge.artist,
+            "artUrl": MprisBridge.artUrl,
+            "playing": MprisBridge.playing,
+            "accent": controls.accent.toString(),
+            "dominant": controls.dominant.toString(),
+            "dominantIsLight": controls.dominantIsLight,
+            "backgroundStart": controls.backgroundStart.toString(),
+            "backgroundEnd": controls.backgroundEnd.toString(),
+            "contentColor": controls.contentColor.toString(),
+            "shuffle": controls.shuffleEnabled,
+            "shuffleSupported": controls.canShuffle,
+            "cavaActive": cavaRing.active,
+            "cavaRunning": cavaRing.running,
+            "cavaFailed": cavaRing.failed,
+            "cavaFrames": cavaRing.frames,
+            "lyricLine": lyrics.currentLine,
+            "lyricsLoading": lyrics.loading,
+            "lyricsLines": lyrics.lines.length,
+            "lyricsError": lyrics.lastError
+        });
+    }
+
     visible: false
     color: "transparent"
+    WlrLayershell.layer: WlrLayer.Overlay
+    WlrLayershell.namespace: "quickshell-overlay"
+    WlrLayershell.keyboardFocus: WlrKeyboardFocus.OnDemand
+    exclusionMode: ExclusionMode.Ignore
+    screen: Quickshell.screens.length > 0 ? Quickshell.screens[0] : null
+    onVisibleChanged: {
+        if (!visible) {
+            queuePopup.close();
+            toastRect.message = "";
+        } else {
+            controls.focusedIndex = 2;
+        }
+    }
 
     anchors {
         top: true
@@ -19,190 +108,76 @@ PanelWindow {
         right: true
     }
 
-    WlrLayershell.layer: WlrLayer.Overlay
-    WlrLayershell.namespace: "quickshell-overlay"
-    WlrLayershell.keyboardFocus: WlrKeyboardFocus.OnDemand
-    exclusionMode: ExclusionMode.Ignore
-
-    screen: Quickshell.screens.length > 0 ? Quickshell.screens[0] : null
-
-    readonly property url placeholder: Qt.resolvedUrl("../../../assets/placeholder.png")
-    readonly property real coverSize: Math.min(Math.min(width, height) * 0.34, 460)
-    readonly property real ringGap: Math.max(8, Math.round(coverSize * 0.03))
-    readonly property real ringBarLength: Math.max(36, Math.round(coverSize * 0.16))
-    readonly property real coverStageSize: coverSize + 2 * (ringGap + ringBarLength)
-
-    property color animatedBackgroundStart: controls.backgroundStart
-    property color animatedBackgroundEnd: controls.backgroundEnd
-    property color animatedContentColor: controls.contentColor
-    property color animatedTopContentColor: controls.topContentColor
-
-    Behavior on animatedBackgroundStart {
-        ColorAnimation {
-            duration: 240
-            easing.type: Easing.OutCubic
-        }
-    }
-
-    Behavior on animatedBackgroundEnd {
-        ColorAnimation {
-            duration: 240
-            easing.type: Easing.OutCubic
-        }
-    }
-
-    Behavior on animatedContentColor {
-        ColorAnimation {
-            duration: 240
-            easing.type: Easing.OutCubic
-        }
-    }
-
-    Behavior on animatedTopContentColor {
-        ColorAnimation {
-            duration: 240
-            easing.type: Easing.OutCubic
-        }
-    }
-
     LyricsService {
         id: lyrics
+
         player: MprisBridge.player
         title: MprisBridge.title
         artist: MprisBridge.artist
         active: overlay.visible
     }
+
     Connections {
-        target: Hyprland
         function onFocusedWorkspaceChanged() {
             if (overlay.visible)
-                overlay.visible = false
-        }
-    }
-    readonly property var player: MprisBridge.player
+                overlay.visible = false;
 
-    function prepareShow(): void {
-        const monitor = Hyprland.focusedMonitor
-        if (monitor) {
-            for (let i = 0; i < Quickshell.screens.length; ++i) {
-                if (Quickshell.screens[i].name === monitor.name) {
-                    screen = Quickshell.screens[i]
-                    return
-                }
-            }
         }
 
-        if (Quickshell.screens.length > 0)
-            screen = Quickshell.screens[0]
-    }
-
-    function invokeNext(): void {
-        controls.next()
-    }
-
-    function invokePrevious(): void {
-        controls.previous()
-    }
-
-    function invokePlayPause(): void {
-        controls.playPause()
-    }
-
-    function invokeShuffle(): void {
-        controls.toggleShuffle()
-    }
-
-    function invokeQueue(): void {
-        if (queuePopup.opened)
-            queuePopup.close()
-        else
-            queuePopup.open()
-    }
-
-    function debugStatus(): string {
-        return JSON.stringify({
-            visible: overlay.visible,
-            player: MprisBridge.identity,
-            title: MprisBridge.title,
-            artist: MprisBridge.artist,
-            artUrl: MprisBridge.artUrl,
-            playing: MprisBridge.playing,
-            accent: controls.accent.toString(),
-            dominant: controls.dominant.toString(),
-            dominantIsLight: controls.dominantIsLight,
-            backgroundStart: controls.backgroundStart.toString(),
-            backgroundEnd: controls.backgroundEnd.toString(),
-            contentColor: controls.contentColor.toString(),
-            shuffle: controls.shuffleEnabled,
-            shuffleSupported: controls.canShuffle,
-            cavaActive: cavaRing.active,
-            cavaRunning: cavaRing.running,
-            cavaFailed: cavaRing.failed,
-            cavaFrames: cavaRing.frames,
-            lyricLine: lyrics.currentLine,
-            lyricsLoading: lyrics.loading,
-            lyricsLines: lyrics.lines.length,
-            lyricsError: lyrics.lastError
-        })
-    }
-
-    onVisibleChanged: {
-        if (!visible) {
-            queuePopup.close()
-            toastRect.message = ""
-        } else {
-            controls.focusedIndex = 2
-        }
+        target: Hyprland
     }
 
     Item {
         id: content
+
         anchors.fill: parent
         focus: overlay.visible
-
         Keys.onEscapePressed: (event) => {
-            if (queuePopup.opened) {
-                queuePopup.close()
-            } else {
-                overlay.visible = false
-            }
-            event.accepted = true
+            if (queuePopup.opened)
+                queuePopup.close();
+            else
+                overlay.visible = false;
+            event.accepted = true;
         }
-
         Keys.onLeftPressed: (event) => {
             if (queuePopup.opened)
-                return
-            controls.moveFocus(-1)
-            event.accepted = true
-        }
+                return ;
 
+            controls.moveFocus(-1);
+            event.accepted = true;
+        }
         Keys.onRightPressed: (event) => {
             if (queuePopup.opened)
-                return
-            controls.moveFocus(1)
-            event.accepted = true
-        }
+                return ;
 
+            controls.moveFocus(1);
+            event.accepted = true;
+        }
         Keys.onReturnPressed: (event) => {
             if (queuePopup.opened)
-                return
-            controls.activateFocused()
-            event.accepted = true
-        }
+                return ;
 
+            controls.activateFocused();
+            event.accepted = true;
+        }
         Keys.onEnterPressed: (event) => {
             if (queuePopup.opened)
-                return
-            controls.activateFocused()
-            event.accepted = true
+                return ;
+
+            controls.activateFocused();
+            event.accepted = true;
         }
+
         Connections {
-            target: queuePopup
             function onOpenedChanged() {
                 if (!queuePopup.opened && overlay.visible)
-                    content.forceActiveFocus()
+                    content.forceActiveFocus();
+
             }
+
+            target: queuePopup
         }
+
         Rectangle {
             anchors.fill: parent
             color: "#0a0a11"
@@ -210,6 +185,7 @@ PanelWindow {
 
         Image {
             id: bgSource
+
             anchors.fill: parent
             source: Thumb.hiRes(MprisBridge.artUrl)
             fillMode: Image.PreserveAspectCrop
@@ -221,7 +197,7 @@ PanelWindow {
             anchors.fill: parent
             source: bgSource
             blurEnabled: true
-            blur: 1.0
+            blur: 1
             blurMax: 64
             saturation: 0.85
             visible: MprisBridge.artUrl.toString().length > 0
@@ -233,12 +209,14 @@ PanelWindow {
         }
 
         Row {
+            spacing: 12
+
             anchors {
                 top: parent.top
                 left: parent.left
                 margins: 38
             }
-            spacing: 12
+
         }
 
         Column {
@@ -254,6 +232,7 @@ PanelWindow {
 
                 CavaRing {
                     id: cavaRing
+
                     anchors.centerIn: parent
                     width: overlay.coverStageSize
                     height: overlay.coverStageSize
@@ -261,9 +240,7 @@ PanelWindow {
                     maxBarLength: overlay.ringBarLength
                     active: overlay.visible
                     barColor: controls.accent
-                    messageColor: Qt.rgba(overlay.animatedContentColor.r,
-                                          overlay.animatedContentColor.g,
-                                          overlay.animatedContentColor.b, 0.55)
+                    messageColor: Qt.rgba(overlay.animatedContentColor.r, overlay.animatedContentColor.g, overlay.animatedContentColor.b, 0.55)
                 }
 
                 CoverArt {
@@ -274,6 +251,7 @@ PanelWindow {
                     fallback: overlay.placeholder
                     circular: true
                 }
+
             }
 
             Column {
@@ -283,9 +261,7 @@ PanelWindow {
                 Text {
                     width: parent.width
                     horizontalAlignment: Text.AlignHCenter
-                    text: MprisBridge.title.length > 0
-                          ? MprisBridge.title
-                          : (MprisBridge.hasPlayer ? "Untitled track" : "No active player")
+                    text: MprisBridge.title.length > 0 ? MprisBridge.title : (MprisBridge.hasPlayer ? "Untitled track" : "No active player")
                     color: "#ffffff"
                     style: Text.Outline
                     styleColor: "#000000"
@@ -298,11 +274,7 @@ PanelWindow {
                 Text {
                     width: parent.width
                     horizontalAlignment: Text.AlignHCenter
-                    text: MprisBridge.artist.length > 0
-                          ? MprisBridge.artist
-                          : (MprisBridge.hasPlayer
-                             ? MprisBridge.identity
-                             : "Inicie o YouTube Music ou outro player MPRIS")
+                    text: MprisBridge.artist.length > 0 ? MprisBridge.artist : (MprisBridge.hasPlayer ? MprisBridge.identity : "Inicie o YouTube Music ou outro player MPRIS")
                     color: "#ffffff"
                     style: Text.Outline
                     styleColor: "#000000"
@@ -310,6 +282,7 @@ PanelWindow {
                     font.pixelSize: 19
                     elide: Text.ElideRight
                 }
+
             }
 
             Item {
@@ -321,22 +294,24 @@ PanelWindow {
                     width: parent.width
                     horizontalAlignment: Text.AlignHCenter
                     text: lyrics.currentLine
-                    color: Qt.rgba(overlay.animatedContentColor.r,
-                                   overlay.animatedContentColor.g,
-                                   overlay.animatedContentColor.b, 0.68)
+                    color: Qt.rgba(overlay.animatedContentColor.r, overlay.animatedContentColor.g, overlay.animatedContentColor.b, 0.68)
                     font.family: "Noto Sans"
                     font.pixelSize: 18
                     font.italic: true
                     elide: Text.ElideRight
                     opacity: text.length > 0 ? 1 : 0
-                    
                     style: Text.Outline
                     styleColor: controls.accent
 
                     Behavior on opacity {
-                        NumberAnimation { duration: 160 }
+                        NumberAnimation {
+                            duration: 160
+                        }
+
                     }
+
                 }
+
             }
 
             Item {
@@ -345,15 +320,29 @@ PanelWindow {
 
                 Rectangle {
                     id: controlsPill
+
                     anchors.centerIn: parent
                     width: controls.implicitWidth + 56
                     height: controls.implicitHeight + 20
                     radius: height / 2
                     color: Qt.rgba(0.04, 0.04, 0.06, 0.62)
                     border.width: 1
-                    border.color: Qt.rgba(1, 1, 1, 0.10)
-
+                    border.color: Qt.rgba(1, 1, 1, 0.1)
                     layer.enabled: true
+
+                    ControlBar {
+                        id: controls
+
+                        anchors.centerIn: parent
+                        player: overlay.player
+                        coverSource: MprisBridge.artUrl
+                        animatedContentColor: "#ffffff"
+                        onQueueRequested: queuePopup.opened ? queuePopup.close() : queuePopup.open()
+                        onToast: (message) => {
+                            return toastRect.show(message);
+                        }
+                    }
+
                     layer.effect: MultiEffect {
                         shadowEnabled: true
                         shadowBlur: 0.6
@@ -361,18 +350,10 @@ PanelWindow {
                         shadowVerticalOffset: 6
                     }
 
-                    ControlBar {
-                        id: controls
-                        anchors.centerIn: parent
-                        player: overlay.player
-                        coverSource: MprisBridge.artUrl
-                        animatedContentColor: "#ffffff"
-
-                        onQueueRequested: queuePopup.opened ? queuePopup.close() : queuePopup.open()
-                        onToast: message => toastRect.show(message)
-                    }
                 }
+
             }
+
         }
 
         MouseArea {
@@ -385,6 +366,7 @@ PanelWindow {
 
         QueuePopup {
             id: queuePopup
+
             anchors.centerIn: parent
             player: overlay.player
             accent: controls.accent
@@ -395,16 +377,11 @@ PanelWindow {
 
             property string message: ""
 
-            function show(text): void {
-                message = text
-                toastTimer.restart()
+            function show(text) {
+                message = text;
+                toastTimer.restart();
             }
 
-            anchors {
-                horizontalCenter: parent.horizontalCenter
-                bottom: parent.bottom
-                bottomMargin: 42
-            }
             width: Math.min(parent.width - 90, toastLabel.implicitWidth + 44)
             height: 42
             radius: 21
@@ -415,18 +392,22 @@ PanelWindow {
             visible: opacity > 0.01
             z: 40
 
-            Behavior on opacity {
-                NumberAnimation { duration: 180 }
+            anchors {
+                horizontalCenter: parent.horizontalCenter
+                bottom: parent.bottom
+                bottomMargin: 42
             }
 
             Timer {
                 id: toastTimer
+
                 interval: 3800
                 onTriggered: toastRect.message = ""
             }
 
             Text {
                 id: toastLabel
+
                 anchors.centerIn: parent
                 width: parent.width - 44
                 horizontalAlignment: Text.AlignHCenter
@@ -435,6 +416,48 @@ PanelWindow {
                 font.pixelSize: 13
                 elide: Text.ElideRight
             }
+
+            Behavior on opacity {
+                NumberAnimation {
+                    duration: 180
+                }
+
+            }
+
         }
+
     }
+
+    Behavior on animatedBackgroundStart {
+        ColorAnimation {
+            duration: 240
+            easing.type: Easing.OutCubic
+        }
+
+    }
+
+    Behavior on animatedBackgroundEnd {
+        ColorAnimation {
+            duration: 240
+            easing.type: Easing.OutCubic
+        }
+
+    }
+
+    Behavior on animatedContentColor {
+        ColorAnimation {
+            duration: 240
+            easing.type: Easing.OutCubic
+        }
+
+    }
+
+    Behavior on animatedTopContentColor {
+        ColorAnimation {
+            duration: 240
+            easing.type: Easing.OutCubic
+        }
+
+    }
+
 }
