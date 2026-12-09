@@ -38,7 +38,6 @@ QtObject {
 
     readonly property bool traceEnabled:
         Quickshell.env("PARAELIO_SHELL_WALLPAPER_TRACE") === "1"
-        || Quickshell.env("QUICKMUSE_WALLPAPER_TRACE") === "1"
     property var trace: []
 
     function traceEvent(event, data) {
@@ -97,31 +96,12 @@ QtObject {
     property bool _refreshQueued: false
     property string _applyErr: ""
 
-    property bool _stateStarted: false
-
-    function startState() {
-        if (_stateStarted)
-            return
-        _stateStarted = true
+    Component.onCompleted: {
         if (statePath.length > 0)
             initProc.running = true
         else
             _stateReady = true
-    }
-
-    Component.onCompleted: {
-        if (Config.migrationFinished)
-            startState()
         refresh()
-    }
-
-    property Connections migrationWait: Connections {
-        target: Config
-
-        function onMigrationFinishedChanged() {
-            if (Config.migrationFinished)
-                root.startState()
-        }
     }
 
     onDirChanged: refresh()
