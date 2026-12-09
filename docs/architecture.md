@@ -1,6 +1,6 @@
 # Architecture
 
-QuickMuse is a Quickshell configuration, not a compiled application. Quickshell loads `shell.qml`, evaluates the QML tree, and hosts the resulting Wayland layer-shell surfaces.
+Paraelio Shell is a Quickshell configuration, not a compiled application. Quickshell loads `shell.qml`, evaluates the QML tree, and hosts the resulting Wayland layer-shell surfaces.
 
 ## Entry point
 
@@ -34,7 +34,7 @@ Most top-level surfaces are `PanelWindow`s created with `Quickshell.Wayland`. Th
 
 - `WlrLayershell.layer` (`Top` for the bar, `Overlay` for popups).
 - `WlrLayershell.keyboardFocus`, enabled only while the surface is open.
-- `WlrLayershell.namespace`, used by Hyprland window rules. Namespaces are mostly `quickmuse-*`; the overlay uses `quickshell-overlay`.
+- `WlrLayershell.namespace`, used by Hyprland window rules. Namespaces are mostly `paraelio-shell-*`; the overlay uses `quickshell-overlay`.
 
 The overlay is the exception to lazy visibility: it is loaded on demand by `shell.qml`, sets its own `screen` from the focused Hyprland monitor, and closes when the focused workspace changes.
 
@@ -76,7 +76,7 @@ Consequences:
 
 ## Data flow examples
 
-- IPC: `quickshell -c muse ipc call launcher toggle` → `IpcHandler.toggle()` → `root.launcherOpen` → `Launcher.opened` → `PanelWindow.visible`.
+- IPC: `quickshell -c paraelio-shell ipc call launcher toggle` → `IpcHandler.toggle()` → `root.launcherOpen` → `Launcher.opened` → `PanelWindow.visible`.
 - MPRIS: `MprisBridge` selects the active player → `BarMusicWidget` and `Overlay` read title, artist, art URL, and playback state.
 - Palette: `ColorExtractor` samples the cover with an offscreen Canvas → `ControlBar` and `BarMusicWidget` use the resulting accent colors.
 - Lyrics: `LyricsService` queries LRCLIB, caches per track, and matches the current playback position to the active line.
