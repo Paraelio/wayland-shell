@@ -1,6 +1,6 @@
 # Contributing
 
-QuickMuse is a Quickshell configuration for Hyprland, written in QML and
+Paraelio Shell is a Quickshell configuration for Hyprland, written in QML and
 JavaScript. There is no build system and no package manifest.
 
 ## Development setup
@@ -10,15 +10,15 @@ JavaScript. There is no build system and no package manifest.
 - Node.js 20+ for the pure-JavaScript unit tests
 - `shellcheck` for the shell scripts
 
-Install the repository as the `muse` configuration:
+Install the repository as the `paraelio-shell` configuration:
 
 ```bash
-git clone https://github.com/Caetanoag/QuickMuse.git ~/.config/quickshell/muse
-quickshell -c muse
+git clone https://github.com/Paraelio/wayland-shell.git ~/.config/quickshell/paraelio-shell
+quickshell -c paraelio-shell
 ```
 
-The Quickshell config name is `muse`, so the directory name and the `-c muse`
-argument must match.
+The Quickshell config name is `paraelio-shell`, so the directory name and the
+`-c paraelio-shell` argument must match.
 
 ## Validation
 
