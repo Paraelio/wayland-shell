@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# Reproducible baseline measurement for a running QuickMuse instance.
+# Reproducible baseline measurement for a running Paraelio Shell instance.
 #
-# Requires an existing Hyprland session and a running `quickshell -c muse`.
+# Requires an existing Hyprland session and a running `quickshell -c paraelio-shell`.
 # It never starts or stops the shell, so measurements do not disturb the session.
 set -euo pipefail
 
@@ -13,7 +13,7 @@ usage() {
 usage: scripts/bench.sh [--pid PID] [--duration SECONDS]
 
 Measures idle RSS, idle CPU, direct child processes and IPC latency for a
-running QuickMuse instance. Default duration: 300 s.
+running Paraelio Shell instance. Default duration: 300 s.
 EOF
 }
 
@@ -54,12 +54,12 @@ elapsed_s=$(( (end_ns - start_ns) / 1000000000 ))
 cpu_pct=$(awk -v d="$((ticks_end - ticks_start))" -v h="$clk_tck" -v s="$elapsed_s" 'BEGIN { if (s > 0) printf "%.2f", 100 * d / h / s; else print "0.00" }')
 
 ipc_start=$(date +%s%N)
-quickshell -c muse ipc call overlay status >/dev/null 2>&1 || true
+quickshell -c paraelio-shell ipc call overlay status >/dev/null 2>&1 || true
 ipc_end=$(date +%s%N)
 ipc_ms=$(( (ipc_end - ipc_start) / 1000000 ))
 
 cat <<EOF
-# QuickMuse benchmark
+# Paraelio Shell benchmark
 
 - PID: $pid
 - Duration: ${elapsed_s}s
