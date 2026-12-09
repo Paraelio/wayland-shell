@@ -192,7 +192,7 @@ QtObject {
         const now = Date.now();
         const urgency = opts.urgency !== undefined ? opts.urgency : NotificationUrgency.Normal;
         const resident = opts.resident === true;
-        const transient = opts.transient === true;
+        const isTransient = opts.transient === true;
         const blocked = root.dnd && urgency !== NotificationUrgency.Critical;
         const timeoutMs = NotificationLib.resolveExpireTimeout(opts.expireTimeout !== undefined ? opts.expireTimeout : -1, urgency, root.defaultExpireTimeout);
         const id = -1 * (++root._localSeq);
@@ -216,12 +216,12 @@ QtObject {
             "paused": false,
             "remainingMs": 0,
             "resident": resident,
-            "transient": transient,
+            "transient": isTransient,
             "live": !blocked,
             "showToast": !blocked
         };
 
-        if (transient && blocked)
+        if (isTransient && blocked)
             return id;
 
         root._commit(NotificationLib.upsert(root._records, record));
