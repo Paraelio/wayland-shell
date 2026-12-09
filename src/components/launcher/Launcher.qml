@@ -33,7 +33,7 @@ PanelWindow {
     color: "transparent"
     exclusionMode: ExclusionMode.Ignore
     WlrLayershell.layer: WlrLayer.Overlay
-    WlrLayershell.namespace: "quickmuse-launcher"
+    WlrLayershell.namespace: "paraelio-shell-launcher"
     WlrLayershell.keyboardFocus: opened
                                 ? WlrKeyboardFocus.Exclusive
                                 : WlrKeyboardFocus.None
