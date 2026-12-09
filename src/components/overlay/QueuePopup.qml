@@ -1,6 +1,6 @@
+import "../../services"
 import QtQuick
 import QtQuick.Effects
-import "../../services"
 
 Rectangle {
     id: root
@@ -9,9 +9,17 @@ Rectangle {
     property color accent: "#ffffff"
     property bool opened: false
 
-    function open(): void  { opened = true }
-    function close(): void { opened = false }
-    function toggle(): void { opened = !opened }
+    function open() {
+        opened = true;
+    }
+
+    function close() {
+        opened = false;
+    }
+
+    function toggle() {
+        opened = !opened;
+    }
 
     width: 520
     height: 260
@@ -23,39 +31,41 @@ Rectangle {
     scale: opened ? 1 : 0.96
     visible: opened || opacity > 0.01
     z: 30
-
-    Behavior on opacity { NumberAnimation { duration: 160; easing.type: Easing.OutCubic } }
-    Behavior on scale   { NumberAnimation { duration: 160; easing.type: Easing.OutCubic } }
-
-    Keys.onEscapePressed: (event) => { close(); event.accepted = true }
+    Keys.onEscapePressed: (event) => {
+        close();
+        event.accepted = true;
+    }
     focus: opened
     enabled: opened
-
     onOpenedChanged: {
         if (opened)
-            forceActiveFocus()
+            forceActiveFocus();
+
     }
 
     Rectangle {
-        anchors {
-            top: parent.top
-            topMargin: 10
-            horizontalCenter: parent.horizontalCenter
-        }
         width: 56
         height: 3
         radius: 1.5
         color: root.accent
         opacity: 0.85
+
+        anchors {
+            top: parent.top
+            topMargin: 10
+            horizontalCenter: parent.horizontalCenter
+        }
+
     }
 
     Column {
+        topPadding: 12
+        spacing: 10
+
         anchors {
             fill: parent
             margins: 26
         }
-        topPadding: 12
-        spacing: 10
 
         Text {
             text: "Playback Queue"
@@ -67,9 +77,7 @@ Rectangle {
 
         Text {
             width: parent.width
-            text: root.player && root.player.trackTitle
-                  ? root.player.trackTitle + (root.player.trackArtist ? " — " + root.player.trackArtist : "")
-                  : "No active player"
+            text: root.player && root.player.trackTitle ? root.player.trackTitle + (root.player.trackArtist ? " — " + root.player.trackArtist : "") : "No active player"
             color: Qt.rgba(1, 1, 1, 0.55)
             font.family: "Noto Sans"
             font.pixelSize: 13
@@ -99,20 +107,20 @@ Rectangle {
             font.pixelSize: 12
             wrapMode: Text.WordWrap
         }
+
     }
 
     Rectangle {
+        width: 30
+        height: 30
+        radius: 15
+        color: closeMouse.containsMouse ? Qt.rgba(1, 1, 1, 0.14) : Qt.rgba(1, 1, 1, 0.05)
+
         anchors {
             right: parent.right
             top: parent.top
             margins: 20
         }
-        width: 30
-        height: 30
-        radius: 15
-        color: closeMouse.containsMouse
-               ? Qt.rgba(1, 1, 1, 0.14)
-               : Qt.rgba(1, 1, 1, 0.05)
 
         Text {
             anchors.centerIn: parent
@@ -124,10 +132,29 @@ Rectangle {
 
         MouseArea {
             id: closeMouse
+
             anchors.fill: parent
             hoverEnabled: true
             cursorShape: Qt.PointingHandCursor
             onClicked: root.close()
         }
+
     }
+
+    Behavior on opacity {
+        NumberAnimation {
+            duration: 160
+            easing.type: Easing.OutCubic
+        }
+
+    }
+
+    Behavior on scale {
+        NumberAnimation {
+            duration: 160
+            easing.type: Easing.OutCubic
+        }
+
+    }
+
 }
