@@ -15,7 +15,7 @@ PanelWindow {
     color: "transparent"
     exclusionMode: ExclusionMode.Ignore
     WlrLayershell.layer: WlrLayer.Overlay
-    WlrLayershell.namespace: "quickmuse-wifi-picker"
+    WlrLayershell.namespace: "paraelio-shell-wifi-picker"
     WlrLayershell.keyboardFocus: opened
                                 ? WlrKeyboardFocus.Exclusive
                                 : WlrKeyboardFocus.None
