@@ -18,9 +18,10 @@ The canonical machine-readable description is
 
 ## XDG directories
 
-`Config.paths` derives every runtime location from the environment. When
-`HOME` is unset the home-based fallbacks become empty strings; the runtime
-fallback is still `/tmp`.
+`Config.paths` derives every runtime location from the environment. When a
+variable is unset, its home-based fallback becomes an empty string;
+`XDG_RUNTIME_DIR` has no fixed fallback, so runtime-file features are disabled
+when it is missing.
 
 | Purpose | Path |
 |---------|------|
@@ -28,7 +29,7 @@ fallback is still `/tmp`.
 | Config file | `${XDG_CONFIG_HOME:-~/.config}/quickmuse/config.json` |
 | State | `${XDG_STATE_HOME:-~/.local/state}/quickmuse` |
 | Cache | `${XDG_CACHE_HOME:-~/.cache}/quickmuse` |
-| Runtime | `${XDG_RUNTIME_DIR:-/tmp}/quickmuse` (created at startup, mode `0700`) |
+| Runtime | `${XDG_RUNTIME_DIR}/quickmuse` (created at startup when set, mode `0700`) |
 | Pictures | `$XDG_PICTURES_DIR` or `~/Pictures` |
 | Videos | `$XDG_VIDEOS_DIR` or `~/Videos` |
 
