@@ -8,15 +8,6 @@ While the major version is `0`, a minor release may contain breaking changes.
 
 ## [Unreleased]
 
-### Added
-
-- Automatic, idempotent migration of legacy QuickMuse user data from the
-  `quickmuse` XDG config, state, cache and data directories into the new
-  `paraelio-shell` directories. Existing destination files are preserved, the
-  legacy directories are kept, and conflicts are logged.
-- `tests/unit/migration.test.mjs`, covering fresh installs, conflicts,
-  idempotency, dry runs and symlink preservation.
-
 ### Changed
 
 - Rebranded the project as Paraelio Shell (`paraelio-shell`). Presentation uses
@@ -27,15 +18,14 @@ While the major version is `0`, a minor release may contain breaking changes.
 - Distribution URLs now target `Paraelio/wayland-shell`.
 - The bundled CAVA bar profile is `assets/cava/paraelio-shell-bar.ini`.
 - `PARAELIO_SHELL_WALLPAPER_TRACE` and
-  `PARAELIO_SHELL_SMOKE_INJECT_ERROR` replace the old environment variables;
-  the old names remain accepted as temporary aliases.
+  `PARAELIO_SHELL_SMOKE_INJECT_ERROR` replace the old environment variables.
 
 ### Breaking changes
 
-- Hyprland `exec-once` and keybinding commands must replace `-c muse` with
-  `-c paraelio-shell`.
-- Layer-shell namespaces changed from `quickmuse-*` to `paraelio-shell-*`.
-  Hyprland window rules that match the old names must be updated.
+- Hyprland `exec-once` and keybinding commands must use
+  `quickshell -c paraelio-shell`.
+- Layer-shell namespaces are now `paraelio-shell-*`. Hyprland window rules that
+  matched the previous names must be updated.
 
 ## [1.1.0] - 2026-12-08
 
@@ -77,7 +67,7 @@ While the major version is `0`, a minor release may contain breaking changes.
 - XDG-compliant configuration (`Config`, `Defaults` and `src/lib/config.js`)
   with validation, documented defaults and an opt-in migration script.
 - Runtime capability detection for optional tools and services, exposed
-  through `quickshell -c muse ipc call capabilities status`.
+  through `quickshell -c paraelio-shell ipc call capabilities status`.
 - Pure-JavaScript unit tests, a Qt Quick test suite and GitHub Actions CI
   (QML lint, ShellCheck, Gitleaks, unit tests).
 - Native wallpaper surface and picker.
