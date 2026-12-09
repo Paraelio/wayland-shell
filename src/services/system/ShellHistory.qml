@@ -29,7 +29,7 @@ QtObject {
             // Fixed pipeline; the history path is passed as a positional argument.
             histProc.command = ["sh", "-c",
                 "sed 's/^: [0-9]*:[0-9]*;//' \"$1\" | grep -v '^ ' | tac | head -n 5000",
-                "quickmuse-history", histFile]
+                "paraelio-shell-history", histFile]
             histProc.running = true
         }
     }

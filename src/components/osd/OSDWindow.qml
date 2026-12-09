@@ -14,7 +14,7 @@ PanelWindow {
     color: "transparent"
     exclusionMode: ExclusionMode.Ignore
     WlrLayershell.layer: WlrLayer.Overlay
-    WlrLayershell.namespace: "quickmuse-osd"
+    WlrLayershell.namespace: "paraelio-shell-osd"
     WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
 
     visible: OSD.active || osdRect.opacity > 0.01

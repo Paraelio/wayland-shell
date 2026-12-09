@@ -32,7 +32,7 @@ QtObject {
         running: false
         command: ["sh", "-c",
             "mkdir -p -- \"$1\" && if [ ! -s \"$2\" ]; then printf '{}' > \"$2\"; fi",
-            "quickmuse-state", root.stateDir, root.statePath]
+            "paraelio-shell-state", root.stateDir, root.statePath]
         onExited: (code) => {
             if (code !== 0) {
                 console.warn("[LastPlayed] failed to prepare state at", root.statePath)

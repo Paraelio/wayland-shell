@@ -1,6 +1,6 @@
 #!/bin/bash
 
-runtime_dir="${XDG_RUNTIME_DIR:?XDG_RUNTIME_DIR must be set}/quickmuse"
+runtime_dir="${XDG_RUNTIME_DIR:?XDG_RUNTIME_DIR must be set}/paraelio-shell"
 umask 077
 mkdir -p -- "$runtime_dir"
 chmod 700 -- "$runtime_dir"
@@ -22,9 +22,9 @@ if [ -n "$geom" ]; then
         sleep 0.1
 
         if [ "$1" == "screenshot" ]; then
-            quickshell -c muse ipc call capture open_screenshot
+            quickshell -c paraelio-shell ipc call capture open_screenshot
         else
-            quickshell -c muse ipc call capture open_record
+            quickshell -c paraelio-shell ipc call capture open_record
         fi
     else
         echo "Grim failed."

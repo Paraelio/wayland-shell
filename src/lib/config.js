@@ -299,11 +299,11 @@ function paths(env) {
     var videos = env.XDG_VIDEOS_DIR || (home ? home + "/Videos" : "")
 
     return {
-        "configDir": configHome ? configHome + "/quickmuse" : "",
-        "configFile": configHome ? configHome + "/quickmuse/config.json" : "",
-        "stateDir": stateHome ? stateHome + "/quickmuse" : "",
-        "cacheDir": cacheHome ? cacheHome + "/quickmuse" : "",
-        "runtimeDir": runtimeHome ? runtimeHome + "/quickmuse" : "",
+        "configDir": configHome ? configHome + "/paraelio-shell" : "",
+        "configFile": configHome ? configHome + "/paraelio-shell/config.json" : "",
+        "stateDir": stateHome ? stateHome + "/paraelio-shell" : "",
+        "cacheDir": cacheHome ? cacheHome + "/paraelio-shell" : "",
+        "runtimeDir": runtimeHome ? runtimeHome + "/paraelio-shell" : "",
         "picturesDir": pictures,
         "videosDir": videos
     }

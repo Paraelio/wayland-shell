@@ -200,7 +200,7 @@ QtObject {
         const record = {
             "id": id,
             "internal": true,
-            "appName": "QuickMuse",
+            "appName": "Paraelio Shell",
             "appIcon": icon || "",
             "summary": summary || "",
             "body": body || "",

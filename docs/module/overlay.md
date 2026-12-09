@@ -1,6 +1,6 @@
 # Now-playing overlay
 
-Full-screen MPRIS overlay under `src/components/overlay/`. It is loaded lazily by `shell.qml` and shown with `quickshell -c muse ipc call overlay toggle`.
+Full-screen MPRIS overlay under `src/components/overlay/`. It is loaded lazily by `shell.qml` and shown with `quickshell -c paraelio-shell ipc call overlay toggle`.
 
 ## Files
 

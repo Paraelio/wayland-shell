@@ -16,7 +16,7 @@ PanelWindow {
     color: "transparent"
     exclusionMode: ExclusionMode.Ignore
     WlrLayershell.layer: WlrLayer.Overlay
-    WlrLayershell.namespace: "quickmuse-contextmenu"
+    WlrLayershell.namespace: "paraelio-shell-contextmenu"
     WlrLayershell.keyboardFocus: opened ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
 
     visible: opened
@@ -25,15 +25,15 @@ PanelWindow {
     readonly property int columns: 3 
 
     readonly property var actions: [
-        { label: "Launcher",      icon: "󰀻", color: Theme.blue,     cmd: ["quickshell", "-c", "muse", "ipc", "call", "launcher", "open"] },
-        { label: "Control",       icon: "󰒓", color: Theme.lavender, cmd: ["quickshell", "-c", "muse", "ipc", "call", "controlcenter", "open"] },
-        { label: "Notifications", icon: "󰂚", color: Theme.yellow,   cmd: ["quickshell", "-c", "muse", "ipc", "call", "notifications", "open"] },
-        { label: "Wi-Fi",         icon: "󰤨", color: Theme.blue,     cmd: ["quickshell", "-c", "muse", "ipc", "call", "wifipicker", "open"] },
-        { label: "Bluetooth",     icon: "󰂯", color: Theme.blue,     cmd: ["quickshell", "-c", "muse", "ipc", "call", "btpicker", "open"] },
-        { label: "Wallpaper",     icon: "󰸉", color: Theme.green,    cmd: ["quickshell", "-c", "muse", "ipc", "call", "wallpaper", "open"] },
-        { label: "Clipboard",     icon: "󰅍", color: Theme.peach,    cmd: ["quickshell", "-c", "muse", "ipc", "call", "clipboard", "open"] },
-        { label: "API Hub",       icon: "󰅩", color: Theme.sky,      cmd: ["quickshell", "-c", "muse", "ipc", "call", "apihub", "open"] },
-        { label: "Power",         icon: "󰐥", color: Theme.red,      cmd: ["quickshell", "-c", "muse", "ipc", "call", "powermenu", "open"] }
+        { label: "Launcher",      icon: "󰀻", color: Theme.blue,     cmd: ["quickshell", "-c", "paraelio-shell", "ipc", "call", "launcher", "open"] },
+        { label: "Control",       icon: "󰒓", color: Theme.lavender, cmd: ["quickshell", "-c", "paraelio-shell", "ipc", "call", "controlcenter", "open"] },
+        { label: "Notifications", icon: "󰂚", color: Theme.yellow,   cmd: ["quickshell", "-c", "paraelio-shell", "ipc", "call", "notifications", "open"] },
+        { label: "Wi-Fi",         icon: "󰤨", color: Theme.blue,     cmd: ["quickshell", "-c", "paraelio-shell", "ipc", "call", "wifipicker", "open"] },
+        { label: "Bluetooth",     icon: "󰂯", color: Theme.blue,     cmd: ["quickshell", "-c", "paraelio-shell", "ipc", "call", "btpicker", "open"] },
+        { label: "Wallpaper",     icon: "󰸉", color: Theme.green,    cmd: ["quickshell", "-c", "paraelio-shell", "ipc", "call", "wallpaper", "open"] },
+        { label: "Clipboard",     icon: "󰅍", color: Theme.peach,    cmd: ["quickshell", "-c", "paraelio-shell", "ipc", "call", "clipboard", "open"] },
+        { label: "API Hub",       icon: "󰅩", color: Theme.sky,      cmd: ["quickshell", "-c", "paraelio-shell", "ipc", "call", "apihub", "open"] },
+        { label: "Power",         icon: "󰐥", color: Theme.red,      cmd: ["quickshell", "-c", "paraelio-shell", "ipc", "call", "powermenu", "open"] }
     ]
 
     onOpenedChanged: {

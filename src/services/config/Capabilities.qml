@@ -83,7 +83,7 @@ QtObject {
             "for t in \"$@\"; do " +
             "if command -v \"$t\" >/dev/null 2>&1; then printf '%s=1\\n' \"$t\"; " +
             "else printf '%s=0\\n' \"$t\"; fi; done",
-            "quickmuse-capabilities"].concat(root.tools)
+            "paraelio-shell-capabilities"].concat(root.tools)
         stdout: StdioCollector {
             onStreamFinished: root.parseProbe(text)
         }

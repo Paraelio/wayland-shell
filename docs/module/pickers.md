@@ -30,7 +30,7 @@ Keys: `↑`/`↓`, `Enter`, `Esc`.
 - Reads history from `cliphist`.
 - Copies an entry through `cliphist decode` + `wl-copy`.
 - Deletes single entries.
-- Caches decoded image entries in `$XDG_CACHE_HOME/quickmuse/clipboard`.
+- Caches decoded image entries in `$XDG_CACHE_HOME/paraelio-shell/clipboard`.
 
 Keys: `↑`/`↓`, `Enter` copy, `Delete` remove, `Esc`.
 
@@ -42,7 +42,7 @@ Keys: `↑`/`↓`, `Enter` copy, `Delete` remove, `Esc`.
   `$XDG_PICTURES_DIR`.
 - Renders images at display size; no thumbnail cache is generated.
 - Applies the selected wallpaper to the built-in background surface, or to `wallpaper.applyCommand` when configured.
-- Persists the selection in `$XDG_STATE_HOME/quickmuse/wallpaper.json`.
+- Persists the selection in `$XDG_STATE_HOME/paraelio-shell/wallpaper.json`.
 - Preloads nearby cards for smooth navigation.
 
 Keys: `←`/`→`, `Enter` apply, `Esc`.

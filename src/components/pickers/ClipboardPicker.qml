@@ -15,7 +15,7 @@ PanelWindow {
     color: "transparent"
     exclusionMode: ExclusionMode.Ignore
     WlrLayershell.layer: WlrLayer.Overlay
-    WlrLayershell.namespace: "quickmuse-clipboard"
+    WlrLayershell.namespace: "paraelio-shell-clipboard"
     WlrLayershell.keyboardFocus: opened
                                 ? WlrKeyboardFocus.Exclusive
                                 : WlrKeyboardFocus.None

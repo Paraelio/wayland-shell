@@ -1,9 +1,9 @@
-# QuickMuse documentation
+# Paraelio Shell documentation
 
 Start with the [project README](../README.md) for the product overview and
 quick start. The documents below go deeper.
 
-## Using QuickMuse
+## Using Paraelio Shell
 
 - [Installation](installation.md) — requirements, optional tools, autostart,
   keybindings, updates and removal.

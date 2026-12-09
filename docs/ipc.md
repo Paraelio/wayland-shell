@@ -5,7 +5,7 @@
 All surfaces are controlled through the Quickshell IPC interface:
 
 ```bash
-quickshell -c muse ipc call <target> <action>
+quickshell -c paraelio-shell ipc call <target> <action>
 ```
 
 | Target | Actions | Surface |
@@ -29,7 +29,7 @@ quickshell -c muse ipc call <target> <action>
 `overlay show` collides with the Quickshell CLI `show` subcommand; separate the arguments:
 
 ```bash
-quickshell -c muse ipc call overlay -- show
+quickshell -c paraelio-shell ipc call overlay -- show
 ```
 
 ## Keyboard navigation
@@ -94,10 +94,10 @@ Query prefixes:
 ## Hyprland bind examples
 
 ```ini
-bind = SUPER, Space, exec, quickshell -c muse ipc call launcher toggle
-bind = SUPER, C, exec, quickshell -c muse ipc call controlcenter toggle
-bind = SUPER, N, exec, quickshell -c muse ipc call notifications toggle
-bind = SUPER, M, exec, quickshell -c muse ipc call overlay toggle
-bind = SUPER, V, exec, quickshell -c muse ipc call clipboard toggle
-bind = SUPER, W, exec, quickshell -c muse ipc call wallpaper toggle
+bind = SUPER, Space, exec, quickshell -c paraelio-shell ipc call launcher toggle
+bind = SUPER, C, exec, quickshell -c paraelio-shell ipc call controlcenter toggle
+bind = SUPER, N, exec, quickshell -c paraelio-shell ipc call notifications toggle
+bind = SUPER, M, exec, quickshell -c paraelio-shell ipc call overlay toggle
+bind = SUPER, V, exec, quickshell -c paraelio-shell ipc call clipboard toggle
+bind = SUPER, W, exec, quickshell -c paraelio-shell ipc call wallpaper toggle
 ```

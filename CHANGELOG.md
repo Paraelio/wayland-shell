@@ -6,6 +6,27 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 This project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 While the major version is `0`, a minor release may contain breaking changes.
 
+## [Unreleased]
+
+### Changed
+
+- Rebranded the project as Paraelio Shell (`paraelio-shell`). Presentation uses
+  `Paraelio Shell`; identifiers, XDG paths, the Quickshell configuration name,
+  layer-shell namespaces, scripts and documentation use `paraelio-shell`.
+- The Quickshell configuration is now `quickshell -c paraelio-shell`, installed
+  at `~/.config/quickshell/paraelio-shell`.
+- Distribution URLs now target `Paraelio/wayland-shell`.
+- The bundled CAVA bar profile is `assets/cava/paraelio-shell-bar.ini`.
+- `PARAELIO_SHELL_WALLPAPER_TRACE` and
+  `PARAELIO_SHELL_SMOKE_INJECT_ERROR` replace the old environment variables.
+
+### Breaking changes
+
+- Hyprland `exec-once` and keybinding commands must use
+  `quickshell -c paraelio-shell`.
+- Layer-shell namespaces are now `paraelio-shell-*`. Hyprland window rules that
+  matched the previous names must be updated.
+
 ## [1.1.0] - 2026-12-08
 
 ### Added
@@ -46,7 +67,7 @@ While the major version is `0`, a minor release may contain breaking changes.
 - XDG-compliant configuration (`Config`, `Defaults` and `src/lib/config.js`)
   with validation, documented defaults and an opt-in migration script.
 - Runtime capability detection for optional tools and services, exposed
-  through `quickshell -c muse ipc call capabilities status`.
+  through `quickshell -c paraelio-shell ipc call capabilities status`.
 - Pure-JavaScript unit tests, a Qt Quick test suite and GitHub Actions CI
   (QML lint, ShellCheck, Gitleaks, unit tests).
 - Native wallpaper surface and picker.

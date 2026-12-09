@@ -3,7 +3,7 @@
 Start with the runtime report:
 
 ```bash
-quickshell -c muse ipc call capabilities status
+quickshell -c paraelio-shell ipc call capabilities status
 ```
 
 It returns JSON with the detected optional tools and the PipeWire, Bluetooth,
@@ -12,7 +12,7 @@ networking and UPower services. A `false` value explains most missing features.
 Run the shell in a terminal to see diagnostics:
 
 ```bash
-quickshell -c muse
+quickshell -c paraelio-shell
 ```
 
 When it is started with `exec-once`, stop that instance before running it
@@ -20,16 +20,16 @@ manually so two notification servers do not compete for the same D-Bus name.
 
 ## The shell does not start
 
-- Check the Quickshell version: `quickshell --version`. QuickMuse needs 0.3.2 or
+- Check the Quickshell version: `quickshell --version`. Paraelio Shell needs 0.3.2 or
   newer with Qt 6 and `QtQuick.Effects`.
-- Confirm the repository is at `~/.config/quickshell/muse` and that the
+- Confirm the repository is at `~/.config/quickshell/paraelio-shell` and that the
   directory contains `shell.qml`. Quickshell only discovers configurations as
   `<config dir>/quickshell/<name>/shell.qml`.
-- Confirm the argument matches the directory: `quickshell -c muse`.
+- Confirm the argument matches the directory: `quickshell -c paraelio-shell`.
 - Read the QML errors printed on startup. A syntax error in one component
   prevents that surface from loading.
 
-QuickMuse requires Hyprland on Wayland. It does not run on X11 or on a
+Paraelio Shell requires Hyprland on Wayland. It does not run on X11 or on a
 compositor without layer-shell support.
 
 ## IPC commands do nothing
@@ -37,9 +37,9 @@ compositor without layer-shell support.
 - The target must be one of the names in
   [IPC and keyboard reference](ipc.md#ipc).
 - The configuration argument is required on every call:
-  `quickshell -c muse ipc call launcher toggle`.
+  `quickshell -c paraelio-shell ipc call launcher toggle`.
 - `overlay show` collides with the Quickshell CLI `show` subcommand. Separate
-  the arguments: `quickshell -c muse ipc call overlay -- show`.
+  the arguments: `quickshell -c paraelio-shell ipc call overlay -- show`.
 - The API hub ignores `open` and `toggle` while `modules.apiHub` is `false`.
 
 ## Notifications do not appear
@@ -48,12 +48,12 @@ compositor without layer-shell support.
   `dunst`, another Quickshell instance or a desktop environment's notification
   service. The log reports
   `Could not register notification server at org.freedesktop.Notifications`.
-  Stop the other daemon and restart QuickMuse.
+  Stop the other daemon and restart Paraelio Shell.
 - Do Not Disturb may be on. Toggle it with
-  `quickshell -c muse ipc call notifications dnd`; critical notifications still
+  `quickshell -c paraelio-shell ipc call notifications dnd`; critical notifications still
   appear while DND is enabled.
 - `notifications.maxToasts` set to `0` disables toast popups but keeps history.
-  Open the center with `quickshell -c muse ipc call notifications toggle`.
+  Open the center with `quickshell -c paraelio-shell ipc call notifications toggle`.
 - Notification sounds need `canberra-gtk-play` or `paplay`. Sound is skipped for
   low-urgency notifications.
 
@@ -97,7 +97,7 @@ The shell starts with all of them unavailable.
   directory. Point it at the right folder in `config.json` and reopen the picker.
 - The picker scans for `.jpg`, `.jpeg`, `.png` and `.webp` files; other formats
   are ignored.
-- The selection is persisted in `$XDG_STATE_HOME/quickmuse/wallpaper.json`.
+- The selection is persisted in `$XDG_STATE_HOME/paraelio-shell/wallpaper.json`.
   Setting `modules.wallpaper` to `false` hides the built-in background surface.
 - When `wallpaper.applyCommand` is set, failures are logged with a
   `[Wallpapers]` prefix. The built-in wallpaper still applies; only the hook and
@@ -108,19 +108,19 @@ The shell starts with all of them unavailable.
 - CAVA needs `cava` and a PipeWire monitor source. Check the source nodes with
   `pw-cli ls Node`.
 - `modules.cava: false` disables both the bar and overlay visualizers.
-- The bundled configurations are `assets/cava/quickmuse-bar.ini` (bar) and
+- The bundled configurations are `assets/cava/paraelio-shell-bar.ini` (bar) and
   `assets/cava/quickshell.ini` (overlay). Test the bar config directly to see
   whether CAVA receives audio:
 
   ```bash
-  cava -p assets/cava/quickmuse-bar.ini
+  cava -p assets/cava/paraelio-shell-bar.ini
   ```
 
 ## No lyrics or no media controls
 
 - Lyrics come from LRCLIB. Tracks without a synced lyric entry show none.
 - Media controls need an active MPRIS player. Start playback in any MPRIS-capable
-  player; no player is required by QuickMuse itself.
+  player; no player is required by Paraelio Shell itself.
 - Queue browsing is intentionally unavailable. Shuffle is disabled when the
   player does not expose the MPRIS shuffle property.
 
@@ -130,7 +130,7 @@ The shell starts with all of them unavailable.
   defaults without an error dialog. Validate the file:
 
   ```bash
-  python3 -m json.tool ~/.config/quickmuse/config.json
+  python3 -m json.tool ~/.config/paraelio-shell/config.json
   ```
 
 - Wrong types and out-of-range values fall back or clamp, with `[Config] ...`
@@ -167,11 +167,11 @@ If state is corrupted, remove only the affected directory:
 
 | Directory | Contents |
 |-----------|----------|
-| `$XDG_STATE_HOME/quickmuse/` | Wallpaper selection, launcher history, last played track |
-| `$XDG_CACHE_HOME/quickmuse/` | Clipboard image cache |
-| `$XDG_RUNTIME_DIR/quickmuse/` | Temporary capture files; recreated automatically |
+| `$XDG_STATE_HOME/paraelio-shell/` | Wallpaper selection, launcher history, last played track |
+| `$XDG_CACHE_HOME/paraelio-shell/` | Clipboard image cache |
+| `$XDG_RUNTIME_DIR/paraelio-shell/` | Temporary capture files; recreated automatically |
 
-Removing `$XDG_CONFIG_HOME/quickmuse/config.json` resets the configuration to
+Removing `$XDG_CONFIG_HOME/paraelio-shell/config.json` resets the configuration to
 defaults. Back up the state directory first if the wallpaper selection or
 launcher history matters.
 
@@ -180,4 +180,4 @@ launcher history matters.
 Include the Quickshell version (`quickshell --version`), your Hyprland version,
 the output of `capabilities status`, the relevant log lines, and the exact steps
 that reproduce the issue. Open an issue at
-<https://github.com/Caetanoag/QuickMuse/issues>.
+<https://github.com/Paraelio/wayland-shell/issues>.

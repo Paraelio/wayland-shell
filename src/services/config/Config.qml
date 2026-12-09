@@ -88,7 +88,7 @@ QtObject {
         running: false
         command: ["sh", "-c",
             "umask 077; mkdir -p -- \"$1\"; chmod 700 -- \"$1\"",
-            "quickmuse-runtime", root.paths.runtimeDir]
+            "paraelio-shell-runtime", root.paths.runtimeDir]
     }
 
     Component.onCompleted: {

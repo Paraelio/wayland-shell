@@ -112,7 +112,7 @@ Row {
                     if (root.sinkAudio)
                         root.sinkAudio.muted = !root.sinkAudio.muted
                 } else {
-                    Quickshell.execDetached(["quickshell", "-c", "muse",
+                    Quickshell.execDetached(["quickshell", "-c", "paraelio-shell",
                                              "ipc", "call", "controlcenter", "open"])
                 }
             }

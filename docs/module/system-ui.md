@@ -46,11 +46,11 @@ This page covers the remaining surfaces: OSD, menus, API hub, and capture.
 
 - `capture screenshot` and `capture record` open a full-screen region selector
   backed by `ScreencopyView`; the selected frame is saved to
-  `$XDG_RUNTIME_DIR/quickmuse/`.
+  `$XDG_RUNTIME_DIR/paraelio-shell/`.
 - The popup previews the capture and offers `Copy`/`Save` for screenshots or
   `Record` with microphone, system audio and mouse toggles.
 - Recording uses `wf-recorder`; copying uses `wl-copy`.
-- Output goes to `$XDG_PICTURES_DIR/quickmuse-*` or `$XDG_VIDEOS_DIR/quickmuse-*`.
+- Output goes to `$XDG_PICTURES_DIR/paraelio-shell-*` or `$XDG_VIDEOS_DIR/paraelio-shell-*`.
 - `scripts/capture.sh` is the legacy fallback: it selects a region with `slurp`,
   captures it with `grim`, writes a handshake file and calls
   `capture open_screenshot` / `capture open_record`.

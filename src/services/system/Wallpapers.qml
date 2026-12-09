@@ -37,7 +37,7 @@ QtObject {
     property int generation: 0
 
     readonly property bool traceEnabled:
-        Quickshell.env("QUICKMUSE_WALLPAPER_TRACE") === "1"
+        Quickshell.env("PARAELIO_SHELL_WALLPAPER_TRACE") === "1"
     property var trace: []
 
     function traceEvent(event, data) {
@@ -167,7 +167,7 @@ QtObject {
         // The path is a positional argument, never part of the script text.
         validateProc.command = ["sh", "-c",
             "[ -f \"$1\" ] && [ -r \"$1\" ] && [ -s \"$1\" ]",
-            "quickmuse-validate", _validatingPath]
+            "paraelio-shell-validate", _validatingPath]
         validateProc.running = true
     }
 
@@ -359,7 +359,7 @@ QtObject {
                      + "trap 'kill -- -\"$child\" 2>/dev/null' TERM INT; "
                      + Config.wallpaper.applyCommand
                      + " \"$1\" & child=$!; wait \"$child\""
-        applyProc.command = ["sh", "-c", script, "quickmuse-wallpaper", path]
+        applyProc.command = ["sh", "-c", script, "paraelio-shell-wallpaper", path]
         applyingHook = true
         Colors.beginGeneration(gen)
         applyProc.running = true
@@ -381,7 +381,7 @@ QtObject {
         running: false
         command: ["sh", "-c",
             "mkdir -p -- \"$1\" && if [ ! -s \"$2\" ]; then printf '{}' > \"$2\"; fi",
-            "quickmuse-state", Config.paths.stateDir, root.statePath]
+            "paraelio-shell-state", Config.paths.stateDir, root.statePath]
         onExited: (code) => {
             if (code !== 0) {
                 console.warn("[Wallpapers] failed to prepare state at", root.statePath)

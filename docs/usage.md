@@ -1,11 +1,11 @@
 # Usage
 
-QuickMuse runs as a Quickshell configuration named `muse`. Every surface is
+Paraelio Shell runs as a Quickshell configuration named `paraelio-shell`. Every surface is
 opened with IPC, so the same action works from a keybinding, a mouse binding, a
 script or a terminal:
 
 ```bash
-quickshell -c muse ipc call <target> <action>
+quickshell -c paraelio-shell ipc call <target> <action>
 ```
 
 Most targets accept `toggle`, `open` and `close`. This page describes what each
@@ -34,7 +34,7 @@ The music widget only appears while an MPRIS player is available.
 ## Control center
 
 ```bash
-quickshell -c muse ipc call controlcenter toggle
+quickshell -c paraelio-shell ipc call controlcenter toggle
 ```
 
 The right-side panel contains:
@@ -54,7 +54,7 @@ The right-side panel contains:
 ## Launcher
 
 ```bash
-quickshell -c muse ipc call launcher toggle
+quickshell -c paraelio-shell ipc call launcher toggle
 ```
 
 | Query | Mode | Notes |
@@ -74,7 +74,7 @@ result needs `wl-copy`.
 
 ## Notifications
 
-QuickMuse is the notification daemon. Toasts appear in the top-right corner;
+Paraelio Shell is the notification daemon. Toasts appear in the top-right corner;
 hovering a toast pauses its expiration. Clicking a card invokes the sender's
 default action, or dismisses the notification when there is none. Action buttons
 appear when the sender provides them.
@@ -82,7 +82,7 @@ appear when the sender provides them.
 Open the history:
 
 ```bash
-quickshell -c muse ipc call notifications toggle
+quickshell -c paraelio-shell ipc call notifications toggle
 ```
 
 The center groups notifications by application. Click a group to expand or
@@ -92,8 +92,8 @@ bell button toggles Do Not Disturb, which archives non-critical notifications
 silently; critical ones still appear. `Esc` closes the center.
 
 ```bash
-quickshell -c muse ipc call notifications dnd    # toggle Do Not Disturb
-quickshell -c muse ipc call notifications clear  # clear archived history
+quickshell -c paraelio-shell ipc call notifications dnd    # toggle Do Not Disturb
+quickshell -c paraelio-shell ipc call notifications clear  # clear archived history
 ```
 
 Toast lifetime, count and animation are configured under `notifications` in
@@ -114,12 +114,12 @@ history requires `cliphist` and `wl-clipboard`.
 ## Wallpaper picker
 
 ```bash
-quickshell -c muse ipc call wallpaper toggle
+quickshell -c paraelio-shell ipc call wallpaper toggle
 ```
 
 The picker shows a carousel of images from `wallpaper.directory`. When the
 setting is empty it uses your XDG Pictures directory. The selection is drawn by
-QuickMuse's own background layer-shell surface and persisted across sessions.
+Paraelio Shell's own background layer-shell surface and persisted across sessions.
 
 To integrate an external wallpaper daemon or palette generator, set
 `wallpaper.applyCommand`; it receives the chosen path as `$1` and can run in
@@ -129,7 +129,7 @@ parallel with the crossfade or after it. See
 ## Now-playing overlay
 
 ```bash
-quickshell -c muse ipc call overlay toggle
+quickshell -c paraelio-shell ipc call overlay toggle
 ```
 
 The overlay shows the current MPRIS track with a blurred cover backdrop, circular
@@ -145,15 +145,15 @@ the focused Hyprland workspace changes.
 ## Screen capture
 
 ```bash
-quickshell -c muse ipc call capture screenshot
-quickshell -c muse ipc call capture record
+quickshell -c paraelio-shell ipc call capture screenshot
+quickshell -c paraelio-shell ipc call capture record
 ```
 
 Both open a full-screen region selector. After selecting a region, a popup
 offers `Copy` and `Save` for screenshots, or `Record` with microphone, system
 audio and mouse-capture toggles. Recordings use `wf-recorder`; screenshots need
 only `wl-copy` to be copied. Output goes to `$XDG_PICTURES_DIR` or
-`$XDG_VIDEOS_DIR` with a `quickmuse-` prefix.
+`$XDG_VIDEOS_DIR` with a `paraelio-shell-` prefix.
 
 ## OSD
 
@@ -165,8 +165,8 @@ Brightness detection uses `/sys/class/backlight`, so it does not require
 ## Power and context menus
 
 ```bash
-quickshell -c muse ipc call powermenu toggle
-quickshell -c muse ipc call contextmenu toggle
+quickshell -c paraelio-shell ipc call powermenu toggle
+quickshell -c paraelio-shell ipc call contextmenu toggle
 ```
 
 The power menu offers lock, suspend, reboot, shutdown, logout and cancel with
@@ -179,7 +179,7 @@ notifications, Wi-Fi, Bluetooth, wallpaper, clipboard, API hub and power menu.
 ## API hub
 
 ```bash
-quickshell -c muse ipc call apihub toggle
+quickshell -c paraelio-shell ipc call apihub toggle
 ```
 
 The API hub is empty by default. Enable one or more modules in `config.json`:

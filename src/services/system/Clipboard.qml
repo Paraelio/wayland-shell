@@ -34,7 +34,7 @@ QtObject {
     function copyEntry(id) {
         if (!available || !validId(id)) return
         copyProc.command = ["sh", "-c", "cliphist decode \"$1\" | wl-copy",
-            "quickmuse-clipboard", String(id)]
+            "paraelio-shell-clipboard", String(id)]
         copyProc.running = true
     }
 
@@ -65,7 +65,7 @@ QtObject {
             running: false
             command: ["sh", "-c",
                 "cliphist decode \"$1\" > \"$2/$1.png\" 2>/dev/null",
-                "quickmuse-clipboard", entryId, targetDir]
+                "paraelio-shell-clipboard", entryId, targetDir]
         }
     }
 
@@ -92,7 +92,7 @@ QtObject {
     property Process listProc: Process {
         running: false
         command: ["sh", "-c", "mkdir -p -- \"$1\" && cliphist list",
-            "quickmuse-clipboard", root.clipboardDir]
+            "paraelio-shell-clipboard", root.clipboardDir]
         stdout: StdioCollector {
             onStreamFinished: {
                 const lines = text.split("\n")

@@ -18,10 +18,10 @@ PanelWindow {
     color: "transparent"
     exclusionMode: ExclusionMode.Ignore
     WlrLayershell.layer: WlrLayer.Background
-    WlrLayershell.namespace: "quickmuse-wallpaper"
+    WlrLayershell.namespace: "paraelio-shell-wallpaper"
 
     // Do not cover an existing desktop wallpaper with a black surface when
-    // QuickMuse has no wallpaper selected yet.
+    // Paraelio Shell has no wallpaper selected yet.
     visible: Config.modules.wallpaper
              && (root.displayedPath.length > 0 || root.requestedPath.length > 0)
 

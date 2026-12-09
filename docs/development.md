@@ -41,20 +41,20 @@ pass `-n` to preserve their order.
 CI (`.github/workflows/ci.yml`) runs ShellCheck, Gitleaks, Qt 6 QML lint, an
 advisory formatting report, and the Node unit tests.
 
-`QUICKMUSE_SMOKE_INJECT_ERROR=1 scripts/smoke-test.sh` must fail: it injects a
+`PARAELIO_SHELL_SMOKE_INJECT_ERROR=1 scripts/smoke-test.sh` must fail: it injects a
 broken QML file to prove the smoke test detects load errors.
 
 Runtime changes need a Hyprland session with the relevant services running:
 
 ```bash
-quickshell -c muse
+quickshell -c paraelio-shell
 ```
 
 Useful IPC checks while the shell is running:
 
 ```bash
-quickshell -c muse ipc call overlay status
-quickshell -c muse ipc call launcher toggle
+quickshell -c paraelio-shell ipc call overlay status
+quickshell -c paraelio-shell ipc call launcher toggle
 ```
 
 ## Known runtime warnings
@@ -78,7 +78,7 @@ Some warnings originate in Qt or in the environment rather than in the configura
 2. Expose `property bool opened` and `signal closeRequested()` (or equivalent signals for sub-actions).
 3. Add a boolean and an `IpcHandler` in `shell.qml`.
 4. Instantiate the surface in `shell.qml` and wire `opened`/`closeRequested`.
-5. Set a `WlrLayershell.namespace` consistent with the existing `quickmuse-*` names.
+5. Set a `WlrLayershell.namespace` consistent with the existing `paraelio-shell-*` names.
 
 ## Conventions
 

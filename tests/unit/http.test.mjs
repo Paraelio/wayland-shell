@@ -209,7 +209,7 @@ test("http.get abort cancels a scheduled retry", () => {
 test("http.get sends the configured headers", () => {
     const sent = {}
     Http.get("https://example.test/headers", {
-        headers: { "User-Agent": "QuickMuse-test", "Accept": "text/html" },
+        headers: { "User-Agent": "ParaelioShell-test", "Accept": "text/html" },
         onSuccess: () => {},
         onError: () => assert.fail("should not fail")
     }, () => ({
@@ -224,7 +224,7 @@ test("http.get sends the configured headers", () => {
         },
         abort() {}
     }))
-    assert.deepEqual(sent, { "User-Agent": "QuickMuse-test", "Accept": "text/html" })
+    assert.deepEqual(sent, { "User-Agent": "ParaelioShell-test", "Accept": "text/html" })
 })
 
 test("http.parseJson rejects empty and malformed documents", () => {

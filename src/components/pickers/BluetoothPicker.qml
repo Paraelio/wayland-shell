@@ -15,7 +15,7 @@ PanelWindow {
     color: "transparent"
     exclusionMode: ExclusionMode.Ignore
     WlrLayershell.layer: WlrLayer.Overlay
-    WlrLayershell.namespace: "quickmuse-bt-picker"
+    WlrLayershell.namespace: "paraelio-shell-bt-picker"
     WlrLayershell.keyboardFocus: opened
                                 ? WlrKeyboardFocus.Exclusive
                                 : WlrKeyboardFocus.None

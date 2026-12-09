@@ -33,7 +33,7 @@ function build(entry, shellPath, command) {
     // so pass it as a positional argument instead of concatenating it.
     return entry.command.concat(
         entry.separator,
-        ["sh", "-c", command + "; exec \"$1\"", "quickmuse-terminal", shellPath]
+        ["sh", "-c", command + "; exec \"$1\"", "paraelio-shell-terminal", shellPath]
     )
 }
 

@@ -1,9 +1,9 @@
-# QuickMuse configuration reference
+# Paraelio Shell configuration reference
 
-QuickMuse reads one optional JSON file at:
+Paraelio Shell reads one optional JSON file at:
 
 ```
-${XDG_CONFIG_HOME:-~/.config}/quickmuse/config.json
+${XDG_CONFIG_HOME:-~/.config}/paraelio-shell/config.json
 ```
 
 The path is computed by `src/lib/config.js` (`paths()`) and loaded by
@@ -25,11 +25,11 @@ when it is missing.
 
 | Purpose | Path |
 |---------|------|
-| Config directory | `${XDG_CONFIG_HOME:-~/.config}/quickmuse` |
-| Config file | `${XDG_CONFIG_HOME:-~/.config}/quickmuse/config.json` |
-| State | `${XDG_STATE_HOME:-~/.local/state}/quickmuse` |
-| Cache | `${XDG_CACHE_HOME:-~/.cache}/quickmuse` |
-| Runtime | `${XDG_RUNTIME_DIR}/quickmuse` (created at startup when set, mode `0700`) |
+| Config directory | `${XDG_CONFIG_HOME:-~/.config}/paraelio-shell` |
+| Config file | `${XDG_CONFIG_HOME:-~/.config}/paraelio-shell/config.json` |
+| State | `${XDG_STATE_HOME:-~/.local/state}/paraelio-shell` |
+| Cache | `${XDG_CACHE_HOME:-~/.cache}/paraelio-shell` |
+| Runtime | `${XDG_RUNTIME_DIR}/paraelio-shell` (created at startup when set, mode `0700`) |
 | Pictures | `$XDG_PICTURES_DIR` or `~/Pictures` |
 | Videos | `$XDG_VIDEOS_DIR` or `~/Videos` |
 
@@ -126,14 +126,14 @@ Boolean modules accept only `true` or `false`. `clipboard`, `cava` and
 |-------|------|---------|----------|--------|
 | `terminal` | string | `"auto"` | Any string | Validated and exposed as `Config.launcher.terminal`; the launcher currently resolves a terminal from detected capabilities instead. |
 | `shellHistory` | boolean | `true` | `true`, `false` | Validated; `ShellHistory` currently loads `$HISTFILE` unconditionally. |
-| `maxHistory` | integer | `200` | `0`–`10000` | Maximum number of QuickMuse-owned launcher history entries kept. The runtime validates it as a number and rounds it (`readInt`), so `1.5` becomes `2`; the schema requires an integer. `0` keeps none. |
+| `maxHistory` | integer | `200` | `0`–`10000` | Maximum number of Paraelio Shell-owned launcher history entries kept. The runtime validates it as a number and rounds it (`readInt`), so `1.5` becomes `2`; the schema requires an integer. `0` keeps none. |
 
 ### `wallpaper`
 
 | Field | Type | Default | Accepted | Effect |
 |-------|------|---------|----------|--------|
 | `directory` | string | `""` | Any string; `~`, `$VAR`, `${VAR}` expanded | Directory scanned for images. Empty falls back to `Config.paths.picturesDir` (XDG Pictures). |
-| `applyCommand` | string | `""` | Any command string | When non-empty, run through `sh -c` with the wallpaper path as `$1`. By default it starts when the wallpaper crossfade starts, so palette generation overlaps the transition; one invocation at a time, latest request wins, 15 s timeout. Empty means QuickMuse only displays and persists the choice. The command is user-owned; QuickMuse does not validate it. |
+| `applyCommand` | string | `""` | Any command string | When non-empty, run through `sh -c` with the wallpaper path as `$1`. By default it starts when the wallpaper crossfade starts, so palette generation overlaps the transition; one invocation at a time, latest request wins, 15 s timeout. Empty means Paraelio Shell only displays and persists the choice. The command is user-owned; Paraelio Shell does not validate it. |
 | `applyCommandPhase` | string | `"transition"` | `"transition"`, `"display"` | When `applyCommand` starts: `"transition"` runs it in parallel with the crossfade; `"display"` preserves the previous behaviour of running it only after the wallpaper is fully applied. |
 | `transitionDuration` | integer | `720` | `0`–`5000` ms | Wallpaper crossfade duration. `0` disables the animation but still completes the state machine. Runtime changes apply to the next transition, never to one already running. |
 
@@ -192,7 +192,7 @@ and checks Quickshell services (PipeWire, Bluetooth, networking, UPower).
 Inspect them with:
 
 ```sh
-quickshell -c muse ipc call capabilities status
+quickshell -c paraelio-shell ipc call capabilities status
 ```
 
 ## Path expansion
@@ -320,7 +320,7 @@ containing only `{"theme": {"fontFamily": "JetBrainsMono Nerd Font"}}` is valid.
 silently treated as an empty config, so everything falls back to defaults:
 
 ```sh
-python3 -m json.tool ~/.config/quickmuse/config.json
+python3 -m json.tool ~/.config/paraelio-shell/config.json
 ```
 
 **A value is rejected or changed.** Look for `[Config] ...` warnings in the
@@ -335,7 +335,7 @@ warning; the rest of the file is still applied, with version forced to `1`.
 them.
 
 **A module does nothing.** Install the optional tool and check capability
-status with `quickshell -c muse ipc call capabilities status`. CAVA needs
+status with `quickshell -c paraelio-shell ipc call capabilities status`. CAVA needs
 `cava`; clipboard needs `cliphist` and `wl-copy`; screenshots need `grim` and
 `slurp`; recording needs `wf-recorder`. Some module flags are validated but not
 consulted in this revision (see [`modules`](#modules)).
@@ -347,4 +347,5 @@ that command succeeds for the newest wallpaper request; a failed or obsolete
 command keeps the last valid palette. The shipped palette is the final fallback.
 
 **Config file does not exist.** That is expected. Create
-`~/.config/quickmuse/config.json` yourself, or run the migration script.
+`~/.config/paraelio-shell/config.json` yourself, or run
+`scripts/migrate-config.sh` to generate a starting point.
