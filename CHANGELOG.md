@@ -6,10 +6,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 This project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 While the major version is `0`, a minor release may contain breaking changes.
 
-## [Unreleased]
+## [1.1.0] - 2026-12-08
 
 ### Added
 
+- Screenshots of the main surfaces in the README.
 - Notification actions, the Freedesktop default action, urgency-aware
   expiration and native `resident`/`transient` handling.
 - Shared `NotificationCard` with plain, avatar, content-image and action
@@ -28,6 +29,11 @@ While the major version is `0`, a minor release may contain breaking changes.
 - The notification server advertises only the capabilities the UI implements.
 - Toasts and notification groups animate entry/exit, and hover pauses a toast's
   remaining lifetime.
+
+### Fixed
+
+- The wallpaper picker now applies the visually selected wallpaper instead of
+  the stale service state.
 
 ### Removed
 
