@@ -63,37 +63,6 @@ bind = SUPER, W, exec, quickshell -c paraelio-shell ipc call wallpaper toggle
 
 The full dependency table, optional tools, updates and removal steps are in [Installation](docs/installation.md).
 
-## Migrating from QuickMuse
-
-Paraelio Shell is the successor of QuickMuse. The old Quickshell configuration
-directory is not modified, so both can coexist during the transition.
-
-1. Clone Paraelio Shell next to the old checkout:
-
-```bash
-git clone https://github.com/Paraelio/wayland-shell.git ~/.config/quickshell/paraelio-shell
-```
-
-2. Replace `-c muse` with `-c paraelio-shell` in Hyprland autostart and keybinding
-   commands.
-3. Start the new shell. On first launch it copies `~/.config/quickmuse`,
-   `~/.local/state/quickmuse`, `~/.cache/quickmuse` and `~/.local/share/quickmuse`
-   into the matching XDG `paraelio-shell` directories. Existing destination
-   files win, the legacy directories are kept, and a report is written to
-   `${XDG_STATE_HOME:-~/.local/state}/paraelio-shell/migration.log`.
-4. Delete the old `~/.config/quickshell/muse` directory only after verifying the
-   new shell and your migrated data.
-
-Preview the data migration without writing anything:
-
-```bash
-scripts/migrate-user-data.sh --dry-run
-```
-
-There is no alias for `quickshell -c muse`; the Quickshell configuration name is
-the directory name. Keep the old directory until all autostart entries and
-keybindings point to `paraelio-shell`.
-
 ## Features
 
 | Feature | Description |
