@@ -10,7 +10,6 @@ QtObject {
     property var shellHistory: []
     property var ownHistory: []
     property bool loaded: false
-    property bool _pendingLoad: false
 
     readonly property var history: ownHistory.concat(shellHistory)
     readonly property string ownPath: Config.paths.stateDir + "/launcher-history.json"
@@ -18,12 +17,7 @@ QtObject {
     function load() {
         if (loaded)
             return
-        if (!Config.migrationFinished) {
-            _pendingLoad = true
-            return
-        }
         loaded = true
-        _pendingLoad = false
 
         if (storeFile.path.length === 0 && Config.paths.stateDir.length > 0) {
             initProc.command = ["mkdir", "-p", Config.paths.stateDir]
@@ -37,15 +31,6 @@ QtObject {
                 "sed 's/^: [0-9]*:[0-9]*;//' \"$1\" | grep -v '^ ' | tac | head -n 5000",
                 "paraelio-shell-history", histFile]
             histProc.running = true
-        }
-    }
-
-    property Connections migrationWait: Connections {
-        target: Config
-
-        function onMigrationFinishedChanged() {
-            if (Config.migrationFinished && root._pendingLoad)
-                root.load()
         }
     }
 
