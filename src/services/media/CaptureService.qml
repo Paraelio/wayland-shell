@@ -34,100 +34,13 @@ QtObject {
     // Native frames and the legacy handshake files are short-lived. Keep them
     // in the private runtime dir, or in the cache dir if it is unavailable.
     readonly property string selectionDir: runtimeDir.length > 0 ? runtimeDir : Config.paths.cacheDir
-    readonly property string selectionPath: selectionDir + (selectionMode === "record" ? "/native-preview.png" : "/native-capture.png")
+    property string selectionPath: ""
     property Process pathReader
-
-    pathReader: Process {
-        running: false
-        command: ["cat", root.imagePathFile]
-
-        stdout: StdioCollector {
-            onStreamFinished: {
-                const p = text.trim();
-                if (p.length > 0) {
-                    root.tempImagePath = p;
-                    root.captureDate = new Date();
-                    root.popupOpen = true;
-                }
-            }
-        }
-
-    }
-
     property Process copyProc
-
-    copyProc: Process {
-        running: false
-        command: CaptureLib.screenshotCopyCommand(root.tempImagePath)
-        onExited: (code) => {
-            if (code === 0) {
-                console.log("[Capture] Image copied to clipboard successfully.");
-                root.popupOpen = false;
-            } else {
-                console.warn("[Capture] wl-copy failed with code:", code);
-            }
-        }
-
-        stderr: StdioCollector {
-            onStreamFinished: {
-                if (text.trim().length > 0)
-                    console.warn("[Capture] Copy error:", text.trim());
-
-            }
-        }
-
-    }
-
     property Timer verifyFileTimer
-
-    verifyFileTimer: Timer {
-        interval: 1200
-        onTriggered: {
-            checkFileProc.running = true;
-        }
-    }
-
     property Process checkFileProc
-
-    checkFileProc: Process {
-        command: ["test", "-s", root.recordPath]
-        onExited: (code) => {
-            const ok = code === 0;
-            Notifs.notify(ok ? "Recording Saved" : "Recording Failed", ok ? "Saved to " + root.recordPath : "File not written — see Quickshell logs", ok ? "media-record" : "dialog-error");
-        }
-    }
-
     property Process recordProc
-
-    recordProc: Process {
-        running: false
-        onExited: (code) => {
-            console.log("[Capture] wf-recorder exited:", code);
-            if (code !== 0 && root.isRecording) {
-                // morreu antes do stop — aborta estado
-                root.isRecording = false;
-                root.recordTimer.stop();
-                root.popupOpen = false;
-            }
-        }
-
-        stderr: StdioCollector {
-            onStreamFinished: {
-                if (text.trim().length > 0)
-                    console.warn("[Capture] wf-recorder stderr:", text.trim());
-
-            }
-        }
-
-    }
-
     property Timer recordTimer
-
-    recordTimer: Timer {
-        interval: 1000
-        repeat: true
-        onTriggered: root.recordTime++
-    }
 
     function beginSelection(mode) {
         if (mode === "record" && !recordingAvailable) {
@@ -144,6 +57,8 @@ QtObject {
             captureDate = now;
             recordPath = Config.paths.videosDir + "/paraelio-shell-" + Qt.formatDateTime(now, "yyyy-MM-dd_HH-mm-ss") + ".mp4";
         }
+        selectionPath = selectionDir + (mode === "record" ? "/native-preview-" : "/native-capture-") + Date.now() + ".png";
+        selecting = true;
         selecting = true;
     }
 
@@ -259,4 +174,87 @@ QtObject {
 
         Quickshell.execDetached(["rm", "-f", root.imagePathFile, root.geometryFile, root.runtimeDir + "/native-capture.png", root.runtimeDir + "/native-preview.png"]);
     }
+
+    pathReader: Process {
+        running: false
+        command: ["cat", root.imagePathFile]
+
+        stdout: StdioCollector {
+            onStreamFinished: {
+                const p = text.trim();
+                if (p.length > 0) {
+                    root.tempImagePath = p;
+                    root.captureDate = new Date();
+                    root.popupOpen = true;
+                }
+            }
+        }
+
+    }
+
+    copyProc: Process {
+        running: false
+        command: CaptureLib.screenshotCopyCommand(root.tempImagePath)
+        onExited: (code) => {
+            if (code === 0) {
+                console.log("[Capture] Image copied to clipboard successfully.");
+                root.popupOpen = false;
+            } else {
+                console.warn("[Capture] wl-copy failed with code:", code);
+            }
+        }
+
+        stderr: StdioCollector {
+            onStreamFinished: {
+                if (text.trim().length > 0)
+                    console.warn("[Capture] Copy error:", text.trim());
+
+            }
+        }
+
+    }
+
+    verifyFileTimer: Timer {
+        interval: 1200
+        onTriggered: {
+            checkFileProc.running = true;
+        }
+    }
+
+    checkFileProc: Process {
+        command: ["test", "-s", root.recordPath]
+        onExited: (code) => {
+            const ok = code === 0;
+            Notifs.notify(ok ? "Recording Saved" : "Recording Failed", ok ? "Saved to " + root.recordPath : "File not written — see Quickshell logs", ok ? "media-record" : "dialog-error");
+        }
+    }
+
+    recordProc: Process {
+        running: false
+        onExited: (code) => {
+            console.log("[Capture] wf-recorder exited:", code);
+            if (code !== 0 && root.isRecording) {
+                // morreu antes do stop — aborta estado
+                root.isRecording = false;
+                root.recordTimer.stop();
+                root.popupOpen = false;
+            }
+        }
+
+        stderr: StdioCollector {
+            onStreamFinished: {
+                if (text.trim().length > 0)
+                    console.warn("[Capture] wf-recorder stderr:", text.trim());
+
+            }
+        }
+
+    }
+
+    recordTimer: Timer {
+        interval: 1000
+        repeat: true
+        onTriggered: root.recordTime++
+    }
+
 }
