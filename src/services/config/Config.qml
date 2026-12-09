@@ -20,32 +20,8 @@ QtObject {
     readonly property var paths: ConfigLib.paths(env)
     readonly property string configPath: paths.configFile
 
-    // Legacy QuickMuse data is copied into the new XDG directories before the
-    // configuration is read. The collector stays empty until that finishes so
-    // migrated state files are never read from a half-prepared directory.
-    property bool migrationFinished: false
-    property bool migrationFailed: false
-
-    property Process migrate: Process {
-        running: false
-        command: ["bash", Quickshell.shellPath("scripts/migrate-user-data.sh"), "--quiet"]
-        stderr: StdioCollector {
-            onStreamFinished: {
-                const message = text.trim()
-                if (message.length > 0)
-                    console.warn("[Migration]", message)
-            }
-        }
-        onExited: (code) => {
-            root.migrationFinished = true
-            root.migrationFailed = code !== 0
-            if (code !== 0)
-                console.warn("[Migration] legacy user data migration failed with code", code)
-        }
-    }
-
     property FileView file: FileView {
-        path: root.migrationFinished ? root.configPath : ""
+        path: root.configPath
         watchChanges: true
         // A missing config file is the normal first-run state.
         printErrors: false
@@ -116,7 +92,6 @@ QtObject {
     }
 
     Component.onCompleted: {
-        root.migrate.running = true
         if (root.paths.runtimeDir.length > 0)
             root.runtimeInit.running = true
     }
