@@ -1,22 +1,19 @@
-
+import QtQml
 import Quickshell
 import Quickshell.Io
-import QtQml
-import "src/services"
-
-import "src/components/bar"
-import "src/components/background"
-import "src/components/notifications"
-import "src/components/cc"
 import "src/components/apihub"
-import "src/components/overlay"
+import "src/components/background"
+import "src/components/bar"
+import "src/components/cc"
 import "src/components/launcher"
 import "src/components/menus"
+import "src/components/notifications"
 import "src/components/osd"
+import "src/components/overlay"
 import "src/components/pickers"
 import "src/components/printsc"
-
 import "src/lib/surfaces.js" as Surfaces
+import "src/services"
 
 ShellRoot {
     id: root
@@ -35,351 +32,350 @@ ShellRoot {
     readonly property bool contextMenuOpen: Surfaces.isOpen(surfaces, "contextmenu")
     readonly property bool apiHubOpen: Surfaces.isOpen(surfaces, "apihub")
     readonly property bool apiHubEnabled: Config.modules.apiHub
-
-    function openSurface(name): void {
-        hideOverlay()
-        surfaces = Surfaces.open(surfaces, name)
-    }
-
-    function closeSurface(name): void {
-        surfaces = Surfaces.close(surfaces, name)
-    }
-
-    function toggleSurface(name): void {
-        if (Surfaces.isOpen(surfaces, name))
-            closeSurface(name)
-        else
-            openSurface(name)
-    }
-
-    function hideOverlay(): void {
-        if (overlayLoader.item)
-            overlayLoader.item.visible = false
-        overlayPendingShow = false
-    }
-
     // Controle do overlay sob demanda
     property bool overlayPendingShow: false
 
-    function showOverlay(): void {
-        surfaces = Surfaces.closeAll(surfaces)
-        overlayPendingShow = true
-        overlayLoader.active = true
+    function openSurface(name) {
+        hideOverlay();
+        surfaces = Surfaces.open(surfaces, name);
+    }
 
-        const o = overlayLoader.item
+    function closeSurface(name) {
+        surfaces = Surfaces.close(surfaces, name);
+    }
+
+    function toggleSurface(name) {
+        if (Surfaces.isOpen(surfaces, name))
+            closeSurface(name);
+        else
+            openSurface(name);
+    }
+
+    function hideOverlay() {
+        if (overlayLoader.item)
+            overlayLoader.item.visible = false;
+
+        overlayPendingShow = false;
+    }
+
+    function showOverlay() {
+        surfaces = Surfaces.closeAll(surfaces);
+        overlayPendingShow = true;
+        overlayLoader.active = true;
+        const o = overlayLoader.item;
         if (o) {
-            o.prepareShow()
-            o.visible = true
-            overlayPendingShow = false
+            o.prepareShow();
+            o.visible = true;
+            overlayPendingShow = false;
         }
     }
 
-    function toggleOverlay(): void {
-        const o = overlayLoader.item
-
+    function toggleOverlay() {
+        const o = overlayLoader.item;
         if (!o) {
-            showOverlay()
-            return
+            showOverlay();
+            return ;
         }
-
         if (o.visible) {
-            o.visible = false
+            o.visible = false;
         } else {
-            o.prepareShow()
-            o.visible = true
+            o.prepareShow();
+            o.visible = true;
         }
     }
 
     Connections {
-        target: overlayLoader
-
         function onItemChanged() {
-            const o = overlayLoader.item
-
+            const o = overlayLoader.item;
             if (!o || !root.overlayPendingShow)
-                return
+                return ;
 
-            o.prepareShow()
-            o.visible = true
-            root.overlayPendingShow = false
+            o.prepareShow();
+            o.visible = true;
+            root.overlayPendingShow = false;
         }
+
+        target: overlayLoader
     }
 
     IpcHandler {
-        target: "overlay"
-
-        function toggle(): void {
-            root.toggleOverlay()
+        function toggle() {
+            root.toggleOverlay();
         }
 
-        function show(): void {
-            root.showOverlay()
+        function show() {
+            root.showOverlay();
         }
 
-        function hide(): void {
-            root.hideOverlay()
+        function hide() {
+            root.hideOverlay();
         }
 
-        function next(): void {
+        function next() {
             if (overlayLoader.item)
-                overlayLoader.item.invokeNext()
+                overlayLoader.item.invokeNext();
+
         }
 
-        function previous(): void {
+        function previous() {
             if (overlayLoader.item)
-                overlayLoader.item.invokePrevious()
+                overlayLoader.item.invokePrevious();
+
         }
 
-        function playpause(): void {
+        function playpause() {
             if (overlayLoader.item)
-                overlayLoader.item.invokePlayPause()
+                overlayLoader.item.invokePlayPause();
+
         }
 
-        function shuffle(): void {
+        function shuffle() {
             if (overlayLoader.item)
-                overlayLoader.item.invokeShuffle()
+                overlayLoader.item.invokeShuffle();
+
         }
 
-        function queue(): void {
+        function queue() {
             if (overlayLoader.item)
-                overlayLoader.item.invokeQueue()
+                overlayLoader.item.invokeQueue();
+
         }
 
-        function status(): string {
+        function status() : string {
             if (!overlayLoader.item)
-                return "{\"running\":false}"
+                return "{\"running\":false}";
 
-            return overlayLoader.item.debugStatus()
+            return overlayLoader.item.debugStatus();
         }
+
+        target: "overlay"
     }
 
     IpcHandler {
-        target: "capture"
-
         // Native region selection, no grim/slurp.
-        function screenshot(): void {
-            root.surfaces = Surfaces.closeAll(root.surfaces)
-            root.hideOverlay()
-            CaptureService.beginSelection("screenshot")
+        function screenshot() {
+            root.surfaces = Surfaces.closeAll(root.surfaces);
+            root.hideOverlay();
+            CaptureService.beginSelection("screenshot");
         }
 
-        function record(): void {
-            root.surfaces = Surfaces.closeAll(root.surfaces)
-            root.hideOverlay()
-            CaptureService.beginSelection("record")
+        function record() {
+            root.surfaces = Surfaces.closeAll(root.surfaces);
+            root.hideOverlay();
+            CaptureService.beginSelection("record");
         }
 
         // Legacy handshake flow fed by scripts/capture.sh.
-        function open_screenshot(): void {
-            CaptureService.openScreenshot()
+        function open_screenshot() {
+            CaptureService.openScreenshot();
         }
 
-        function open_record(): void {
-            CaptureService.openRecord()
+        function open_record() {
+            CaptureService.openRecord();
         }
+
+        target: "capture"
     }
 
     IpcHandler {
+        function toggle() {
+            if (root.apiHubEnabled)
+                root.toggleSurface("apihub");
+
+        }
+
+        function open() {
+            if (root.apiHubEnabled)
+                root.openSurface("apihub");
+
+        }
+
+        function close() {
+            root.closeSurface("apihub");
+        }
+
         target: "apihub"
-
-        function toggle(): void {
-            if (root.apiHubEnabled)
-                root.toggleSurface("apihub")
-        }
-
-        function open(): void {
-            if (root.apiHubEnabled)
-                root.openSurface("apihub")
-        }
-
-        function close(): void {
-            root.closeSurface("apihub")
-        }
     }
 
     IpcHandler {
+        function status() : string {
+            return Capabilities.statusJson();
+        }
+
         target: "capabilities"
-
-        function status(): string {
-            return Capabilities.statusJson()
-        }
     }
 
     IpcHandler {
+        function toggle() {
+            root.toggleSurface("notifications");
+        }
+
+        function open() {
+            root.openSurface("notifications");
+        }
+
+        function close() {
+            root.closeSurface("notifications");
+        }
+
+        function clear() {
+            Notifs.clearHistory();
+        }
+
+        function dnd() {
+            Notifs.toggleDnd();
+        }
+
         target: "notifications"
-
-        function toggle(): void {
-            root.toggleSurface("notifications")
-        }
-
-        function open(): void {
-            root.openSurface("notifications")
-        }
-
-        function close(): void {
-            root.closeSurface("notifications")
-        }
-
-        function clear(): void {
-            Notifs.clearHistory()
-        }
-
-        function dnd(): void {
-            Notifs.toggleDnd()
-        }
     }
 
     IpcHandler {
+        function toggle() {
+            root.toggleSurface("controlcenter");
+        }
+
+        function open() {
+            root.openSurface("controlcenter");
+        }
+
+        function close() {
+            root.closeSurface("controlcenter");
+        }
+
         target: "controlcenter"
-
-        function toggle(): void {
-            root.toggleSurface("controlcenter")
-        }
-
-        function open(): void {
-            root.openSurface("controlcenter")
-        }
-
-        function close(): void {
-            root.closeSurface("controlcenter")
-        }
     }
 
     IpcHandler {
+        function toggle() {
+            root.toggleSurface("launcher");
+        }
+
+        function open() {
+            root.openSurface("launcher");
+        }
+
+        function close() {
+            root.closeSurface("launcher");
+        }
+
         target: "launcher"
-
-        function toggle(): void {
-            root.toggleSurface("launcher")
-        }
-
-        function open(): void {
-            root.openSurface("launcher")
-        }
-
-        function close(): void {
-            root.closeSurface("launcher")
-        }
     }
 
     IpcHandler {
+        function toggle() {
+            root.toggleSurface("powermenu");
+        }
+
+        function open() {
+            root.openSurface("powermenu");
+        }
+
+        function close() {
+            root.closeSurface("powermenu");
+        }
+
         target: "powermenu"
-
-        function toggle(): void {
-            root.toggleSurface("powermenu")
-        }
-
-        function open(): void {
-            root.openSurface("powermenu")
-        }
-
-        function close(): void {
-            root.closeSurface("powermenu")
-        }
     }
 
     IpcHandler {
+        function toggle() {
+            root.toggleSurface("clipboard");
+        }
+
+        function open() {
+            root.openSurface("clipboard");
+        }
+
+        function close() {
+            root.closeSurface("clipboard");
+        }
+
         target: "clipboard"
-
-        function toggle(): void {
-            root.toggleSurface("clipboard")
-        }
-
-        function open(): void {
-            root.openSurface("clipboard")
-        }
-
-        function close(): void {
-            root.closeSurface("clipboard")
-        }
     }
 
     IpcHandler {
+        function toggle() {
+            root.toggleSurface("wallpaper");
+        }
+
+        function open() {
+            root.openSurface("wallpaper");
+        }
+
+        function close() {
+            root.closeSurface("wallpaper");
+        }
+
         target: "wallpaper"
-
-        function toggle(): void {
-            root.toggleSurface("wallpaper")
-        }
-
-        function open(): void {
-            root.openSurface("wallpaper")
-        }
-
-        function close(): void {
-            root.closeSurface("wallpaper")
-        }
     }
 
     IpcHandler {
+        function toggle() {
+            root.toggleSurface("btpicker");
+        }
+
+        function open() {
+            root.openSurface("btpicker");
+        }
+
+        function close() {
+            root.closeSurface("btpicker");
+        }
+
         target: "btpicker"
-
-        function toggle(): void {
-            root.toggleSurface("btpicker")
-        }
-
-        function open(): void {
-            root.openSurface("btpicker")
-        }
-
-        function close(): void {
-            root.closeSurface("btpicker")
-        }
     }
 
     IpcHandler {
+        function toggle() {
+            root.toggleSurface("wifipicker");
+        }
+
+        function open() {
+            root.openSurface("wifipicker");
+        }
+
+        function close() {
+            root.closeSurface("wifipicker");
+        }
+
         target: "wifipicker"
-
-        function toggle(): void {
-            root.toggleSurface("wifipicker")
-        }
-
-        function open(): void {
-            root.openSurface("wifipicker")
-        }
-
-        function close(): void {
-            root.closeSurface("wifipicker")
-        }
     }
 
     IpcHandler {
+        function toggle() {
+            root.toggleSurface("contextmenu");
+        }
+
+        function open() {
+            root.openSurface("contextmenu");
+        }
+
+        function close() {
+            root.closeSurface("contextmenu");
+        }
+
         target: "contextmenu"
-
-        function toggle(): void {
-            root.toggleSurface("contextmenu")
-        }
-
-        function open(): void {
-            root.openSurface("contextmenu")
-        }
-
-        function close(): void {
-            root.closeSurface("contextmenu")
-        }
     }
 
     LazyLoader {
         id: overlayLoader
+
         active: false
 
         component: Overlay {
             visible: false
         }
+
     }
 
-    WallpaperWindow { }
+    WallpaperWindow {
+    }
 
     BarWindow {
-        onNotificationRequested:
-            root.toggleSurface("notifications")
-
-        onPowerMenuRequested:
-            root.toggleSurface("powermenu")
-
-        onWifiPickRequested:
-            root.openSurface("wifipicker")
-
-        onBluetoothPickRequested:
-            root.openSurface("btpicker")
+        onNotificationRequested: root.toggleSurface("notifications")
+        onPowerMenuRequested: root.toggleSurface("powermenu")
+        onWifiPickRequested: root.openSurface("wifipicker")
+        onBluetoothPickRequested: root.openSurface("btpicker")
     }
 
     ApiHub {
@@ -387,7 +383,8 @@ ShellRoot {
         onCloseRequested: root.closeSurface("apihub")
     }
 
-    NotificationToasts { }
+    NotificationToasts {
+    }
 
     NotificationCenter {
         opened: root.notificationCenterOpen
@@ -407,18 +404,10 @@ ShellRoot {
     ControlCenter {
         opened: root.controlCenterOpen
         onCloseRequested: root.closeSurface("controlcenter")
-
-        onWifiPickRequested:
-            root.openSurface("wifipicker")
-
-        onBluetoothPickRequested:
-            root.openSurface("btpicker")
-
-        onClipboardRequested:
-            root.openSurface("clipboard")
-
-        onPowerMenuRequested:
-            root.openSurface("powermenu")
+        onWifiPickRequested: root.openSurface("wifipicker")
+        onBluetoothPickRequested: root.openSurface("btpicker")
+        onClipboardRequested: root.openSurface("clipboard")
+        onPowerMenuRequested: root.openSurface("powermenu")
     }
 
     WallpaperPicker {
@@ -446,15 +435,25 @@ ShellRoot {
         onCloseRequested: root.closeSurface("contextmenu")
     }
 
-    CapturePopUp { }
-
-    RegionSelector {
-        active: CaptureService.selecting
-        mode: CaptureService.selectionMode
-        outputPath: CaptureService.selectionPath
-        onCaptured: (path, geometry) => CaptureService.completeSelection(path, geometry)
-        onCancelled: CaptureService.cancelSelection()
+    CapturePopUp {
     }
 
-    OSDWindow { }
+    LazyLoader {
+        active: CaptureService.selecting
+
+        component: RegionSelector {
+            active: CaptureService.selecting
+            mode: CaptureService.selectionMode
+            outputPath: CaptureService.selectionPath
+            onCaptured: (path, geometry) => {
+                CaptureService.completeSelection(path, geometry);
+            }
+            onCancelled: CaptureService.cancelSelection()
+        }
+
+    }
+
+    OSDWindow {
+    }
+
 }
