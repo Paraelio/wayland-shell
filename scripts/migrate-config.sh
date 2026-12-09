@@ -38,7 +38,6 @@ palette="${HOME}/.cache/wal/colors.json"
 wallpaper_dir=""
 cava_overlay="${XDG_CONFIG_HOME:-$HOME/.config}/cava/quickshell.ini"
 cava_bar="${XDG_CONFIG_HOME:-$HOME/.config}/cava/paraelio-shell-bar.ini"
-cava_bar_legacy="${XDG_CONFIG_HOME:-$HOME/.config}/cava/quickmuse-bar.ini"
 
 if [[ -f "$HOME/.config/waypaper/config.ini" ]]; then
     current_wallpaper=$(grep '^wallpaper =' "$HOME/.config/waypaper/config.ini" 2>/dev/null | head -1 | cut -d'=' -f2- | xargs || true)
@@ -68,7 +67,6 @@ echo "  palette:   ${palette:-not found}"
 echo "  wallpapers: ${wallpaper_dir:-not found}"
 echo "  cava overlay: $cava_overlay $([[ -f "$cava_overlay" ]] && echo '(found)' || echo '(not found)')"
 echo "  cava bar:     $cava_bar $([[ -f "$cava_bar" ]] && echo '(found)' || echo '(not found)')"
-echo "  cava bar legacy: $cava_bar_legacy $([[ -f "$cava_bar_legacy" ]] && echo '(found)' || echo '(not found)')"
 echo
 echo "$json"
 
