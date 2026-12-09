@@ -1,7 +1,6 @@
-pragma Singleton
-
 import QtQuick
 import Quickshell
+pragma Singleton
 
 QtObject {
     id: root
@@ -11,33 +10,28 @@ QtObject {
     // makes Qt resolve it relative to the QML document (for example qrc:/.../some-app).
     function resolve(icon) {
         if (icon === undefined || icon === null)
-            return ""
+            return "";
 
-        const value = icon.toString().trim()
+        const value = icon.toString().trim();
         if (value.length === 0)
-            return ""
+            return "";
 
-        if (value.startsWith("file:")
-                || value.startsWith("image:")
-                || value.startsWith("qrc:")
-                || value.startsWith("http:")
-                || value.startsWith("https:")
-                || value.startsWith("data:"))
-            return value
+        if (value.startsWith("file:") || value.startsWith("image:") || value.startsWith("qrc:") || value.startsWith("http:") || value.startsWith("https:") || value.startsWith("data:"))
+            return value;
 
         if (value.startsWith("~/")) {
-            const home = Quickshell.env("HOME")
-            return home ? root.pathToUrl(home + value.substring(1)) : ""
+            const home = Quickshell.env("HOME");
+            return home ? root.pathToUrl(home + value.substring(1)) : "";
         }
-
         if (value.startsWith("/"))
-            return root.pathToUrl(value)
+            return root.pathToUrl(value);
 
         // Returns an empty string when the icon is absent, avoiding repeated load warnings.
-        return Quickshell.iconPath(value, true)
+        return Quickshell.iconPath(value, true);
     }
 
     function pathToUrl(path) {
-        return "file://" + path
+        return "file://" + path;
     }
+
 }
