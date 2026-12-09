@@ -26,7 +26,7 @@ Full-screen MPRIS overlay under `src/components/overlay/`. It is loaded lazily b
 
 ## Keyboard
 
-`←`/`→` move focus across five controls; `Enter` activates; focus starts on play/pause. In the queue popup, `↑`/`↓` select and `Enter` jumps to the track.
+`←`/`→` move focus across five controls; `Enter` activates; focus starts on play/pause. `Esc` closes the queue popup first, then the overlay.
 
 ## Queue
 
