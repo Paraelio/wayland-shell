@@ -41,11 +41,17 @@ This page covers the remaining surfaces: OSD, menus, API hub, and capture.
 
 ## Capture
 
-`src/components/printsc/CapturePopUp.qml` + `src/services/media/CaptureService.qml`
+`src/components/printsc/CapturePopUp.qml`, `RegionSelector.qml` and
+`src/services/media/CaptureService.qml`
 
-- `scripts/capture.sh` selects a region with `slurp`, captures it with `grim`, and stores the geometry and image path in `/tmp`.
-- The popup previews the capture and offers save/copy actions.
-- Recording uses `wf-recorder`; microphone, system audio, and mouse capture can be toggled.
-- Output goes to `~/Pictures/quickmuse-*` or `~/Videos/quickmuse-*`.
-- IPC: `capture open_screenshot`, `capture open_record`.
+- `capture screenshot` and `capture record` open a full-screen region selector
+  backed by `ScreencopyView`; the selected frame is saved to
+  `$XDG_RUNTIME_DIR/quickmuse/`.
+- The popup previews the capture and offers `Copy`/`Save` for screenshots or
+  `Record` with microphone, system audio and mouse toggles.
+- Recording uses `wf-recorder`; copying uses `wl-copy`.
+- Output goes to `$XDG_PICTURES_DIR/quickmuse-*` or `$XDG_VIDEOS_DIR/quickmuse-*`.
+- `scripts/capture.sh` is the legacy fallback: it selects a region with `slurp`,
+  captures it with `grim`, writes a handshake file and calls
+  `capture open_screenshot` / `capture open_record`.
 - `Esc` closes the popup.
