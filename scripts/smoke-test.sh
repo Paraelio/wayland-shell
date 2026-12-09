@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Start QuickMuse in a disposable nested Hyprland session, verify that it loads
-# and answers IPC, then tear everything down.
+# Start Paraelio Shell in a disposable nested Hyprland session, verify that it
+# loads and answers IPC, then tear everything down.
 #
 # The script only ever signals process groups that it started itself. It never
 # touches a Quickshell or Hyprland instance of the calling session.
@@ -17,7 +17,7 @@ for tool in Hyprland quickshell dbus-run-session; do
     fi
 done
 
-work=$(mktemp -d "${TMPDIR:-/tmp}/quickmuse-smoke.XXXXXX")
+work=$(mktemp -d "${TMPDIR:-/tmp}/paraelio-shell-smoke.XXXXXX")
 groups=()
 
 cleanup() {
@@ -39,16 +39,17 @@ chmod 700 "$work/run"
 mkdir -p "$work/config/quickshell"
 
 config_source="$repo"
-# Self-check: QUICKMUSE_SMOKE_INJECT_ERROR=1 must make the script fail.
-if [ "${QUICKMUSE_SMOKE_INJECT_ERROR:-0}" = "1" ]; then
+# Self-check: PARAELIO_SHELL_SMOKE_INJECT_ERROR=1 must make the script fail.
+if [ "${PARAELIO_SHELL_SMOKE_INJECT_ERROR:-0}" = "1" ] \
+    || [ "${QUICKMUSE_SMOKE_INJECT_ERROR:-0}" = "1" ]; then
     echo "injecting a QML error for the self-check"
-    mkdir -p "$work/muse"
-    tar -C "$repo" --exclude=.git -cf - . | tar -C "$work/muse" -xf -
-    printf '\nBrokenSmokeTestType { }\n' >>"$work/muse/shell.qml"
-    config_source="$work/muse"
+    mkdir -p "$work/paraelio-shell"
+    tar -C "$repo" --exclude=.git -cf - . | tar -C "$work/paraelio-shell" -xf -
+    printf '\nBrokenSmokeTestType { }\n' >>"$work/paraelio-shell/shell.qml"
+    config_source="$work/paraelio-shell"
 fi
 
-ln -s "$config_source" "$work/config/quickshell/muse"
+ln -s "$config_source" "$work/config/quickshell/paraelio-shell"
 
 cat > "$work/hyprland.conf" <<'EOF'
 monitor=,preferred,auto,1
@@ -101,7 +102,7 @@ for candidate in "$work"/run/hypr/*; do
 done
 echo "nested session ready ($display)"
 
-echo "starting QuickMuse..."
+echo "starting Paraelio Shell..."
 setsid env HYPRLAND_INSTANCE_SIGNATURE="$signature" \
     XDG_RUNTIME_DIR="$work/run" \
     XDG_CONFIG_HOME="$work/config" \
@@ -110,7 +111,7 @@ setsid env HYPRLAND_INSTANCE_SIGNATURE="$signature" \
     XDG_DATA_HOME="$work/data" \
     WAYLAND_DISPLAY="$display" \
     QT_QPA_PLATFORM=wayland \
-    dbus-run-session -- quickshell -c muse >"$work/quickshell.log" 2>&1 &
+    dbus-run-session -- quickshell -c paraelio-shell >"$work/quickshell.log" 2>&1 &
 qs_pid=$!
 groups+=("$qs_pid")
 
@@ -119,7 +120,7 @@ qs() {
         XDG_RUNTIME_DIR="$work/run" \
         XDG_CONFIG_HOME="$work/config" \
         WAYLAND_DISPLAY="$display" \
-        quickshell -c muse "$@"
+        quickshell -c paraelio-shell "$@"
 }
 
 status=""
@@ -131,7 +132,7 @@ for _ in $(seq 1 40); do
     sleep 0.5
 done
 if [ -z "$status" ]; then
-    echo "error: QuickMuse did not answer IPC" >&2
+    echo "error: Paraelio Shell did not answer IPC" >&2
     tail -n 30 "$work/quickshell.log" >&2 || true
     exit 1
 fi
