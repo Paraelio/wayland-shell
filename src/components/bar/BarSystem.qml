@@ -12,18 +12,24 @@ Row {
     property var cpuPrevious: null
     property real memValue: -1
     property real memTotal: -1
-
-    readonly property int powerProfile:
-        Capabilities.powerProfiles ? PowerProfiles.profile : -1
+    readonly property int powerProfile: Capabilities.powerProfiles ? PowerProfiles.profile : -1
     readonly property string perfText: {
-        if (powerProfile === PowerProfile.Performance) return "Perf"
-        if (powerProfile === PowerProfile.PowerSaver) return "Saver"
-        return "Balanced"
+        if (powerProfile === PowerProfile.Performance)
+            return "Perf";
+
+        if (powerProfile === PowerProfile.PowerSaver)
+            return "Saver";
+
+        return "Balanced";
     }
     readonly property string perfClass: {
-        if (powerProfile === PowerProfile.Performance) return "performance"
-        if (powerProfile === PowerProfile.PowerSaver) return "low-power"
-        return "balanced"
+        if (powerProfile === PowerProfile.Performance)
+            return "performance";
+
+        if (powerProfile === PowerProfile.PowerSaver)
+            return "low-power";
+
+        return "balanced";
     }
     property string perfTooltip: ""
     readonly property color perfColor: {
@@ -39,38 +45,39 @@ Row {
         return Theme.text;
     }
     readonly property string perfGlyph: ""
-
-    function cyclePowerProfile(): void {
-        if (!Capabilities.powerProfiles)
-            return
-        if (powerProfile === PowerProfile.Performance)
-            PowerProfiles.profile = PowerProfile.PowerSaver
-        else if (powerProfile === PowerProfile.PowerSaver)
-            PowerProfiles.profile = PowerProfile.Balanced
-        else
-            PowerProfiles.profile = PowerProfile.Performance
-    }
-
-    spacing: Math.round(10 * Theme.barScale)
-
     readonly property var sink: Pipewire.defaultAudioSink
     readonly property var sinkAudio: sink ? sink.audio : null
-    readonly property int volValue: sinkAudio
-                                    ? Math.round((sinkAudio.volume || 0) * 100)
-                                    : -1
+    readonly property int volValue: sinkAudio ? Math.round((sinkAudio.volume || 0) * 100) : -1
     readonly property bool volMuted: sinkAudio ? sinkAudio.muted === true : false
     readonly property string volKind: {
         if (!sink)
-            return "speaker"
-        const props = sink.properties || {}
-        const blob = ((sink.name || "") + " " + (sink.description || "") + " "
-                      + (props["device.icon_name"] || "")).toLowerCase()
+            return "speaker";
+
+        const props = sink.properties || {
+        };
+        const blob = ((sink.name || "") + " " + (sink.description || "") + " " + (props["device.icon_name"] || "")).toLowerCase();
         if (blob.indexOf("bluez") >= 0 || blob.indexOf("bluetooth") >= 0)
-            return "bluetooth"
+            return "bluetooth";
+
         if (blob.indexOf("headphone") >= 0 || blob.indexOf("headset") >= 0)
-            return "headphone"
-        return "speaker"
+            return "headphone";
+
+        return "speaker";
     }
+
+    function cyclePowerProfile() {
+        if (!Capabilities.powerProfiles)
+            return ;
+
+        if (powerProfile === PowerProfile.Performance)
+            PowerProfiles.profile = PowerProfile.PowerSaver;
+        else if (powerProfile === PowerProfile.PowerSaver)
+            PowerProfiles.profile = PowerProfile.Balanced;
+        else
+            PowerProfiles.profile = PowerProfile.Performance;
+    }
+
+    spacing: Math.round(10 * Theme.barScale)
 
     Item {
         width: volRow.implicitWidth
@@ -110,18 +117,18 @@ Row {
             onClicked: (mouse) => {
                 if (mouse.button === Qt.RightButton) {
                     if (root.sinkAudio)
-                        root.sinkAudio.muted = !root.sinkAudio.muted
+                        root.sinkAudio.muted = !root.sinkAudio.muted;
+
                 } else {
-                    Quickshell.execDetached(["quickshell", "-c", "paraelio-shell",
-                                             "ipc", "call", "controlcenter", "open"])
+                    Quickshell.execDetached(["quickshell", "-c", "paraelio-shell", "ipc", "call", "controlcenter", "open"]);
                 }
             }
             onWheel: (wheel) => {
                 if (!root.sinkAudio)
-                    return
-                const delta = wheel.angleDelta.y > 0 ? 0.02 : -0.02
-                root.sinkAudio.volume = Math.max(0, Math.min(1,
-                    (root.sinkAudio.volume || 0) + delta))
+                    return ;
+
+                const delta = wheel.angleDelta.y > 0 ? 0.02 : -0.02;
+                root.sinkAudio.volume = Math.max(0, Math.min(1, (root.sinkAudio.volume || 0) + delta));
             }
         }
 
