@@ -12,7 +12,8 @@ with a warning, and the file is never created automatically.
   "modules": { "apiHub": true, "cava": "auto", "clipboard": "auto", "capture": "auto" },
   "launcher": { "shellHistory": true, "maxHistory": 200 },
   "wallpaper": { "directory": "", "applyCommand": "", "applyCommandPhase": "transition", "transitionDuration": 720 },
-  "capture": { "screenshotDirectory": "", "videoDirectory": "" }
+  "capture": { "screenshotDirectory": "", "videoDirectory": "" },
+  "notifications": { "expireTimeout": 8000, "maxToasts": 3, "historyLimit": 100, "animationDuration": 180 }
 }
 ```
 
@@ -27,7 +28,7 @@ rules are in `src/lib/config.js`.
 | Config | `${XDG_CONFIG_HOME:-~/.config}/quickmuse/config.json` |
 | State | `${XDG_STATE_HOME:-~/.local/state}/quickmuse/` |
 | Cache | `${XDG_CACHE_HOME:-~/.cache}/quickmuse/` |
-| Runtime | `${XDG_RUNTIME_DIR:-/tmp}/quickmuse/` (mode 0700) |
+| Runtime | `${XDG_RUNTIME_DIR}/quickmuse/` (mode 0700) |
 | Screenshots | `$XDG_PICTURES_DIR` or `~/Pictures` |
 | Recordings | `$XDG_VIDEOS_DIR` or `~/Videos` |
 
@@ -69,7 +70,7 @@ No file in `~/.config/cava` is required. Both configs produce raw ASCII frames w
 
 `src/services/system/Wallpapers.qml` and `src/components/background/WallpaperWindow.qml`:
 
-- List images from `wallpaper.directory`, defaulting to `$XDG_PICTURES_DIR/Wallpapers`.
+- List images from `wallpaper.directory`, defaulting to `$XDG_PICTURES_DIR`.
 - Show the selected image on a background layer-shell surface. The crossfade starts only after the next image is ready, and a failed image leaves the previous wallpaper in place. `wallpaper.transitionDuration` (default 720 ms, `0`–`5000`) controls the fade; `0` completes the swap instantly.
 - Persist the applied wallpaper in `$XDG_STATE_HOME/quickmuse/wallpaper.json`; the persisted value always matches the wallpaper that was actually displayed.
 - Optionally delegate palette generation to `wallpaper.applyCommand`, which receives the path as `$1`. By default it starts as soon as the crossfade starts, so palette generation and the wallpaper transition run in parallel. Set `wallpaper.applyCommandPhase` to `"display"` for hooks that must run only after the wallpaper is fully applied.
