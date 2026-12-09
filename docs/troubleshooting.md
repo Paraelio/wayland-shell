@@ -167,31 +167,13 @@ If state is corrupted, remove only the affected directory:
 
 | Directory | Contents |
 |-----------|----------|
-| `$XDG_STATE_HOME/paraelio-shell/` | Wallpaper selection, launcher history, last played track, migration log |
+| `$XDG_STATE_HOME/paraelio-shell/` | Wallpaper selection, launcher history, last played track |
 | `$XDG_CACHE_HOME/paraelio-shell/` | Clipboard image cache |
-| `$XDG_DATA_HOME/paraelio-shell/` | Legacy data copied from QuickMuse (if any) |
 | `$XDG_RUNTIME_DIR/paraelio-shell/` | Temporary capture files; recreated automatically |
 
 Removing `$XDG_CONFIG_HOME/paraelio-shell/config.json` resets the configuration to
 defaults. Back up the state directory first if the wallpaper selection or
 launcher history matters.
-
-## QuickMuse data was not migrated
-
-The automatic migration copies `config`, `state`, `cache` and `data` from the
-legacy `quickmuse` XDG directories. It never overwrites an existing destination
-file and never deletes the source. Check
-`$XDG_STATE_HOME/paraelio-shell/migration.log` for copied entries and conflicts.
-Run a preview or a manual pass with:
-
-```bash
-scripts/migrate-user-data.sh --dry-run
-scripts/migrate-user-data.sh
-```
-
-If the log reports a conflict, compare both files and merge the values you want
-into `$XDG_CONFIG_HOME/paraelio-shell/config.json`; the old file is kept at
-`$XDG_CONFIG_HOME/quickmuse/config.json`.
 
 ## Reporting a problem
 
