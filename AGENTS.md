@@ -29,7 +29,6 @@ Quickshell desktop shell written in QML for Hyprland/Wayland. There is no build 
 - Remaining optional tools: `cava`, ImageMagick `magick`, `grim`/`slurp`/`wf-recorder` (capture), `cliphist`/`wl-clipboard`, `brightnessctl`, a terminal (`xdg-terminal-exec`, `$TERMINAL`, `foot`, `kitty`, `alacritty`, `wezterm`), and a screen locker.
 - Media integration is generic MPRIS: never add a mandatory player or a player-specific queue/shuffle shortcut.
 - Colors come from pywal's `~/.cache/wal/colors.json` (fallbacks live in `src/services/Colors.qml`); CAVA reads the bundled `assets/cava/paraelio-shell-bar.ini`.
-- `scripts/migrate-user-data.sh` runs automatically before `Config.qml` loads `config.json`. It copies legacy `quickmuse` XDG directories into `paraelio-shell` without overwriting, never deletes the legacy data, and is covered by `tests/unit/migration.test.mjs`.
 - `auto_commit.sh` and `.opencode/memory/` are intentionally gitignored and local-only. Do not commit them.
 - Fonts/icons assume FiraCode Nerd Font Propo and the Papirus-Dark icon theme (`//@ pragma IconTheme Papirus-Dark` in `shell.qml`).
 - Comments and some strings mix Portuguese and English. Match the surrounding file instead of normalizing language.
