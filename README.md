@@ -1,143 +1,190 @@
+<div align="center">
+
+<img src="docs/screenshots/overview.png" alt="QuickMuse desktop with the top bar and control center open" width="100%">
+
 # QuickMuse
 
-**A Quickshell desktop shell for Hyprland** — a top bar, control center, launcher, notification center, pickers, OSD, and a full-screen now-playing overlay, built as one cohesive QML interface.
+**Your entire Hyprland desktop, in one shell.**
 
-QuickMuse turns a Hyprland session into a complete desktop: media controls and system status in the bar, a keyboard-driven launcher and control center, native-feeling panels for Wi-Fi, Bluetooth, clipboard and wallpapers, and an immersive MPRIS overlay with cover art, a radial CAVA visualizer and synced lyrics.
+A Quickshell desktop shell for Hyprland: top bar, control center, launcher, notification daemon, pickers, OSD and a full-screen now-playing overlay, written in QML.
 
-## Highlights
+[![Release](https://img.shields.io/github/v/release/Caetanoag/QuickMuse?style=flat-square)](https://github.com/Caetanoag/QuickMuse/releases/latest)
+[![License](https://img.shields.io/github/license/Caetanoag/QuickMuse?style=flat-square)](LICENSE)
+![Hyprland](https://img.shields.io/badge/compositor-Hyprland-58E1FF?style=flat-square)
+![Quickshell](https://img.shields.io/badge/built%20with-Quickshell-6C5CE7?style=flat-square)
 
-- **Top bar** with Hyprland workspaces, clock, MPRIS music widget, mini CAVA, volume, CPU, RAM, network, battery, Bluetooth, notification and power controls.
-- **Now-playing overlay** with a blurred cover backdrop, circular cover, 64-bar radial visualizer, LRCLIB lyrics, adaptive palette and keyboard controls.
-- **Control center** for audio, brightness, Wi-Fi, Bluetooth, DND, idle inhibition, per-app volume, RAM/disk rings, GitHub activity and lock/power actions.
-- **Launcher** for applications, files, calculator expressions and shell commands with history.
-- **Notification daemon** with action-aware toast popups, grouped history, Do Not Disturb and optional sound.
-- **Pickers and menus** for Wi-Fi, Bluetooth, clipboard, wallpapers, power and context actions.
-- **Extras**: volume/brightness OSD, API hub (Free Games, arXiv, Project Euler) and a screenshot/recording UI.
+[Getting started](#getting-started) · [Features](#features) · [Screenshots](#screenshots) · [Documentation](docs/README.md)
 
-## Screenshots
+</div>
 
-Captured in an isolated session; the wallpaper picker shows sample images.
+## Overview
 
-| | |
-|---|---|
-| ![Top bar](docs/screenshots/bar.png) | ![API hub](docs/screenshots/api-hub.png) |
-| ![Power menu](docs/screenshots/power-menu.png) | ![Context menu](docs/screenshots/context-menu.png) |
-| ![Clipboard](docs/screenshots/clipboard.png) | ![Wallpaper picker](docs/screenshots/wallpaper.png) |
+QuickMuse turns a Hyprland session into a complete desktop. It provides the bar, panels, menus and popups that would otherwise be assembled from separate tools, all sharing one theme and one event model.
 
-## Quick start
+Every panel and popup is opened through Quickshell IPC, so Hyprland keybindings can reach all of it; the bar, OSD and notification toasts appear on their own. Audio, networking, Bluetooth, power and workspace actions use Quickshell's native PipeWire, NetworkManager, BlueZ, UPower and Hyprland APIs instead of shelling out to `pactl`, `nmcli`, `bluetoothctl` or `hyprctl`.
 
-Requirements: Quickshell 0.3.2+, Qt 6, Hyprland and PipeWire. NetworkManager, BlueZ and UPower enable the corresponding system features; `cava`, `cliphist`/`wl-clipboard`, `grim`/`slurp`/`wf-recorder`, `brightnessctl` and a screen locker are optional and degrade their own feature only.
+QuickMuse works without a configuration file. Optional overrides live in `$XDG_CONFIG_HOME/quickmuse/config.json` and are validated at runtime.
+
+## Getting started
+
+QuickMuse runs as a Quickshell configuration named `muse` and requires Hyprland on Wayland, Quickshell 0.3.2 or newer with Qt 6, and PipeWire. NetworkManager, BlueZ and UPower enable the network, Bluetooth and battery features; the shell starts without them.
+
+1. Install Quickshell and the optional tools you need. The [installation guide](docs/installation.md) lists every dependency.
+2. Clone the repository into the Quickshell configuration directory:
 
 ```bash
 git clone https://github.com/Caetanoag/QuickMuse.git ~/.config/quickshell/muse
+```
+
+3. Start the shell:
+
+```bash
 quickshell -c muse
 ```
 
-To start it with Hyprland:
+The directory name and the `-c muse` argument must match.
+
+4. Start QuickMuse with Hyprland by adding this line to `~/.config/hypr/hyprland.conf`:
 
 ```ini
 exec-once = quickshell -c muse
 ```
 
-Example key bindings:
+5. Bind the surfaces you use:
 
 ```ini
 bind = SUPER, Space, exec, quickshell -c muse ipc call launcher toggle
 bind = SUPER, C, exec, quickshell -c muse ipc call controlcenter toggle
 bind = SUPER, N, exec, quickshell -c muse ipc call notifications toggle
 bind = SUPER, M, exec, quickshell -c muse ipc call overlay toggle
+bind = SUPER, V, exec, quickshell -c muse ipc call clipboard toggle
+bind = SUPER, W, exec, quickshell -c muse ipc call wallpaper toggle
 ```
 
-The Quickshell config is named `muse`; the `-c muse` argument must match the directory name.
+The full dependency table, optional tools, updates and removal steps are in [Installation](docs/installation.md).
 
-## Usage
+## Features
 
-Everything is driven through Quickshell IPC:
+| Feature | Description |
+| --- | --- |
+| Top bar | Hyprland workspaces, music widget with mini visualizer, clock, volume, CPU, RAM, network, battery, Bluetooth, notifications and power controls. |
+| Control center | Volume, per-application volume, sink selection, brightness, Wi-Fi, Bluetooth, Do Not Disturb, idle inhibition, RAM and disk usage, optional GitHub contributions, lock and power actions. |
+| Launcher | Applications, files, calculator expressions and shell commands, with history. |
+| Notifications | Notification daemon with actions, grouped history, Do Not Disturb, urgency-aware expiration and optional sound. |
+| Now-playing overlay | Blurred cover backdrop, circular cover, radial CAVA visualizer, synced LRCLIB lyrics, adaptive palette and keyboard controls. |
+| Pickers and menus | Wi-Fi, Bluetooth, clipboard and wallpaper pickers, plus power and context menus. |
+| Screen capture | Native region selection for screenshots and recordings, with copy/save and audio/mouse toggles. |
+| OSD | Volume and brightness pill shown on change, hidden automatically. |
+| Configuration | Optional JSON in XDG config with validation, a JSON Schema and an opt-in migration helper. |
+
+Queue browsing is not available because MPRIS has no portable queue API; shuffle appears only when the player exposes it. Media controls require an MPRIS player, and the API hub stays empty until its modules are enabled.
+
+## Screenshots
+
+### Control center and launcher
+
+<p align="center">
+  <img src="docs/screenshots/command_center.png" alt="Control center with audio, brightness, toggles, RAM and disk" width="32%">
+  <img src="docs/screenshots/launcher.png" alt="Launcher with application search" width="42%">
+</p>
+
+Manage audio, brightness, connectivity, system state and power from one panel, or search applications, files and commands from the launcher.
+
+### Now playing
+
+<p align="center">
+  <img src="docs/screenshots/overlay.png" alt="Now-playing overlay with circular cover and radial visualizer" width="100%">
+</p>
+
+A full-screen MPRIS overlay with cover art, a radial visualizer, synced lyrics and a palette extracted from the cover.
+
+### Wallpapers
+
+<p align="center">
+  <img src="docs/screenshots/wallpapers.png" alt="Wallpaper picker carousel" width="100%">
+</p>
+
+The wallpaper picker applies images through QuickMuse's own background surface and remembers the selection across sessions.
+
+### Power and shortcuts
+
+<p align="center">
+  <img src="docs/screenshots/power_menu.png" alt="Power menu with lock, suspend, reboot, shutdown, logout and cancel" width="49%">
+  <img src="docs/screenshots/context_menu.png" alt="Context menu with shortcuts to every surface" width="49%">
+</p>
+
+Destructive power actions ask for confirmation, and the context menu reaches every surface with the keyboard.
+
+## Architecture
+
+```mermaid
+flowchart TD
+    A[Hyprland] --> B[Quickshell runtime]
+    B --> C[QML surfaces]
+    B --> D[QML services]
+    C --> E[Bar, control center, launcher, pickers, overlay]
+    D --> F[PipeWire, NetworkManager, BlueZ, UPower, MPRIS]
+    A -->|IPC| C
+```
+
+| Layer | Technology |
+| --- | --- |
+| Surface UI | QML and Qt Quick on Wayland layer-shell |
+| System integration | Quickshell native PipeWire, Networking, Bluetooth, UPower and Hyprland APIs |
+| Media | MPRIS, LRCLIB lyrics and the CAVA visualizer |
+| Configuration | JSON in `$XDG_CONFIG_HOME/quickmuse`, validated by `src/lib/config.js` |
+| Packaging | A Quickshell configuration; no build step |
+
+## Development
+
+Clone the repository and run the checks that apply to your change:
 
 ```bash
-quickshell -c muse ipc call <target> <action>
+git clone https://github.com/Caetanoag/QuickMuse.git ~/.config/quickshell/muse
+cd ~/.config/quickshell/muse
+
+scripts/qml-lint.sh          # Qt 6 qmllint
+scripts/qml-test.sh          # Qt Quick tests
+node --test tests/unit       # pure-JavaScript tests
+shellcheck scripts/*.sh
 ```
 
-Targets include `overlay`, `controlcenter`, `launcher`, `notifications`, `capture`, `apihub`, `powermenu`, `clipboard`, `wallpaper`, `btpicker`, `wifipicker` and `contextmenu`. The overlay also supports `next`, `previous`, `playpause`, `shuffle`, `queue` and `status`.
+Runtime behavior is checked in a Hyprland session with `quickshell -c muse`. See [Development](docs/development.md) for conventions, known warnings and how to add a service or surface, and [CONTRIBUTING.md](CONTRIBUTING.md) for pull request expectations.
 
-Keyboard highlights:
+## Troubleshooting
 
-- Overlay: `←`/`→` move focus, `Enter` activates, `Esc` closes.
-- Launcher: `↑`/`↓` select, `Enter` launches, `Shift+Enter` runs in a terminal, `Esc` closes.
-- Launcher modes: `=` calculator, `>` command, `/` or `~` file search.
-- Pickers: arrows to navigate, `Enter` to act, `Esc` to close.
-
-## Requirements
-
-| Component | Needed for |
-|-----------|------------|
-| Quickshell 0.3.2+, Qt 6 | Runtime |
-| Hyprland | Workspaces, layer-shell placement |
-| PipeWire | Audio, OSD |
-| NetworkManager | Network status and Wi-Fi picker |
-| BlueZ | Bluetooth status and picker |
-| UPower / power-profiles-daemon | Battery and power profile |
-| `cava` | Optional bar and overlay visualizers |
-| `cliphist`, `wl-clipboard` | Optional clipboard history |
-| `brightnessctl` | Optional control-center brightness |
-| `grim`, `slurp`, `wf-recorder`, `wl-copy` | Optional screenshots and recording |
-| `hyprlock` or `swaylock`, `systemctl`, `loginctl` | Optional lock, suspend, reboot, shutdown |
-| FiraCode Nerd Font Propo, Noto Sans | Recommended text and glyphs |
-
-On Arch Linux, the generic set is:
+Check what the shell detected before changing anything:
 
 ```bash
-sudo pacman -S --needed quickshell pipewire networkmanager bluez bluez-utils upower \
-  cava brightnessctl cliphist wl-clipboard grim slurp wf-recorder noto-fonts
+quickshell -c muse ipc call capabilities status
 ```
 
-Optional tools may live in the AUR or in separate packages depending on the distribution; the shell starts without them.
+Common causes are a Quickshell version older than 0.3.2, another notification daemon owning `org.freedesktop.Notifications`, a missing optional tool, invalid JSON in `config.json`, or Do Not Disturb being enabled.
+
+See [Troubleshooting](docs/troubleshooting.md) for symptoms, log messages and fixes.
 
 ## Documentation
 
-- [Architecture](docs/architecture.md) — entry point, surfaces, services, data flow.
-- [Configuration](docs/configuration.md) — colors, CAVA, music, wallpapers, capture, scripts.
-- [Configuration reference](docs/config/README.md) — every `config.json` field and its default.
-- [IPC and keyboard reference](docs/ipc.md) — every target, action and shortcut.
-- [Development](docs/development.md) — validation, conventions, adding services or surfaces.
-- [Module documentation](docs/module/README.md) — bar, overlay, control center, launcher, notifications, pickers, system UI and services.
+- [Installation](docs/installation.md) — dependencies, autostart, keybindings, updates and removal.
+- [Usage](docs/usage.md) — what each surface does and how to operate it.
+- [Troubleshooting](docs/troubleshooting.md) — diagnostics and known issues.
+- [Configuration](docs/configuration.md) and the [configuration reference](docs/config/README.md) — palette, CAVA, wallpapers and every `config.json` field.
+- [IPC and keyboard reference](docs/ipc.md) — all targets, actions and shortcuts.
+- [Architecture](docs/architecture.md) and [module documentation](docs/module/README.md) — internal structure and per-surface details.
+- [Documentation index](docs/README.md) — all guides in one place.
 
-## Project layout
+## Feedback and contributions
 
-```text
-muse/
-├── shell.qml          # Quickshell entry point and IPC wiring
-├── src/
-│   ├── components/    # UI surfaces and widgets
-│   └── services/      # QML service module (see src/services/qmldir)
-├── scripts/           # validation, migration and capture helpers
-├── assets/            # placeholder cover and bundled CAVA configs
-├── docs/              # Technical documentation
-└── README.md
-```
-
-## Limitations
-
-- Queue browsing and shuffle are disabled unless the active MPRIS player exposes them; no player is required.
-- Lyrics depend on LRCLIB having a synced version of the track.
-- Optional tools are detected at runtime; when missing, only their feature is disabled.
-- The wallpaper picker uses the built-in background surface. Set `wallpaper.applyCommand` to delegate to an external daemon if desired.
-- The project targets Hyprland/Wayland; other compositors are not supported.
-
-## Contributing
-
-Bug reports and pull requests are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md)
-for the development setup and validation commands, [SECURITY.md](SECURITY.md)
-for private vulnerability reports, and [CHANGELOG.md](CHANGELOG.md) for release
-history.
-
-## Acknowledgments
-
-- [Quickshell](https://quickshell.org) for the QML shell framework
-- [LRCLIB](https://lrclib.net) for synced lyrics
-- [cava](https://github.com/karlstav/cava) for the visualizer
+Report bugs or propose improvements through [GitHub Issues](https://github.com/Caetanoag/QuickMuse/issues). Security reports are handled privately as described in [SECURITY.md](SECURITY.md), and release history is in [CHANGELOG.md](CHANGELOG.md).
 
 ## License
 
-MIT. See [LICENSE](LICENSE); third-party components are listed in
-[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+QuickMuse is distributed under the [MIT License](LICENSE). Third-party components are listed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+
+---
+
+<div align="center">
+
+Built for Hyprland with <a href="https://quickshell.org">Quickshell</a>.
+
+</div>
