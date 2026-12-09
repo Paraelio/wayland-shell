@@ -174,3 +174,36 @@ test("timestamps are relative and deterministic", () => {
     assert.equal(Notifications.formatTimestamp(twoDaysAgo, now), day + " 14:32")
     assert.equal(Notifications.formatTimestamp(longAgo, now), "2025-12-01")
 })
+
+// QML sequences (QVariantList and QList<QObject*>) are array-like rather than
+// real JS arrays, so the helpers must not rely on Array.isArray.
+function arrayLike(items) {
+    const value = { length: items.length }
+    items.forEach((item, index) => {
+        value[index] = item
+    })
+    return value
+}
+
+test("helpers accept QML array-like sequences", () => {
+    const first = record({ id: 1 })
+    const second = record({ id: 2 })
+    const actions = arrayLike([
+        { identifier: "default", text: "Open" },
+        { identifier: "reply", text: "Reply" }
+    ])
+
+    assert.equal(Notifications.findById(arrayLike([first, second]), 2), second)
+    assert.deepEqual(Notifications.upsert(arrayLike([first]), second).map(item => item.id), [2, 1])
+    assert.deepEqual(Notifications.removeById(arrayLike([first, second]), 1).map(item => item.id), [2])
+    assert.deepEqual(
+        Notifications.trimHistory(arrayLike([record({ id: 3, live: false })]), 0),
+        [])
+    assert.deepEqual(Notifications.visibleToasts(arrayLike([first, second]), 1).map(item => item.id), [1])
+    assert.deepEqual(Notifications.groupByApp(arrayLike([first, second])).map(group => group.count), [2])
+    assert.equal(Notifications.defaultAction(actions).text, "Open")
+    assert.deepEqual(
+        Notifications.nonDefaultActions(actions).map(action => action.identifier),
+        ["reply"])
+    assert.equal(Notifications.findAction(actions, "reply").text, "Reply")
+})
