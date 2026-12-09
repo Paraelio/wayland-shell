@@ -40,8 +40,7 @@ mkdir -p "$work/config/quickshell"
 
 config_source="$repo"
 # Self-check: PARAELIO_SHELL_SMOKE_INJECT_ERROR=1 must make the script fail.
-if [ "${PARAELIO_SHELL_SMOKE_INJECT_ERROR:-0}" = "1" ] \
-    || [ "${QUICKMUSE_SMOKE_INJECT_ERROR:-0}" = "1" ]; then
+if [ "${PARAELIO_SHELL_SMOKE_INJECT_ERROR:-0}" = "1" ]; then
     echo "injecting a QML error for the self-check"
     mkdir -p "$work/paraelio-shell"
     tar -C "$repo" --exclude=.git -cf - . | tar -C "$work/paraelio-shell" -xf -
