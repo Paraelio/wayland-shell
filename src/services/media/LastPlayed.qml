@@ -17,13 +17,31 @@ QtObject {
     property bool _ready: false
     property bool _flushQueued: false
     property var _pending: null
+    property bool _initStarted: false
 
-    Component.onCompleted: {
+    function startInit() {
+        if (_initStarted)
+            return
+        _initStarted = true
         if (root.statePath.length === 0) {
             console.warn("[LastPlayed] cannot determine a state path")
             return
         }
         initProc.running = true
+    }
+
+    Component.onCompleted: {
+        if (Config.migrationFinished)
+            startInit()
+    }
+
+    property Connections migrationWait: Connections {
+        target: Config
+
+        function onMigrationFinishedChanged() {
+            if (Config.migrationFinished)
+                root.startInit()
+        }
     }
 
     // Creates the state directory and an empty JSON document before FileView loads it,
@@ -32,7 +50,7 @@ QtObject {
         running: false
         command: ["sh", "-c",
             "mkdir -p -- \"$1\" && if [ ! -s \"$2\" ]; then printf '{}' > \"$2\"; fi",
-            "quickmuse-state", root.stateDir, root.statePath]
+            "paraelio-shell-state", root.stateDir, root.statePath]
         onExited: (code) => {
             if (code !== 0) {
                 console.warn("[LastPlayed] failed to prepare state at", root.statePath)
