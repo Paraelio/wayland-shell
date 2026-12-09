@@ -33,7 +33,6 @@ QtObject {
 
     readonly property bool _traceEnabled:
         Quickshell.env("PARAELIO_SHELL_WALLPAPER_TRACE") === "1"
-        || Quickshell.env("QUICKMUSE_WALLPAPER_TRACE") === "1"
 
     function resetPalette() {
         _paletteKey = ""
