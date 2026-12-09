@@ -24,7 +24,7 @@ PanelWindow {
     color: "transparent"
     exclusionMode: ExclusionMode.Ignore
     WlrLayershell.layer: WlrLayer.Overlay
-    WlrLayershell.namespace: "quickmuse-notifications"
+    WlrLayershell.namespace: "paraelio-shell-notifications"
     WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
 
     // The window exists only while there are toasts (or while the last one is
