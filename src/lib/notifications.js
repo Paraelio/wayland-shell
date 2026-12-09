@@ -79,8 +79,16 @@ function resume(record, now) {
     })
 }
 
+// QML exposes C++ sequence types (QVariantList, QList<QObject*>) as array-like
+// objects with a length and indexed access, which Array.isArray rejects. Treat
+// both real JS arrays and those sequences as lists.
+function isList(value) {
+    return Array.isArray(value)
+        || (value !== null && typeof value === "object" && typeof value.length === "number")
+}
+
 function findById(records, id) {
-    if (!Array.isArray(records))
+    if (!isList(records))
         return null
     for (var i = 0; i < records.length; i++) {
         if (records[i] && records[i].id === id)
@@ -93,7 +101,7 @@ function findById(records, id) {
 // newest position. Freedesktop servers reuse the id to update a notification.
 function upsert(records, record) {
     var out = []
-    if (Array.isArray(records)) {
+    if (isList(records)) {
         for (var i = 0; i < records.length; i++) {
             if (records[i] && records[i].id !== record.id)
                 out.push(records[i])
@@ -104,9 +112,14 @@ function upsert(records, record) {
 }
 
 function removeById(records, id) {
-    if (!Array.isArray(records))
+    if (!isList(records))
         return []
-    return records.filter(function(record) { return record && record.id !== id })
+    var out = []
+    for (var i = 0; i < records.length; i++) {
+        if (records[i] && records[i].id !== id)
+            out.push(records[i])
+    }
+    return out
 }
 
 function archive(record) {
@@ -124,35 +137,43 @@ function archive(record) {
 }
 
 function replaceById(records, record) {
-    if (!Array.isArray(records))
+    if (!isList(records))
         return [record]
-    return records.map(function(item) {
-        return item && item.id === record.id ? record : item
-    })
+    var out = []
+    for (var i = 0; i < records.length; i++) {
+        var item = records[i]
+        out.push(item && item.id === record.id ? record : item)
+    }
+    return out
 }
 
 // The history limit applies to archived entries. Live toasts are always
 // retained until they expire or are dismissed, otherwise a limit of 0 would
 // make toast popups impossible.
 function trimHistory(records, limit) {
-    if (!Array.isArray(records))
+    if (!isList(records))
         return []
     var maxArchived = clampInt(limit, DEFAULT_HISTORY_LIMIT, 0, Number.MAX_SAFE_INTEGER)
     var archived = 0
-    return records.filter(function(record) {
+    var out = []
+    for (var i = 0; i < records.length; i++) {
+        var record = records[i]
         if (!record)
-            return false
-        if (record.live === true)
-            return true
+            continue
+        if (record.live === true) {
+            out.push(record)
+            continue
+        }
         if (archived >= maxArchived)
-            return false
+            continue
         archived++
-        return true
-    })
+        out.push(record)
+    }
+    return out
 }
 
 function visibleToasts(records, maxToasts) {
-    if (!Array.isArray(records))
+    if (!isList(records))
         return []
     var max = clampInt(maxToasts, DEFAULT_MAX_TOASTS, 0, Number.MAX_SAFE_INTEGER)
     var out = []
@@ -172,7 +193,7 @@ function groupKey(record) {
 }
 
 function groupByApp(records) {
-    if (!Array.isArray(records))
+    if (!isList(records))
         return []
 
     var groups = []
@@ -217,7 +238,7 @@ function groupByApp(records) {
 }
 
 function findAction(actions, identifier) {
-    if (!Array.isArray(actions))
+    if (!isList(actions))
         return null
     for (var i = 0; i < actions.length; i++) {
         if (actions[i] && actions[i].identifier === identifier)
@@ -231,11 +252,15 @@ function defaultAction(actions) {
 }
 
 function nonDefaultActions(actions) {
-    if (!Array.isArray(actions))
+    if (!isList(actions))
         return []
-    return actions.filter(function(action) {
-        return action && action.identifier !== "default"
-    })
+    var out = []
+    for (var i = 0; i < actions.length; i++) {
+        var action = actions[i]
+        if (action && action.identifier !== "default")
+            out.push(action)
+    }
+    return out
 }
 
 function pad2(value) {
