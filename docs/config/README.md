@@ -29,7 +29,6 @@ when it is missing.
 | Config file | `${XDG_CONFIG_HOME:-~/.config}/paraelio-shell/config.json` |
 | State | `${XDG_STATE_HOME:-~/.local/state}/paraelio-shell` |
 | Cache | `${XDG_CACHE_HOME:-~/.cache}/paraelio-shell` |
-| Data | `${XDG_DATA_HOME:-~/.local/share}/paraelio-shell` |
 | Runtime | `${XDG_RUNTIME_DIR}/paraelio-shell` (created at startup when set, mode `0700`) |
 | Pictures | `$XDG_PICTURES_DIR` or `~/Pictures` |
 | Videos | `$XDG_VIDEOS_DIR` or `~/Videos` |
@@ -242,24 +241,11 @@ their own theme colors.
 
 ## Migration from legacy locations
 
-Config, state, cache and data from QuickMuse are copied automatically on first
-start by `scripts/migrate-user-data.sh`, before `config.json` is read. The copy
-is non-destructive: existing destination files win, the legacy directories are
-kept, and the operation log is
-`$XDG_STATE_HOME/paraelio-shell/migration.log`. `Config.migrationFinished`
-becomes true only after the copy exits; state services wait for it so migrated
-wallpaper, launcher and last-played data are loaded instead of recreated.
-
-```sh
-scripts/migrate-user-data.sh --dry-run   # print the plan without writing
-scripts/migrate-user-data.sh             # copy missing entries now
-```
-
-`scripts/migrate-config.sh` is a separate opt-in helper. It never runs
-automatically and never copies personal files into the repository. It inspects
-known legacy locations (waypaper's wallpaper directory, pywal's palette, and
-the CAVA config paths, which it only reports) and writes a minimal `config.json`
-with `version`, `theme.externalPalettePath` and `wallpaper.directory`.
+`scripts/migrate-config.sh` is an opt-in helper. It never runs automatically
+and never copies personal files into the repository. It inspects known legacy
+locations (waypaper's wallpaper directory, pywal's palette, and the CAVA config
+paths, which it only reports) and writes a minimal `config.json` with
+`version`, `theme.externalPalettePath` and `wallpaper.directory`.
 
 ```sh
 scripts/migrate-config.sh --dry-run   # print the result without writing
@@ -361,4 +347,5 @@ that command succeeds for the newest wallpaper request; a failed or obsolete
 command keeps the last valid palette. The shipped palette is the final fallback.
 
 **Config file does not exist.** That is expected. Create
-`~/.config/paraelio-shell/config.json` yourself, or run the migration script.
+`~/.config/paraelio-shell/config.json` yourself, or run
+`scripts/migrate-config.sh` to generate a starting point.
