@@ -58,7 +58,7 @@ QtObject {
         if (mode === "record") {
             const now = new Date()
             captureDate = now
-            recordPath = Config.paths.videosDir + "/quickmuse-"
+            recordPath = Config.paths.videosDir + "/paraelio-shell-"
                 + Qt.formatDateTime(now, "yyyy-MM-dd_HH-mm-ss") + ".mp4"
         }
         selecting = true
@@ -141,14 +141,14 @@ QtObject {
         isScreenshotMode = false
         const now = new Date()
         root.captureDate = now
-        root.recordPath = Config.paths.videosDir + "/quickmuse-"
+        root.recordPath = Config.paths.videosDir + "/paraelio-shell-"
             + Qt.formatDateTime(now, "yyyy-MM-dd_HH-mm-ss") + ".mp4"
         pathReader.running = true
     }
 
     function saveScreenshot() {
         const dateStr = Qt.formatDateTime(root.captureDate, "yyyy-MM-dd_HH-mm-ss")
-        const dest = Config.paths.picturesDir + "/quickmuse-" + dateStr + ".png"
+        const dest = Config.paths.picturesDir + "/paraelio-shell-" + dateStr + ".png"
         
         Quickshell.execDetached(["cp", root.tempImagePath, dest])
         Notifs.notify("Screenshot Saved", "Saved to " + dest, "camera-photo")
