@@ -1,6 +1,6 @@
 # Third-party notices
 
-QuickMuse does not vendor third-party source code. It runs on and talks to
+Paraelio Shell does not vendor third-party source code. It runs on and talks to
 external software that is distributed separately under its own license:
 
 - [Quickshell](https://quickshell.org) and Qt 6 provide the shell framework and
