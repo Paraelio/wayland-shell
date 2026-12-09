@@ -25,7 +25,7 @@ labels: bug
 
 ## Logs
 
-Run `quickshell -c muse` from a terminal and paste the relevant output
+Run `quickshell -c paraelio-shell` from a terminal and paste the relevant output
 (redact anything personal).
 
 ## Additional context
