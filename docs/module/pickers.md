@@ -6,7 +6,7 @@ Modal overlay panels under `src/components/pickers/`, each backed by a service.
 
 `WifiPicker.qml` + `src/services/system/WifiNetworks.qml`
 
-- Lists networks with `nmcli device wifi list`.
+- Lists networks through Quickshell's native `Networking` API (NetworkManager).
 - Reads saved connections from NetworkManager.
 - Connects/disconnects; prompts for a password when the network is secured and not saved.
 - Supports filtering.
@@ -17,9 +17,8 @@ Keys: `↑`/`↓`, `Enter`, `Esc`; password field: `Enter` submit, `Esc` back.
 
 `BluetoothPicker.qml` + `src/services/system/BTDevices.qml`
 
-- Lists devices with `bluetoothctl`.
-- Scans for 30 seconds via `timeout 30 bluetoothctl scan on`.
-- Pairs, connects, and disconnects.
+- Lists devices through Quickshell's native `Bluetooth` API (BlueZ).
+- Scans for discoverable devices, then pairs, connects, and disconnects.
 - Supports filtering.
 
 Keys: `↑`/`↓`, `Enter`, `Esc`.
@@ -31,7 +30,7 @@ Keys: `↑`/`↓`, `Enter`, `Esc`.
 - Reads history from `cliphist`.
 - Copies an entry through `cliphist decode` + `wl-copy`.
 - Deletes single entries.
-- Decodes image entries into `/tmp/quickmuse-clipboard`.
+- Caches decoded image entries in `$XDG_CACHE_HOME/quickmuse/clipboard`.
 
 Keys: `↑`/`↓`, `Enter` copy, `Delete` remove, `Esc`.
 
@@ -39,7 +38,8 @@ Keys: `↑`/`↓`, `Enter` copy, `Delete` remove, `Esc`.
 
 `WallpaperPicker.qml`, `WallpaperCard.qml`, and `src/services/system/Wallpapers.qml`.
 
-- Carousel over images in `wallpaper.directory` (default `$XDG_PICTURES_DIR/Wallpapers`).
+- Carousel over images in `wallpaper.directory`; an empty value uses
+  `$XDG_PICTURES_DIR`.
 - Renders images at display size; no thumbnail cache is generated.
 - Applies the selected wallpaper to the built-in background surface, or to `wallpaper.applyCommand` when configured.
 - Persists the selection in `$XDG_STATE_HOME/quickmuse/wallpaper.json`.
