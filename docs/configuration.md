@@ -28,15 +28,9 @@ rules are in `src/lib/config.js`.
 | Config | `${XDG_CONFIG_HOME:-~/.config}/paraelio-shell/config.json` |
 | State | `${XDG_STATE_HOME:-~/.local/state}/paraelio-shell/` |
 | Cache | `${XDG_CACHE_HOME:-~/.cache}/paraelio-shell/` |
-| Data | `${XDG_DATA_HOME:-~/.local/share}/paraelio-shell/` |
 | Runtime | `${XDG_RUNTIME_DIR}/paraelio-shell/` (mode 0700) |
 | Screenshots | `$XDG_PICTURES_DIR` or `~/Pictures` |
 | Recordings | `$XDG_VIDEOS_DIR` or `~/Videos` |
-
-Legacy QuickMuse data in the matching `quickmuse` directories is copied
-automatically before the configuration is read. Existing destination files are
-kept, the legacy directories are not deleted, and conflicts are logged in
-`${XDG_STATE_HOME:-~/.local/state}/paraelio-shell/migration.log`.
 
 ## Native system services
 
