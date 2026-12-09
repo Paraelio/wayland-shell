@@ -1,21 +1,18 @@
-import QtQuick
 import "../../services"
+import QtQuick
 
 Row {
     id: bar
 
     property var player: null
     property string coverSource: ""
-
     readonly property bool hasPlayer: player !== null
     readonly property bool canPrevious: hasPlayer && (player.canGoPrevious || player.canControl)
     readonly property bool canNext: hasPlayer && (player.canGoNext || player.canControl)
     readonly property bool canShuffle: hasPlayer && MprisBridge.shuffleSupported
     readonly property bool shuffleEnabled: MprisBridge.shuffleEnabled
-
     property int focusedIndex: 2
     readonly property int buttonCount: 5
-
     readonly property color dominant: colorExtractor.dominant
     readonly property color accent: colorExtractor.accent
     readonly property color foreground: colorExtractor.foreground
@@ -25,48 +22,65 @@ Row {
     readonly property color topContentColor: colorExtractor.topContentColor
     readonly property bool dominantIsLight: colorExtractor.isLight
     property color animatedContentColor: contentColor
-
-    signal queueRequested()
-    signal toast(string message)
-
-    spacing: 16
-
     readonly property int sizeCorner: 58
     readonly property int sizePrevNext: 62
     readonly property int sizePlay: 68
     readonly property int rowHeight: sizePlay
 
-    function moveFocus(delta: int): void {
-        focusedIndex = ((focusedIndex + delta) % buttonCount + buttonCount) % buttonCount
+    signal queueRequested()
+    signal toast(string message)
+
+    function moveFocus(delta: int) {
+        focusedIndex = ((focusedIndex + delta) % buttonCount + buttonCount) % buttonCount;
     }
 
-    function activateFocused(): void {
+    function activateFocused() {
         switch (focusedIndex) {
-            case 0: toggleShuffle(); break
-            case 1: previous(); break
-            case 2: playPause(); break
-            case 3: next(); break
-            case 4: queueRequested(); break
+        case 0:
+            toggleShuffle();
+            break;
+        case 1:
+            previous();
+            break;
+        case 2:
+            playPause();
+            break;
+        case 3:
+            next();
+            break;
+        case 4:
+            queueRequested();
+            break;
         }
     }
 
-    function playPause(): void { MprisBridge.togglePlay() }
-    function next(): void      { MprisBridge.next() }
-    function previous(): void  { MprisBridge.previous() }
+    function playPause() {
+        MprisBridge.togglePlay();
+    }
 
-    function toggleShuffle(): void {
+    function next() {
+        MprisBridge.next();
+    }
+
+    function previous() {
+        MprisBridge.previous();
+    }
+
+    function toggleShuffle() {
         if (!player) {
-            toast("No active player")
-            return
+            toast("No active player");
+            return ;
         }
         if (!MprisBridge.shuffleSupported) {
-            toast("Shuffle is not supported by this player")
-            return
+            toast("Shuffle is not supported by this player");
+            return ;
         }
-        const next = !MprisBridge.shuffleEnabled
-        MprisBridge.toggleShuffle()
-        toast(next ? "Shuffle enabled" : "Shuffle disabled")
+        const next = !MprisBridge.shuffleEnabled;
+        MprisBridge.toggleShuffle();
+        toast(next ? "Shuffle enabled" : "Shuffle disabled");
     }
+
+    spacing: 16
 
     Item {
         width: bar.sizeCorner
@@ -80,7 +94,10 @@ Row {
             available: bar.canShuffle
             checked: bar.shuffleEnabled
             focused: bar.focusedIndex === 0
-            onClicked: { bar.focusedIndex = 0; bar.toggleShuffle() }
+            onClicked: {
+                bar.focusedIndex = 0;
+                bar.toggleShuffle();
+            }
 
             ShuffleIcon {
                 anchors.centerIn: parent
@@ -88,7 +105,9 @@ Row {
                 height: width
                 color: bar.shuffleEnabled ? bar.foreground : bar.animatedContentColor
             }
+
         }
+
     }
 
     Item {
@@ -102,8 +121,12 @@ Row {
             foreground: bar.animatedContentColor
             available: bar.canPrevious
             focused: bar.focusedIndex === 1
-            onClicked: { bar.focusedIndex = 1; bar.previous() }
+            onClicked: {
+                bar.focusedIndex = 1;
+                bar.previous();
+            }
         }
+
     }
 
     Item {
@@ -120,8 +143,12 @@ Row {
             foreground: bar.foreground
             available: bar.hasPlayer
             focused: bar.focusedIndex === 2
-            onClicked: { bar.focusedIndex = 2; bar.playPause() }
+            onClicked: {
+                bar.focusedIndex = 2;
+                bar.playPause();
+            }
         }
+
     }
 
     Item {
@@ -135,8 +162,12 @@ Row {
             foreground: bar.animatedContentColor
             available: bar.canNext
             focused: bar.focusedIndex === 3
-            onClicked: { bar.focusedIndex = 3; bar.next() }
+            onClicked: {
+                bar.focusedIndex = 3;
+                bar.next();
+            }
         }
+
     }
 
     Item {
@@ -150,12 +181,18 @@ Row {
             foreground: bar.animatedContentColor
             available: bar.hasPlayer
             focused: bar.focusedIndex === 4
-            onClicked: { bar.focusedIndex = 4; bar.queueRequested() }
+            onClicked: {
+                bar.focusedIndex = 4;
+                bar.queueRequested();
+            }
         }
+
     }
 
     ColorExtractor {
         id: colorExtractor
+
         source: bar.coverSource
     }
+
 }
