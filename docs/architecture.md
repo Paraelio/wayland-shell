@@ -44,29 +44,46 @@ The overlay is the exception to lazy visibility: it is loaded on demand by `shel
 
 The module contains:
 
-- Singletons for shared state: `Theme`, `Colors`, `Audio`, `MprisBridge`, `Notifs`, `OSD`, `SystemMonitor`, `Apps`, `FileSearch`, `ShellHistory`, `WifiNetworks`, `BTDevices`, `Clipboard`, `Wallpapers`, `LastPlayed`, `GitHubService`, `FreeGames`, `ArxivService`, `EulerService`, and `CaptureService`.
+- Singletons for shared state: `Config`, `Defaults`, `Capabilities`,
+  `IconSource`, `Theme`, `Colors`, `Audio`, `MprisBridge`, `Notifs`, `OSD`,
+  `SystemMonitor`, `Apps`, `FileSearch`, `ShellHistory`, `WifiNetworks`,
+  `BTDevices`, `Clipboard`, `Wallpapers`, `LastPlayed`, `GitHubService`,
+  `FreeGames`, `ArxivService`, `EulerService`, and `CaptureService`.
 - Plain QML types: `LyricsService` and `ColorExtractor`.
 
 Adding a file to `src/services/` is not enough; it must also be registered in `src/services/qmldir`.
 
 ## External processes
 
-There is no backend service. QML `Process` objects invoke system tools directly (`pactl`, `wpctl`, `nmcli`, `bluetoothctl`, `magick`, `cava`, `curl`, `python3`, `hyprctl`, `grim`, `wf-recorder`, …).
+There is no backend service. Quickshell's native `Pipewire`, `Bluetooth`,
+`Networking`, `UPower` and `Hyprland` APIs handle audio, Bluetooth, networking,
+power and compositor actions, so the shell does not spawn `pactl`, `wpctl`,
+`nmcli`, `bluetoothctl` or `hyprctl`.
+
+QML `Process` objects invoke external tools only where no native API exists:
+`cava`, `cliphist`/`wl-copy`, `brightnessctl`, `wf-recorder`, `xdg-open`,
+`find`, a terminal, a screen locker and notification-sound players. The legacy
+capture helper additionally uses `grim` and `slurp`.
 
 Consequences:
 
-- `Process` does not inherit shell aliases. Binaries must be on `PATH` or referenced by absolute path.
-- A missing tool usually fails silently or leaves the affected widget empty.
-- State is kept in QML properties, with small JSON caches on disk for lyrics, colors, and last-played tracks.
+- `Process` does not inherit shell aliases. Binaries must be on `PATH` or
+  referenced by absolute path.
+- A missing tool disables only the feature that depends on it, and
+  `Capabilities` reports what was detected.
+- State is kept in QML properties, with small JSON caches on disk for launcher
+  history, wallpaper selection, the last-played track, lyrics and colors.
 
 ## Data flow examples
 
 - IPC: `quickshell -c muse ipc call launcher toggle` → `IpcHandler.toggle()` → `root.launcherOpen` → `Launcher.opened` → `PanelWindow.visible`.
 - MPRIS: `MprisBridge` selects the active player → `BarMusicWidget` and `Overlay` read title, artist, art URL, and playback state.
-- Palette: `ColorExtractor` runs ImageMagick on the cover → `ControlBar` and `BarMusicWidget` use the resulting accent colors.
+- Palette: `ColorExtractor` samples the cover with an offscreen Canvas → `ControlBar` and `BarMusicWidget` use the resulting accent colors.
 - Lyrics: `LyricsService` queries LRCLIB, caches per track, and matches the current playback position to the active line.
 
 ## Constraints
 
-- Hyprland is required for the Hyprland QML API, layer-shell integration, and the shuffle shortcut.
-- There is no build step and no automated test suite; validation is static (`qmllint`, `qmlformat`) plus manual runtime testing.
+- Hyprland is required for the Hyprland QML API and layer-shell integration.
+- There is no build step. Validation combines static checks (`qmllint`,
+  `qmlformat`), pure-JavaScript unit tests, a Qt Quick test suite and manual
+  runtime testing in Hyprland.
