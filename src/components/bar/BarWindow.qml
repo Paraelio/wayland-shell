@@ -17,7 +17,7 @@ PanelWindow {
     color: "transparent"
     exclusionMode: ExclusionMode.Auto
     WlrLayershell.layer: WlrLayer.Top
-    WlrLayershell.namespace: "quickmuse-bar"
+    WlrLayershell.namespace: "paraelio-shell-bar"
 
     IdleInhibitor {
         window: root
