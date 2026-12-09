@@ -237,6 +237,24 @@ function groupByApp(records) {
     return groups
 }
 
+// Quickshell turns any image-path that is not a file:// URI into a themed icon
+// lookup. That is wrong for URLs (an app avatar served over https becomes the
+// missing-image placeholder). Prefer the original hint when it is a URI that
+// Image can load directly, and fall back to the server-provided value for icon
+// names and embedded image-data handles.
+function imageSource(hints, fallback) {
+    var map = hints || {}
+    var raw = map["image-path"] || map["image_path"] || ""
+    if (typeof raw === "string") {
+        var schemes = ["file:", "http:", "https:", "qrc:", "data:"]
+        for (var i = 0; i < schemes.length; i++) {
+            if (raw.indexOf(schemes[i]) === 0)
+                return raw
+        }
+    }
+    return typeof fallback === "string" ? fallback : ""
+}
+
 function findAction(actions, identifier) {
     if (!isList(actions))
         return null
@@ -312,6 +330,7 @@ if (typeof module !== "undefined" && module.exports) {
         "visibleToasts": visibleToasts,
         "groupKey": groupKey,
         "groupByApp": groupByApp,
+        "imageSource": imageSource,
         "findAction": findAction,
         "defaultAction": defaultAction,
         "nonDefaultActions": nonDefaultActions,
