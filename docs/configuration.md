@@ -1,7 +1,7 @@
 # Configuration
 
-QuickMuse works without a configuration file. Optional overrides live in
-`${XDG_CONFIG_HOME:-~/.config}/quickmuse/config.json`; shipped defaults are in
+Paraelio Shell works without a configuration file. Optional overrides live in
+`${XDG_CONFIG_HOME:-~/.config}/paraelio-shell/config.json`; shipped defaults are in
 `src/services/config/Defaults.qml`. Unknown keys and invalid values are ignored
 with a warning, and the file is never created automatically.
 
@@ -25,12 +25,18 @@ rules are in `src/lib/config.js`.
 
 | Purpose | Path |
 |---------|------|
-| Config | `${XDG_CONFIG_HOME:-~/.config}/quickmuse/config.json` |
-| State | `${XDG_STATE_HOME:-~/.local/state}/quickmuse/` |
-| Cache | `${XDG_CACHE_HOME:-~/.cache}/quickmuse/` |
-| Runtime | `${XDG_RUNTIME_DIR}/quickmuse/` (mode 0700) |
+| Config | `${XDG_CONFIG_HOME:-~/.config}/paraelio-shell/config.json` |
+| State | `${XDG_STATE_HOME:-~/.local/state}/paraelio-shell/` |
+| Cache | `${XDG_CACHE_HOME:-~/.cache}/paraelio-shell/` |
+| Data | `${XDG_DATA_HOME:-~/.local/share}/paraelio-shell/` |
+| Runtime | `${XDG_RUNTIME_DIR}/paraelio-shell/` (mode 0700) |
 | Screenshots | `$XDG_PICTURES_DIR` or `~/Pictures` |
 | Recordings | `$XDG_VIDEOS_DIR` or `~/Videos` |
+
+Legacy QuickMuse data in the matching `quickmuse` directories is copied
+automatically before the configuration is read. Existing destination files are
+kept, the legacy directories are not deleted, and conflicts are logged in
+`${XDG_STATE_HOME:-~/.local/state}/paraelio-shell/migration.log`.
 
 ## Native system services
 
@@ -54,7 +60,7 @@ CAVA is optional. Two configs ship with the project:
 | Config | Consumer | Bars |
 |--------|----------|------|
 | `assets/cava/quickshell.ini` | `src/components/overlay/CavaRing.qml` | 64 |
-| `assets/cava/quickmuse-bar.ini` | `src/components/overlay/MiniCava.qml` | 16 |
+| `assets/cava/paraelio-shell-bar.ini` | `src/components/overlay/MiniCava.qml` | 16 |
 
 No file in `~/.config/cava` is required. Both configs produce raw ASCII frames with values separated by `;` in the 0–100 range. Tune `sensitivity` or `[input] source` in the bundled files if the visualizer stays flat (inspect nodes with `pw-cli ls Node`).
 
@@ -72,7 +78,7 @@ No file in `~/.config/cava` is required. Both configs produce raw ASCII frames w
 
 - List images from `wallpaper.directory`, defaulting to `$XDG_PICTURES_DIR`.
 - Show the selected image on a background layer-shell surface. The crossfade starts only after the next image is ready, and a failed image leaves the previous wallpaper in place. `wallpaper.transitionDuration` (default 720 ms, `0`–`5000`) controls the fade; `0` completes the swap instantly.
-- Persist the applied wallpaper in `$XDG_STATE_HOME/quickmuse/wallpaper.json`; the persisted value always matches the wallpaper that was actually displayed.
+- Persist the applied wallpaper in `$XDG_STATE_HOME/paraelio-shell/wallpaper.json`; the persisted value always matches the wallpaper that was actually displayed.
 - Optionally delegate palette generation to `wallpaper.applyCommand`, which receives the path as `$1`. By default it starts as soon as the crossfade starts, so palette generation and the wallpaper transition run in parallel. Set `wallpaper.applyCommandPhase` to `"display"` for hooks that must run only after the wallpaper is fully applied.
 - The command runs asynchronously, one invocation at a time, with pending requests collapsed to the latest wallpaper and a 15 s timeout. When the executor is idle the command starts immediately; there is no fixed debounce.
 - The picker keeps a fixed set of five cards and loads only the selected preview and its immediate neighbours; no thumbnail cache is generated.
@@ -82,20 +88,20 @@ No file in `~/.config/cava` is required. Both configs produce raw ASCII frames w
 
 `src/services/media/CaptureService.qml` coordinates screenshots and recordings:
 
-- Native region selection (preferred): `quickshell -c muse ipc call capture screenshot` or `capture record` opens a full-screen selector backed by `ScreencopyView` (`src/components/printsc/RegionSelector.qml`). The selected region is captured in-process and saved to `$XDG_RUNTIME_DIR/quickmuse/native-*.png`; the popup then offers save/copy for a screenshot or start/stop for a recording.
+- Native region selection (preferred): `quickshell -c paraelio-shell ipc call capture screenshot` or `capture record` opens a full-screen selector backed by `ScreencopyView` (`src/components/printsc/RegionSelector.qml`). The selected region is captured in-process and saved to `$XDG_RUNTIME_DIR/paraelio-shell/native-*.png`; the popup then offers save/copy for a screenshot or start/stop for a recording.
 - The selected geometry is passed to `wf-recorder` as an argument, so no handshake file is needed for recordings.
-- `scripts/capture.sh` remains the legacy fallback: it selects a region with `slurp`, captures it with `grim`, writes the image path and geometry to `$XDG_RUNTIME_DIR/quickmuse/`, and calls the `open_screenshot`/`open_record` IPC actions.
-- Screenshots are saved under `~/Pictures/quickmuse-*`; recordings under `~/Videos/quickmuse-*`.
+- `scripts/capture.sh` remains the legacy fallback: it selects a region with `slurp`, captures it with `grim`, writes the image path and geometry to `$XDG_RUNTIME_DIR/paraelio-shell/`, and calls the `open_screenshot`/`open_record` IPC actions.
+- Screenshots are saved under `~/Pictures/paraelio-shell-*`; recordings under `~/Videos/paraelio-shell-*`.
 
 ## Clipboard
 
-`src/services/system/Clipboard.qml` uses `cliphist` for history and `wl-copy` for copying. Decoded image entries are cached in `$XDG_CACHE_HOME/quickmuse/clipboard`.
+`src/services/system/Clipboard.qml` uses `cliphist` for history and `wl-copy` for copying. Decoded image entries are cached in `$XDG_CACHE_HOME/paraelio-shell/clipboard`.
 
 ## Persistent state
 
-- Last played track: `$XDG_STATE_HOME/quickmuse/last-played.json`.
-- Launcher command history: `$XDG_STATE_HOME/quickmuse/launcher-history.json`.
-- Applied wallpaper: `$XDG_STATE_HOME/quickmuse/wallpaper.json`.
+- Last played track: `$XDG_STATE_HOME/paraelio-shell/last-played.json`.
+- Launcher command history: `$XDG_STATE_HOME/paraelio-shell/launcher-history.json`.
+- Applied wallpaper: `$XDG_STATE_HOME/paraelio-shell/wallpaper.json`.
 - Lyrics and cover colors are cached in memory per session.
 
 ## External scripts
