@@ -53,6 +53,13 @@ Additional service API used by the surfaces: `groups`, `maxHistory`,
 content banner otherwise. The decision is geometric; there are no
 application-specific rules. Timestamps only appear in the center.
 
+Image sources come from the sender's image hints. Quickshell maps every
+`image-path` that is not a `file:` URI to a themed icon lookup, which turns
+URLs into the missing-image placeholder. `Notifs` therefore prefers the
+original `image-path`/`image_path` hint when it is a `file:`, `http(s):`,
+`qrc:` or `data:` URI and only falls back to the server value for icon names
+and embedded `image-data` handles.
+
 `NotificationToasts` exists only while there are active toasts (plus the exit
 animation), so it does not block pointer input when empty. Hovering a card
 pauses its expiration; leaving resumes the remaining time.
