@@ -185,6 +185,22 @@ function arrayLike(items) {
     return value
 }
 
+test("image sources prefer loadable URI hints over icon lookups", () => {
+    assert.equal(
+        Notifications.imageSource({ "image-path": "https://example.test/a.png" }, "image://icon/x"),
+        "https://example.test/a.png")
+    assert.equal(
+        Notifications.imageSource({ "image_path": "file:///tmp/a.png" }, "image://icon/x"),
+        "file:///tmp/a.png")
+    assert.equal(
+        Notifications.imageSource({ "image-path": "firefox" }, "image://icon/firefox"),
+        "image://icon/firefox")
+    assert.equal(
+        Notifications.imageSource({}, "image://qsimage/1/0"),
+        "image://qsimage/1/0")
+    assert.equal(Notifications.imageSource(undefined, undefined), "")
+})
+
 test("helpers accept QML array-like sequences", () => {
     const first = record({ id: 1 })
     const second = record({ id: 2 })
