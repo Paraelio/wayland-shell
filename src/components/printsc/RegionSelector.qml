@@ -39,7 +39,7 @@ Item {
             color: "transparent"
             exclusionMode: ExclusionMode.Ignore
             WlrLayershell.layer: WlrLayer.Overlay
-            WlrLayershell.namespace: "quickmuse-region-selector"
+            WlrLayershell.namespace: "paraelio-shell-region-selector"
             WlrLayershell.keyboardFocus: root.active ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
             visible: root.active
 
