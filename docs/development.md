@@ -17,7 +17,7 @@ There is a small Qt Quick Test suite for non-visual QML logic. Run:
 scripts/qml-lint.sh          # Qt 6 qmllint; import-only diagnostics are non-fatal
 scripts/qml-test.sh          # Qt Quick tests (offscreen)
 scripts/smoke-test.sh        # nested Hyprland smoke test (needs Hyprland)
-node --test tests/unit       # pure-JS unit tests (config helpers and migration)
+node --test tests/unit       # pure-JS config helpers
 shellcheck scripts/*.sh
 scripts/bench.sh             # only in a running Hyprland session
 ```
