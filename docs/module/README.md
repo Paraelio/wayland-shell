@@ -1,6 +1,6 @@
 # Module documentation
 
-Technical reference for each QuickMuse area. For cross-cutting topics see:
+Technical reference for each Paraelio Shell area. For cross-cutting topics see:
 
 - [Architecture](../architecture.md)
 - [Configuration](../configuration.md)
