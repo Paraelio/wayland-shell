@@ -100,7 +100,7 @@ QtObject {
             "summary": notif.summary || "",
             "body": notif.body || "",
             "urgency": urgency,
-            "image": notif.image || "",
+            "image": NotificationLib.imageSource(notif.hints, notif.image),
             "desktopEntry": notif.desktopEntry || "",
             "actions": blocked ? [] : root._actionsOf(notif),
             "notification": blocked ? null : notif,
