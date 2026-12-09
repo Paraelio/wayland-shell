@@ -12,7 +12,7 @@ function recordingCommand(options) {
         + 'if [ -z "$geometry" ]; then geometry=$(cat "$geometryFile"); fi; '
         + 'wf-recorder -g "$geometry" -f "$output" "$@"'
     const argv = [
-        "sh", "-c", script, "quickmuse-capture",
+        "sh", "-c", script, "paraelio-shell-capture",
         String(options.geometry || ""),
         String(options.outputPath || ""),
         String(options.geometryFile || "")
@@ -29,7 +29,7 @@ function recordingCommand(options) {
 function screenshotCopyCommand(imagePath) {
     return [
         "sh", "-c", 'wl-copy --type image/png < "$1"',
-        "quickmuse-capture", String(imagePath || "")
+        "paraelio-shell-capture", String(imagePath || "")
     ]
 }
 
