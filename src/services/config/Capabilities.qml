@@ -1,35 +1,24 @@
-pragma Singleton
 import QtQuick
 import Quickshell
-import Quickshell.Io
 import Quickshell.Bluetooth
+import Quickshell.Io
 import Quickshell.Networking
 import Quickshell.Services.Pipewire
 import Quickshell.Services.UPower
+pragma Singleton
 
 QtObject {
     id: root
 
     // Fixed allowlist. Never pass user data to the probe.
-    readonly property var tools: [
-        "cava", "cliphist", "wl-copy", "wl-paste", "grim", "slurp",
-        "wf-recorder", "hyprlock", "swaylock", "brightnessctl",
-        "canberra-gtk-play", "paplay", "powerprofilesctl",
-        "xdg-terminal-exec", "foot", "kitty", "alacritty", "wezterm"
-    ]
-
-    property var detected: ({})
+    readonly property var tools: ["cava", "cliphist", "wl-copy", "wl-paste", "grim", "slurp", "wf-recorder", "hyprlock", "swaylock", "brightnessctl", "canberra-gtk-play", "paplay", "powerprofilesctl", "xdg-terminal-exec", "foot", "kitty", "alacritty", "wezterm"]
+    property var detected: ({
+    })
     property bool probing: false
-
     readonly property bool pipewire: Pipewire.ready
     readonly property bool bluetooth: !!Bluetooth.defaultAdapter
     readonly property bool networking: !!Networking.backend
     readonly property bool upower: !!UPower.displayDevice
-
-    function has(name): bool {
-        return detected[name] === true
-    }
-
     readonly property bool cava: has("cava")
     readonly property bool cliphist: has("cliphist")
     readonly property bool wlCopy: has("wl-copy")
@@ -43,11 +32,9 @@ QtObject {
     readonly property bool canberra: has("canberra-gtk-play")
     readonly property bool paplay: has("paplay")
     readonly property bool powerProfiles: has("powerprofilesctl")
-
     readonly property bool clipboardAvailable: cliphist && wlCopy
     readonly property bool screenshotAvailable: grim && slurp
     readonly property bool recordingAvailable: wfRecorder
-
     readonly property var status: ({
         "tools": detected,
         "services": {
@@ -57,37 +44,44 @@ QtObject {
             "upower": upower
         }
     })
+    property Process probe
 
-    function statusJson(): string {
-        return JSON.stringify(status)
-    }
-
-    function parseProbe(text): void {
-        const next = {}
-        const lines = (text || "").split("\n")
-        for (let i = 0; i < lines.length; i++) {
-            const line = lines[i].trim()
-            if (line.length === 0)
-                continue
-            const eq = line.indexOf("=")
-            if (eq < 0)
-                continue
-            next[line.substring(0, eq)] = line.substring(eq + 1) === "1"
-        }
-        root.detected = next
-    }
-
-    property Process probe: Process {
+    probe: Process {
         running: true
-        command: ["sh", "-c",
-            "for t in \"$@\"; do " +
-            "if command -v \"$t\" >/dev/null 2>&1; then printf '%s=1\\n' \"$t\"; " +
-            "else printf '%s=0\\n' \"$t\"; fi; done",
-            "paraelio-shell-capabilities"].concat(root.tools)
+        command: ["sh", "-c", "for t in \"$@\"; do " + "if command -v \"$t\" >/dev/null 2>&1; then printf '%s=1\\n' \"$t\"; " + "else printf '%s=0\\n' \"$t\"; fi; done", "paraelio-shell-capabilities"].concat(root.tools)
+        onStarted: root.probing = true
+        onExited: root.probing = false
+
         stdout: StdioCollector {
             onStreamFinished: root.parseProbe(text)
         }
-        onStarted: root.probing = true
-        onExited: root.probing = false
+
     }
+
+    function has(name) : bool {
+        return detected[name] === true;
+    }
+
+    function statusJson() : string {
+        return JSON.stringify(status);
+    }
+
+    function parseProbe(text) {
+        const next = {
+        };
+        const lines = (text || "").split("\n");
+        for (let i = 0; i < lines.length; i++) {
+            const line = lines[i].trim();
+            if (line.length === 0)
+                continue;
+
+            const eq = line.indexOf("=");
+            if (eq < 0)
+                continue;
+
+            next[line.substring(0, eq)] = line.substring(eq + 1) === "1";
+        }
+        root.detected = next;
+    }
+
 }
