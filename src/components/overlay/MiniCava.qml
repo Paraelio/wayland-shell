@@ -8,7 +8,7 @@ Item {
 
     property color barColor: "#ffffff"
     property int bars: 16
-    property string cavaConfig: Quickshell.shellPath("assets/cava/quickmuse-bar.ini")
+    property string cavaConfig: Quickshell.shellPath("assets/cava/paraelio-shell-bar.ini")
     readonly property bool cavaAvailable: (Config.moduleEnabled("cava") || Config.moduleAuto("cava"))
                                       && Capabilities.cava
     property int failures: 0
