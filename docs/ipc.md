@@ -68,7 +68,7 @@ Query prefixes:
 |--------|------|
 | *(none)* | Application search |
 | `/`, `~`, `file://` | File search |
-| `=` | Calculator (`kalker`); `Enter` copies the result |
+| `=` | Calculator (built-in); `Enter` copies the result |
 | `>` | Command runner with shell-history suggestions |
 
 ### Pickers
