@@ -78,7 +78,6 @@ Paraelio Shell keeps its own files in XDG directories and does not need a build 
 | Configuration | `${XDG_CONFIG_HOME:-~/.config}/paraelio-shell/config.json` (optional) |
 | State | `${XDG_STATE_HOME:-~/.local/state}/paraelio-shell/` |
 | Cache | `${XDG_CACHE_HOME:-~/.cache}/paraelio-shell/` |
-| Data | `${XDG_DATA_HOME:-~/.local/share}/paraelio-shell/` |
 | Runtime | `${XDG_RUNTIME_DIR}/paraelio-shell/` |
 | Screenshots | `$XDG_PICTURES_DIR` or `~/Pictures` |
 | Recordings | `$XDG_VIDEOS_DIR` or `~/Videos` |
@@ -124,41 +123,6 @@ bindm = SUPER, mouse:273, exec, quickshell -c paraelio-shell ipc call contextmen
 The complete target and action list is in
 [IPC and keyboard reference](ipc.md).
 
-## Migrate from QuickMuse
-
-Paraelio Shell replaces QuickMuse. Keep the old `~/.config/quickshell/muse`
-checkout until the new configuration is validated.
-
-1. Install the new repository as described above.
-2. Replace `-c muse` with `-c paraelio-shell` in `exec-once`, keybindings and
-   scripts.
-3. Start the shell once. It automatically copies these legacy directories when
-   they exist, without overwriting destination files and without deleting the
-   originals:
-
-   | Legacy | New |
-   |--------|-----|
-   | `$XDG_CONFIG_HOME/quickmuse` | `$XDG_CONFIG_HOME/paraelio-shell` |
-   | `$XDG_STATE_HOME/quickmuse` | `$XDG_STATE_HOME/paraelio-shell` |
-   | `$XDG_CACHE_HOME/quickmuse` | `$XDG_CACHE_HOME/paraelio-shell` |
-   | `$XDG_DATA_HOME/quickmuse` | `$XDG_DATA_HOME/paraelio-shell` |
-
-   The report is written to
-   `$XDG_STATE_HOME/paraelio-shell/migration.log`. A file that already exists in
-   the new directory is kept and reported as a conflict; user-defined values
-   such as `wallpaper.applyCommand` are copied verbatim and never rewritten.
-
-Preview or rerun the copy manually:
-
-```bash
-scripts/migrate-user-data.sh --dry-run
-scripts/migrate-user-data.sh
-```
-
-The migration is idempotent. The old `quickmuse` directories are intentionally
-kept as a recovery source; remove them manually only after checking the new
-shell.
-
 ## Update
 
 ```bash
@@ -180,7 +144,7 @@ rm -rf ~/.config/quickshell/paraelio-shell
 Removing user data is optional:
 
 ```bash
-rm -rf ~/.config/paraelio-shell ~/.local/state/paraelio-shell ~/.cache/paraelio-shell ~/.local/share/paraelio-shell
+rm -rf ~/.config/paraelio-shell ~/.local/state/paraelio-shell ~/.cache/paraelio-shell
 ```
 
 Do not remove those directories if you want to keep your configuration,
