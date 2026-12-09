@@ -14,7 +14,7 @@ Item {
         color: "transparent"
         exclusionMode: ExclusionMode.Ignore
         WlrLayershell.layer: WlrLayer.Overlay
-        WlrLayershell.namespace: "quickmuse-capture-ui"
+        WlrLayershell.namespace: "paraelio-shell-capture-ui"
         WlrLayershell.keyboardFocus: (CaptureService.popupOpen && !CaptureService.isRecording) 
                                      ? WlrKeyboardFocus.Exclusive 
                                      : WlrKeyboardFocus.None
@@ -190,7 +190,7 @@ Item {
         color: "transparent"
         exclusionMode: ExclusionMode.Ignore
         WlrLayershell.layer: WlrLayer.Overlay
-        WlrLayershell.namespace: "quickmuse-capture-recording"
+        WlrLayershell.namespace: "paraelio-shell-capture-recording"
         WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
 
         visible: CaptureService.isRecording
