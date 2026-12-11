@@ -30,6 +30,7 @@
 | `ArxivService` | arXiv Atom API |
 | `EulerService` | Project Euler problem fetch |
 | `CaptureService` | Screenshot/recording state |
+| `SddmService` | SDDM theme discovery, effective configuration, preview and privileged actions |
 
 ## Plain types
 

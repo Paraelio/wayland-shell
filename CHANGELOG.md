@@ -6,6 +6,27 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 This project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 While the major version is `0`, a minor release may contain breaking changes.
 
+## [Unreleased]
+
+### Added
+
+- Settings panel (`settings` surface and IPC target) with a **Tela de login**
+  section for SDDM themes. The panel opens fullscreen by default and uses
+  larger text and controls. The greeter preview has its own fullscreen window.
+  Press `Enter` to apply the selected theme or `Backspace` to preview it.
+- Theme discovery in system and personal directories, `metadata.desktop`
+  parsing, asynchronous thumbnails, validity warnings and manual greeter
+  preview.
+- Effective SDDM configuration detection with precedence, conflict reporting
+  and external override listing.
+- Go helper with Polkit-authenticated `apply`, `install` and `remove` commands,
+  atomic writes to `/etc/sddm.conf.d/99-paraelio-shell.conf`, root-owned theme
+  copies, package-ownership protection, symlink checks and a JSON contract.
+- `sddm.enabled` and `sddm.themeDirectories` configuration fields, schema,
+  documentation and tests.
+- `SddmService`, capability probes for SDDM/pkexec/the greeters/the helper, and
+  Go helper tests in CI.
+
 ## [1.2.0] - 2026-12-09
 
 ### Changed

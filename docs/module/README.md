@@ -18,4 +18,5 @@ Technical reference for each Paraelio Shell area. For cross-cutting topics see:
 | Notifications | [notifications.md](notifications.md) |
 | Pickers | [pickers.md](pickers.md) |
 | OSD, menus, API hub, capture | [system-ui.md](system-ui.md) |
+| Settings panel and SDDM login themes | [settings.md](settings.md) |
 | Services module | [services.md](services.md) |

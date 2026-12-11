@@ -12,6 +12,7 @@ import "src/components/osd"
 import "src/components/overlay"
 import "src/components/pickers"
 import "src/components/printsc"
+import "src/components/settings"
 import "src/lib/surfaces.js" as Surfaces
 import "src/services"
 
@@ -31,6 +32,7 @@ ShellRoot {
     readonly property bool wallpaperPickerOpen: Surfaces.isOpen(surfaces, "wallpaper")
     readonly property bool contextMenuOpen: Surfaces.isOpen(surfaces, "contextmenu")
     readonly property bool apiHubOpen: Surfaces.isOpen(surfaces, "apihub")
+    readonly property bool settingsOpen: Surfaces.isOpen(surfaces, "settings")
     readonly property bool apiHubEnabled: Config.modules.apiHub
     // Controle do overlay sob demanda
     property bool overlayPendingShow: false
@@ -343,6 +345,28 @@ ShellRoot {
 
     IpcHandler {
         function toggle() {
+            if (SddmService.enabled)
+                root.toggleSurface("settings");
+        }
+
+        function open() {
+            if (SddmService.enabled)
+                root.openSurface("settings");
+        }
+
+        function close() {
+            root.closeSurface("settings");
+        }
+
+        function status(): string {
+            return SddmService.statusJson();
+        }
+
+        target: "settings"
+    }
+
+    IpcHandler {
+        function toggle() {
             root.toggleSurface("contextmenu");
         }
 
@@ -433,6 +457,11 @@ ShellRoot {
     ContextMenu {
         opened: root.contextMenuOpen
         onCloseRequested: root.closeSurface("contextmenu")
+    }
+
+    SettingsPanel {
+        opened: root.settingsOpen
+        onCloseRequested: root.closeSurface("settings")
     }
 
     CapturePopUp {

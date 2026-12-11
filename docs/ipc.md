@@ -22,9 +22,15 @@ quickshell -c paraelio-shell ipc call <target> <action>
 | `btpicker` | `toggle`, `open`, `close` | Bluetooth picker |
 | `wifipicker` | `toggle`, `open`, `close` | Wi-Fi picker |
 | `contextmenu` | `toggle`, `open`, `close` | Context menu |
+| `settings` | `toggle`, `open`, `close`, `status` | Settings panel (SDDM login themes) |
 | `capabilities` | `status` | Capability report (JSON) |
 
 `overlay status` returns JSON with the current player, palette, CAVA state, and lyric state.
+
+`settings status` returns JSON with SDDM detection, helper/preview availability,
+the effective `Current`/`ThemeDir` and their source files, conflicts, external
+overrides, theme count and the active theme. `settings toggle` and `open` do
+nothing when the login-theme section is disabled.
 
 `overlay show` collides with the Quickshell CLI `show` subcommand; separate the arguments:
 
@@ -70,6 +76,20 @@ Query prefixes:
 | `/`, `~`, `file://` | File search |
 | `=` | Calculator (built-in); `Enter` copies the result |
 | `>` | Command runner with shell-history suggestions |
+
+### Settings
+
+| Key | Action |
+|-----|--------|
+| `↑` / `↓` | Select the theme one row above or below |
+| `←` / `→` | Select the previous or next theme in the same row |
+| `Enter` | Apply the selected theme through Polkit |
+| `Backspace` | Start or stop the selected theme's preview while the panel has focus |
+| `Esc` | Close the settings panel |
+
+The settings panel opens fullscreen by default. The greeter preview takes
+keyboard focus in its own fullscreen window. Closing the preview returns to
+the settings panel.
 
 ### Pickers
 

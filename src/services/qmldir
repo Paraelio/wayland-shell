@@ -21,6 +21,7 @@ singleton LastPlayed media/LastPlayed.qml
 singleton FileSearch system/FileSearch.qml
 singleton ShellHistory system/ShellHistory.qml
 singleton SystemMonitor system/SystemMonitor.qml
+singleton SddmService system/SddmService.qml
 singleton GitHubService apis/GitHubService.qml
 singleton FreeGames apis/FreeGames.qml
 singleton ArxivService apis/ArxivService.qml

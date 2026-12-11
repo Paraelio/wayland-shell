@@ -53,6 +53,10 @@ function defaults() {
             "maxToasts": 3,
             "historyLimit": 100,
             "animationDuration": 180
+        },
+        "sddm": {
+            "enabled": "auto",
+            "themeDirectories": []
         }
     }
 }
@@ -156,6 +160,46 @@ function readEnum(section, key, allowed, fallback, errors, prefix) {
         return fallback
     }
     return value
+}
+
+// A bounded list of path strings. Entries are trimmed, de-duplicated and
+// rejected when empty or containing control characters; expansion happens
+// later through expandPath().
+function readStringArray(section, key, fallback, maxItems, maxLength, errors, prefix) {
+    var value = section[key]
+    if (value === undefined)
+        return fallback
+    if (!Array.isArray(value)) {
+        errors.push(prefix + key + ": expected an array of strings; using the default")
+        return fallback
+    }
+    if (value.length > maxItems) {
+        errors.push(prefix + key + ": expected at most " + maxItems + " entries; extra entries ignored")
+        value = value.slice(0, maxItems)
+    }
+    var out = []
+    for (var i = 0; i < value.length; i++) {
+        if (typeof value[i] !== "string") {
+            errors.push(prefix + key + "[" + i + "]: expected a string; ignored")
+            continue
+        }
+        var entry = value[i].trim()
+        if (entry.length === 0) {
+            errors.push(prefix + key + "[" + i + "]: empty path ignored")
+            continue
+        }
+        if (entry.length > maxLength) {
+            errors.push(prefix + key + "[" + i + "]: path is longer than " + maxLength + " characters; ignored")
+            continue
+        }
+        if (/[\u0000-\u001f\u007f]/.test(entry)) {
+            errors.push(prefix + key + "[" + i + "]: path contains control characters; ignored")
+            continue
+        }
+        if (out.indexOf(entry) < 0)
+            out.push(entry)
+    }
+    return out
 }
 
 function warnUnknown(section, known, errors, prefix) {
@@ -282,7 +326,17 @@ function validate(raw) {
         }
     }
 
-    warnUnknown(raw, ["version", "theme", "modules", "launcher", "wallpaper", "media", "capture", "notifications"], errors, "")
+    if (raw.sddm !== undefined) {
+        if (!isPlainObject(raw.sddm))
+            errors.push("sddm: expected an object; using defaults")
+        else {
+            warnUnknown(raw.sddm, ["enabled", "themeDirectories"], errors, "sddm.")
+            result.sddm.enabled = readAutoBool(raw.sddm, "enabled", result.sddm.enabled, errors, "sddm.")
+            result.sddm.themeDirectories = readStringArray(raw.sddm, "themeDirectories", result.sddm.themeDirectories, 16, 1024, errors, "sddm.")
+        }
+    }
+
+    warnUnknown(raw, ["version", "theme", "modules", "launcher", "wallpaper", "media", "capture", "notifications", "sddm"], errors, "")
     return { "value": result, "errors": errors }
 }
 

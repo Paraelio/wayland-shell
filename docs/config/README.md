@@ -150,6 +150,20 @@ Boolean modules accept only `true` or `false`. `clipboard`, `cava` and
 | `screenshotDirectory` | string | `""` | Any string | Validated and exposed as `Config.capture.screenshotDirectory`; `CaptureService` currently saves screenshots to `Config.paths.picturesDir`. |
 | `videoDirectory` | string | `""` | Any string | Validated and exposed as `Config.capture.videoDirectory`; `CaptureService` currently saves recordings to `Config.paths.videosDir`. |
 
+### `sddm`
+
+Optional SDDM login-theme manager. The section never affects shell startup: when
+`enabled` is `false`, or `"auto"` on a system without SDDM, the settings panel
+shows an explanatory empty state or the section is not exposed.
+
+| Field | Type | Default | Accepted | Effect |
+|-------|------|---------|----------|--------|
+| `enabled` | boolean or `"auto"` | `"auto"` | `true`, `false`, `"auto"` | `true` always exposes the login-screen section, `false` hides it, and `"auto"` exposes it only when `sddm`, `sddm-greeter-qt6` or `sddm-greeter-qt5` is detected by `Capabilities`. |
+| `themeDirectories` | array of strings | `[]` | Up to 16 paths; `~`, `$VAR` and `${VAR}` expanded | Extra personal theme directories, scanned after `/usr/share/sddm/themes`, `~/.local/share/sddm/themes` and `~/.themes/sddm`. Empty, duplicate and control-character entries are ignored with a warning. |
+
+See [SDDM login themes](../sddm.md) for discovery, precedence, the privileged
+helper and the apply/install/remove workflow.
+
 ### `notifications`
 
 These values are applied at runtime by the `Notifs` service. A running shell
@@ -187,7 +201,9 @@ therefore has no runtime effect yet, although it validates cleanly.
 Capability detection is in `src/services/config/Capabilities.qml`: it probes a
 fixed allowlist of executables (`cava`, `cliphist`, `wl-copy`,
 `wl-paste`, `grim`, `slurp`, `wf-recorder`, `hyprlock`, `swaylock`,
-`brightnessctl`, `canberra-gtk-play`, `paplay`, `powerprofilesctl`, terminals)
+`brightnessctl`, `canberra-gtk-play`, `paplay`, `powerprofilesctl`, terminals,
+`sddm`, `sddm-greeter-qt6`, `sddm-greeter-qt5`, `pkexec`,
+`paraelio-sddm-helper`)
 and checks Quickshell services (PipeWire, Bluetooth, networking, UPower).
 Inspect them with:
 
@@ -197,10 +213,11 @@ quickshell -c paraelio-shell ipc call capabilities status
 
 ## Path expansion
 
-Two fields are expanded through `Config.expandPath()`:
+The following fields and entries are expanded through `Config.expandPath()`:
 
 - `theme.externalPalettePath`
 - `wallpaper.directory`
+- each entry of `sddm.themeDirectories`
 
 `src/lib/config.js` (`expandPath()`) supports:
 

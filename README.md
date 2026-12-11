@@ -19,6 +19,7 @@ A desktop shell for Hyprland, written in QML using [Quickshell](https://quickshe
 - Wallpaper picker with external theme integration
 - Clipboard history
 - Screenshots and screen recording
+- Optional SDDM login-theme manager with discovery, previews and Polkit-authenticated apply/install/remove
 - Volume and brightness OSD
 - JSON configuration
 

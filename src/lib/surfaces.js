@@ -13,6 +13,7 @@ const SURFACES = [
     "wallpaper",
     "contextmenu",
     "apihub",
+    "settings",
     "powermenu"
 ]
 

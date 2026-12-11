@@ -11,7 +11,7 @@ QtObject {
     id: root
 
     // Fixed allowlist. Never pass user data to the probe.
-    readonly property var tools: ["cava", "cliphist", "wl-copy", "wl-paste", "grim", "slurp", "wf-recorder", "hyprlock", "swaylock", "brightnessctl", "canberra-gtk-play", "paplay", "powerprofilesctl", "xdg-terminal-exec", "foot", "kitty", "alacritty", "wezterm"]
+    readonly property var tools: ["cava", "cliphist", "wl-copy", "wl-paste", "grim", "slurp", "wf-recorder", "hyprlock", "swaylock", "brightnessctl", "canberra-gtk-play", "paplay", "powerprofilesctl", "xdg-terminal-exec", "foot", "kitty", "alacritty", "wezterm", "sddm", "sddm-greeter-qt6", "sddm-greeter-qt5", "pkexec", "paraelio-sddm-helper"]
     property var detected: ({
     })
     property bool probing: false
@@ -32,6 +32,11 @@ QtObject {
     readonly property bool canberra: has("canberra-gtk-play")
     readonly property bool paplay: has("paplay")
     readonly property bool powerProfiles: has("powerprofilesctl")
+    readonly property bool sddm: has("sddm")
+    readonly property bool sddmGreeterQt6: has("sddm-greeter-qt6")
+    readonly property bool sddmGreeterQt5: has("sddm-greeter-qt5")
+    readonly property bool pkexec: has("pkexec")
+    readonly property bool sddmHelper: has("paraelio-sddm-helper")
     readonly property bool clipboardAvailable: cliphist && wlCopy
     readonly property bool screenshotAvailable: grim && slurp
     readonly property bool recordingAvailable: wfRecorder
