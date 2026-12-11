@@ -509,6 +509,21 @@ Status vocabulary: `Done` = every statically checkable criterion passes; `Partia
   - [ ] Offline shows an error, no hang.
 - Validation: network monitor (`ss`/logs) with default and enabled configs.
 
+### QM-068 — Optional SDDM login-theme manager
+
+- Priority: P3 · Complexity: L · Dependencies: QM-004, QM-041 · Branch: `feat/qm-068-sddm-themes`
+- Files: `src/lib/sddm.js`, `src/services/system/SddmService.qml`, `src/components/settings/*`, `tools/sddm-helper/*`, `shell.qml`, `docs/sddm.md`, `docs/module/settings.md`.
+- Work: expose a settings surface with SDDM theme discovery, metadata parsing, asynchronous thumbnails and manual greeter preview; read the effective SDDM configuration and report conflicts; apply/install/remove through a root-owned Go helper with a Polkit policy, structured arguments and atomic writes.
+- Status: implemented with Node and Go tests; runtime verification in a live SDDM session is pending.
+- Acceptance criteria:
+  - [x] `"auto"` exposes the section only when SDDM is detected and never blocks startup without it.
+  - [x] Discovery, metadata fallback, previews and invalid-theme states are covered by pure-JS tests.
+  - [x] Config precedence, conflicts and the managed-file generator are covered by JS and Go tests.
+  - [x] Privileged commands validate identifiers/paths, refuse symlinks, foreign files, package-owned and active themes.
+  - [x] The helper verifies the effective configuration and never reports success when overridden.
+  - [ ] Manual validation in a disposable SDDM session: apply, preview, reboot and conflict cases.
+- Validation: `node --test tests/unit`; `cd tools/sddm-helper && go test ./...`; `scripts/qml-lint.sh`; manual session check pending.
+
 **Phase 4 quality gate:** for every optional module, a documented "absent" test passes; no module prevents startup; `capabilities status` matches the actual UI state.
 
 ---
