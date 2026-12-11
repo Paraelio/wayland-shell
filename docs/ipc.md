@@ -85,9 +85,9 @@ Query prefixes:
 | `←` / `→` | Select the previous or next theme in the same row |
 | `Esc` | Close the settings panel |
 
-The greeter preview opens fullscreen and takes its own keyboard focus. The
-settings panel is a regular floating toplevel and is not kept above spawned
-windows.
+The settings panel opens fullscreen by default. The greeter preview takes
+keyboard focus in its own fullscreen window. Closing the preview returns to
+the settings panel.
 
 ### Pickers
 
