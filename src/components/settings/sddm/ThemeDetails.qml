@@ -19,22 +19,22 @@ Rectangle {
     onThemeChanged: confirmingRemove = false
 
     color: Theme.alpha(Theme.text, 0.03)
-    radius: 12
+    radius: 14
     border.width: 1
     border.color: Theme.alpha(Theme.text, 0.07)
     clip: true
 
     ColumnLayout {
         anchors.fill: parent
-        anchors.margins: 14
-        spacing: 8
+        anchors.margins: 24
+        spacing: 14
 
         Text {
             Layout.fillWidth: true
             text: root.theme !== null ? root.theme.name : "Selecione um tema"
             color: Theme.text
             font.family: Theme.bodyFont
-            font.pixelSize: Theme.fontLg
+            font.pixelSize: Theme.fontXl
             font.weight: Font.DemiBold
             elide: Text.ElideRight
         }
@@ -55,13 +55,13 @@ Rectangle {
             }
             color: Theme.alpha(Theme.text, 0.5)
             font.family: Theme.bodyFont
-            font.pixelSize: 9
+            font.pixelSize: Theme.fontSm
             elide: Text.ElideRight
         }
 
         Rectangle {
             Layout.fillWidth: true
-            Layout.preferredHeight: 24
+            Layout.preferredHeight: 40
             visible: root.isActive
             radius: 6
             color: Theme.alpha(Theme.blue, 0.14)
@@ -71,14 +71,14 @@ Rectangle {
                 text: "Tema ativo na próxima tela de login"
                 color: Theme.blue
                 font.family: Theme.bodyFont
-                font.pixelSize: 9
+                font.pixelSize: Theme.fontSm
                 font.weight: Font.Medium
             }
         }
 
         Rectangle {
             Layout.fillWidth: true
-            Layout.preferredHeight: 24
+            Layout.preferredHeight: 40
             visible: root.theme !== null && !root.isValid
             radius: 6
             color: Theme.alpha(Theme.red, 0.16)
@@ -88,7 +88,7 @@ Rectangle {
                 text: "Este tema não pode ser aplicado"
                 color: Theme.red
                 font.family: Theme.bodyFont
-                font.pixelSize: 9
+                font.pixelSize: Theme.fontSm
                 font.weight: Font.Medium
             }
         }
@@ -146,7 +146,7 @@ Rectangle {
             text: root.theme !== null ? root.theme.description : ""
             color: Theme.alpha(Theme.text, 0.7)
             font.family: Theme.bodyFont
-            font.pixelSize: 10
+            font.pixelSize: Theme.fontMd
             wrapMode: Text.WordWrap
             maximumLineCount: 4
             elide: Text.ElideRight
@@ -164,14 +164,14 @@ Rectangle {
                 id: details
 
                 width: parent.width
-                spacing: 4
+                spacing: 8
 
                 Text {
                     Layout.fillWidth: true
                     text: "ID: " + (root.theme !== null ? root.theme.id : "")
                     color: Theme.alpha(Theme.text, 0.45)
                     font.family: Theme.bodyFont
-                    font.pixelSize: 9
+                    font.pixelSize: Theme.fontSm
                     wrapMode: Text.WrapAnywhere
                 }
 
@@ -181,7 +181,7 @@ Rectangle {
                     text: "QML: " + (root.theme !== null ? root.theme.mainScript : "")
                     color: Theme.alpha(Theme.text, 0.45)
                     font.family: Theme.bodyFont
-                    font.pixelSize: 9
+                    font.pixelSize: Theme.fontSm
                     wrapMode: Text.WrapAnywhere
                 }
 
@@ -191,7 +191,7 @@ Rectangle {
                     text: "Qt: " + (root.theme !== null ? root.theme.qtVersion : "")
                     color: Theme.alpha(Theme.text, 0.45)
                     font.family: Theme.bodyFont
-                    font.pixelSize: 9
+                    font.pixelSize: Theme.fontSm
                 }
 
                 Text {
@@ -199,7 +199,7 @@ Rectangle {
                     text: root.theme !== null ? root.theme.path : ""
                     color: Theme.alpha(Theme.text, 0.3)
                     font.family: Theme.bodyFont
-                    font.pixelSize: 8
+                    font.pixelSize: Theme.fontXs
                     wrapMode: Text.WrapAnywhere
                 }
 
@@ -209,7 +209,7 @@ Rectangle {
                     text: "Avisos"
                     color: Theme.yellow
                     font.family: Theme.bodyFont
-                    font.pixelSize: 9
+                    font.pixelSize: Theme.fontSm
                     font.weight: Font.DemiBold
                 }
 
@@ -223,7 +223,7 @@ Rectangle {
                         text: "• " + modelData
                         color: Theme.alpha(Theme.yellow, 0.9)
                         font.family: Theme.bodyFont
-                        font.pixelSize: 9
+                        font.pixelSize: Theme.fontXs
                         wrapMode: Text.WordWrap
                     }
                 }
@@ -235,7 +235,7 @@ Rectangle {
             text: "Temas QML são código de terceiros executado pelo greeter do SDDM. Aplique apenas temas em que confia."
             color: Theme.alpha(Theme.text, 0.32)
             font.family: Theme.bodyFont
-            font.pixelSize: 8
+            font.pixelSize: Theme.fontXs
             wrapMode: Text.WordWrap
         }
     }
@@ -252,9 +252,9 @@ Rectangle {
 
         Rectangle {
             anchors.centerIn: parent
-            width: parent.width - 28
-            height: confirmColumn.implicitHeight + 28
-            radius: 10
+            width: Math.min(parent.width - 56, 520)
+            height: confirmColumn.implicitHeight + 40
+            radius: 12
             color: Theme.mantle
             border.width: 1
             border.color: Theme.alpha(Theme.red, 0.4)
@@ -263,15 +263,15 @@ Rectangle {
                 id: confirmColumn
 
                 anchors.fill: parent
-                anchors.margins: 14
-                spacing: 10
+                anchors.margins: 20
+                spacing: 14
 
                 Text {
                     Layout.fillWidth: true
                     text: "Remover \"" + (root.theme !== null ? root.theme.name : "") + "\"?"
                     color: Theme.text
                     font.family: Theme.bodyFont
-                    font.pixelSize: 12
+                    font.pixelSize: Theme.fontMd
                     font.weight: Font.DemiBold
                     wrapMode: Text.WordWrap
                 }
@@ -281,13 +281,13 @@ Rectangle {
                     text: "O tema é apagado de /usr/share/sddm/themes. Temas de pacotes e o tema ativo são recusados pelo helper."
                     color: Theme.alpha(Theme.text, 0.6)
                     font.family: Theme.bodyFont
-                    font.pixelSize: 9
+                    font.pixelSize: Theme.fontXs
                     wrapMode: Text.WordWrap
                 }
 
                 RowLayout {
                     Layout.fillWidth: true
-                    spacing: 8
+                    spacing: 10
 
                     ActionButton {
                         Layout.fillWidth: true
