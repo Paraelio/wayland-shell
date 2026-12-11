@@ -16,6 +16,8 @@ Rectangle {
     readonly property var warnings: theme !== null && theme.warnings ? theme.warnings : []
     readonly property string sourceLabel: isPersonal ? "Tema pessoal" : "Tema do sistema"
 
+    onThemeChanged: confirmingRemove = false
+
     color: Theme.alpha(Theme.text, 0.03)
     radius: 12
     border.width: 1
