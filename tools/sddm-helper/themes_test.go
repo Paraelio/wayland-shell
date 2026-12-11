@@ -146,6 +146,24 @@ func TestInstallRejectsSymlinkedSource(t *testing.T) {
 	}
 }
 
+func TestInstallRejectsSymlinkedSourceParent(t *testing.T) {
+	paths := testPaths(t)
+	root := t.TempDir()
+	real := filepath.Join(root, "real")
+	makeTestTheme(t, filepath.Join(real, "mytheme"))
+	link := filepath.Join(root, "linked")
+	if err := os.Symlink(real, link); err != nil {
+		t.Skipf("symlinks are unavailable: %v", err)
+	}
+	_, _, _, err := installTheme(paths, filepath.Join(link, "mytheme"))
+	if helperErr, ok := err.(*helperError); !ok || helperErr.Code != "unsafe_symlink" {
+		t.Fatalf("expected unsafe_symlink, got %v", err)
+	}
+	if _, err := os.Stat(filepath.Join(paths.SystemThemeDir, "mytheme")); !os.IsNotExist(err) {
+		t.Fatalf("install must leave no destination: %v", err)
+	}
+}
+
 func TestInstallRejectsSymlinkInsideTheme(t *testing.T) {
 	stubPackageOwnership(t, false, true)
 	paths := testPaths(t)
