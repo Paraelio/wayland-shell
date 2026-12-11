@@ -6,6 +6,7 @@ QtObject {
     id: root
 
     readonly property string nerdFont: Config.theme.fontFamily.length > 0 ? Config.theme.fontFamily : "FiraCode Nerd Font Propo"
+    readonly property string bodyFont: "Noto Sans"
     readonly property string glyphPlay: "\uf04b"
     readonly property string glyphPause: "\uf04c"
     readonly property string glyphPrev: "\uf048"
@@ -43,6 +44,17 @@ QtObject {
     readonly property string glyphSun: "\uf185"
     readonly property string glyphSunLow: "\uf186"
     readonly property string glyphCoffee: "\uf0f4"
+    readonly property string glyphSettings: "\uf013"
+    readonly property string glyphMonitor: "\uf108"
+    readonly property string glyphDownload: "\uf019"
+    readonly property string glyphTrash: "\uf1f8"
+    readonly property string glyphImage: "\uf03e"
+    readonly property string glyphCheck: "\uf00c"
+    readonly property string glyphWarning: "\uf071"
+    readonly property string glyphRefresh: "\uf021"
+    readonly property string glyphUser: "\uf007"
+    readonly property string glyphSystem: "\uf109"
+    readonly property string glyphPlayCircle: "\uf144"
     property real fontScale: 1.25
     property real barScale: 1.25
     readonly property int fontXs: Math.round(10 * fontScale)
