@@ -94,17 +94,28 @@ Rectangle {
         }
 
         ActionButton {
+            id: applyButton
+
             Layout.fillWidth: true
-            label: root.isActive ? "Tema já aplicado" : "Aplicar tema"
+            label: root.isActive ? "Tema já aplicado" : "Aplicar tema (Enter)"
             glyph: Theme.glyphCheck
             primary: true
             enabled: root.isValid && !root.isActive && !SddmService.busy && SddmService.helperAvailable
             onClicked: SddmService.applyTheme(root.themeId)
+
+            Shortcut {
+                sequences: ["Return", "Enter", "Num+Enter"]
+                autoRepeat: false
+                enabled: applyButton.visible && applyButton.enabled && !root.confirmingRemove
+                onActivated: applyButton.clicked()
+            }
         }
 
         ActionButton {
+            id: previewButton
+
             Layout.fillWidth: true
-            label: SddmService.previewRunning ? "Parar prévia" : "Pré-visualizar"
+            label: SddmService.previewRunning ? "Parar prévia (Backspace)" : "Pré-visualizar (Backspace)"
             glyph: SddmService.previewRunning ? Theme.glyphClose : Theme.glyphPlayCircle
             enabled: root.isValid && SddmService.previewAvailable && root.theme !== null
             onClicked: {
@@ -112,6 +123,13 @@ Rectangle {
                     SddmService.stopPreview();
                 else
                     SddmService.previewTheme(root.themeId);
+            }
+
+            Shortcut {
+                sequence: "Backspace"
+                autoRepeat: false
+                enabled: previewButton.visible && previewButton.enabled && !root.confirmingRemove
+                onActivated: previewButton.clicked()
             }
         }
 
