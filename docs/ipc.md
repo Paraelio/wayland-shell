@@ -81,6 +81,8 @@ Query prefixes:
 
 | Key | Action |
 |-----|--------|
+| `↑` / `↓` | Select the theme one row above or below |
+| `←` / `→` | Select the previous or next theme in the same row |
 | `Esc` | Close the settings panel |
 
 The theme grid and the action buttons are pointer-driven; the greeter preview is
