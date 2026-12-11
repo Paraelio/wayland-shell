@@ -15,11 +15,11 @@ Item {
 
     ColumnLayout {
         anchors.fill: parent
-        spacing: 10
+        spacing: 14
 
         RowLayout {
             Layout.fillWidth: true
-            spacing: 10
+            spacing: 14
 
             ColumnLayout {
                 Layout.fillWidth: true
@@ -29,7 +29,7 @@ Item {
                     text: "Tela de login"
                     color: Theme.text
                     font.family: Theme.bodyFont
-                    font.pixelSize: Theme.fontXl
+                    font.pixelSize: Math.round(Theme.fontXl * 1.3)
                     font.weight: Font.DemiBold
                 }
 
@@ -38,7 +38,7 @@ Item {
                     text: SddmService.enabled ? "Tema ativo: " + root.activeName + (SddmService.effective.currentSource.length > 0 ? " · " + SddmService.effective.currentSource : "") : "SDDM não detectado neste sistema"
                     color: Theme.alpha(Theme.text, 0.45)
                     font.family: Theme.bodyFont
-                    font.pixelSize: 9
+                    font.pixelSize: Theme.fontSm
                     elide: Text.ElideMiddle
                 }
             }
@@ -48,11 +48,11 @@ Item {
                 text: "Setas navegam"
                 color: Theme.alpha(Theme.text, 0.3)
                 font.family: Theme.bodyFont
-                font.pixelSize: 8
+                font.pixelSize: Theme.fontSm
             }
 
             ActionButton {
-                Layout.preferredWidth: 112
+                Layout.preferredWidth: 170
                 label: SddmService.scanning ? "Lendo..." : "Recarregar"
                 glyph: Theme.glyphRefresh
                 enabled: SddmService.enabled && !SddmService.scanning && !SddmService.busy
@@ -68,9 +68,9 @@ Item {
 
         Rectangle {
             Layout.fillWidth: true
-            Layout.preferredHeight: helperColumn.implicitHeight + 20
+            Layout.preferredHeight: helperColumn.implicitHeight + 28
             visible: SddmService.enabled && !SddmService.helperAvailable
-            radius: 8
+            radius: 10
             color: Theme.alpha(Theme.yellow, 0.1)
             border.width: 1
             border.color: Theme.alpha(Theme.yellow, 0.3)
@@ -79,14 +79,14 @@ Item {
                 id: helperColumn
 
                 anchors.fill: parent
-                anchors.margins: 10
+                anchors.margins: 14
                 spacing: 8
 
                 Text {
                     text: Theme.glyphWarning
                     color: Theme.yellow
                     font.family: Theme.nerdFont
-                    font.pixelSize: 14
+                    font.pixelSize: Theme.fontLg
                 }
 
                 Text {
@@ -94,7 +94,7 @@ Item {
                     text: "Helper privilegiado ausente. Aplicar, instalar e remover exigem /usr/bin/paraelio-sddm-helper e a política Polkit — consulte docs/sddm.md."
                     color: Theme.alpha(Theme.text, 0.75)
                     font.family: Theme.bodyFont
-                    font.pixelSize: 9
+                    font.pixelSize: Theme.fontSm
                     wrapMode: Text.WordWrap
                 }
             }
@@ -102,9 +102,9 @@ Item {
 
         Rectangle {
             Layout.fillWidth: true
-            Layout.preferredHeight: conflictColumn.implicitHeight + 20
+            Layout.preferredHeight: conflictColumn.implicitHeight + 28
             visible: SddmService.conflicts.length > 0 || SddmService.externalOverrides.length > 0
-            radius: 8
+            radius: 10
             color: Theme.alpha(Theme.red, 0.1)
             border.width: 1
             border.color: Theme.alpha(Theme.red, 0.3)
@@ -113,15 +113,15 @@ Item {
                 id: conflictColumn
 
                 anchors.fill: parent
-                anchors.margins: 10
-                spacing: 3
+                anchors.margins: 14
+                spacing: 6
 
                 Text {
                     Layout.fillWidth: true
                     text: SddmService.conflicts.length > 0 ? "Outro arquivo de configuração do SDDM tem precedência" : "Arquivos do SDDM com precedência sobre o shell"
                     color: Theme.red
                     font.family: Theme.bodyFont
-                    font.pixelSize: 10
+                    font.pixelSize: Theme.fontMd
                     font.weight: Font.DemiBold
                 }
 
@@ -135,7 +135,7 @@ Item {
                         text: "• " + modelData.key + ": valor efetivo \"" + modelData.effectiveValue + "\" definido em " + (modelData.winner.length > 0 ? modelData.winner : "outro arquivo") + " (o shell gravou \"" + modelData.managedValue + "\")"
                         color: Theme.alpha(Theme.text, 0.7)
                         font.family: Theme.bodyFont
-                        font.pixelSize: 9
+                        font.pixelSize: Theme.fontSm
                         wrapMode: Text.WordWrap
                     }
                 }
@@ -150,7 +150,7 @@ Item {
                         text: "• " + modelData.path + " define " + modelData.key + "=\"" + modelData.value + "\""
                         color: Theme.alpha(Theme.text, 0.7)
                         font.family: Theme.bodyFont
-                        font.pixelSize: 9
+                        font.pixelSize: Theme.fontSm
                         wrapMode: Text.WrapAnywhere
                     }
                 }
@@ -160,7 +160,7 @@ Item {
                     text: "O shell não altera arquivos de outros pacotes. Ajuste o arquivo indicado antes de aplicar um tema."
                     color: Theme.alpha(Theme.text, 0.45)
                     font.family: Theme.bodyFont
-                    font.pixelSize: 8
+                    font.pixelSize: Theme.fontSm
                     wrapMode: Text.WordWrap
                 }
             }
@@ -168,9 +168,9 @@ Item {
 
         Rectangle {
             Layout.fillWidth: true
-            Layout.preferredHeight: messageColumn.implicitHeight + 20
+            Layout.preferredHeight: messageColumn.implicitHeight + 28
             visible: SddmService.lastError.length > 0 || SddmService.previewError.length > 0
-            radius: 8
+            radius: 10
             color: Theme.alpha(Theme.red, 0.08)
             border.width: 1
             border.color: Theme.alpha(Theme.red, 0.25)
@@ -179,15 +179,15 @@ Item {
                 id: messageColumn
 
                 anchors.fill: parent
-                anchors.margins: 10
-                spacing: 3
+                anchors.margins: 14
+                spacing: 6
 
                 Text {
                     Layout.fillWidth: true
                     text: SddmService.lastError.length > 0 ? SddmService.lastError : SddmService.previewError
                     color: Theme.red
                     font.family: Theme.bodyFont
-                    font.pixelSize: 10
+                    font.pixelSize: Theme.fontMd
                     wrapMode: Text.WordWrap
                 }
 
@@ -201,7 +201,7 @@ Item {
                         text: "• " + modelData
                         color: Theme.alpha(Theme.text, 0.55)
                         font.family: Theme.bodyFont
-                        font.pixelSize: 8
+                        font.pixelSize: Theme.fontSm
                         wrapMode: Text.WrapAnywhere
                     }
                 }
@@ -212,7 +212,7 @@ Item {
                     text: "Dica: a prévia abre o greeter real em modo de teste; feche a janela do greeter para encerrá-la."
                     color: Theme.alpha(Theme.text, 0.4)
                     font.family: Theme.bodyFont
-                    font.pixelSize: 8
+                    font.pixelSize: Theme.fontSm
                     wrapMode: Text.WordWrap
                 }
             }
@@ -220,9 +220,9 @@ Item {
 
         Rectangle {
             Layout.fillWidth: true
-            Layout.preferredHeight: successText.implicitHeight + 16
+            Layout.preferredHeight: successText.implicitHeight + 24
             visible: SddmService.lastMessage.length > 0
-            radius: 8
+            radius: 10
             color: Theme.alpha(Theme.green, 0.1)
             border.width: 1
             border.color: Theme.alpha(Theme.green, 0.25)
@@ -231,11 +231,11 @@ Item {
                 id: successText
 
                 anchors.fill: parent
-                anchors.margins: 8
+                anchors.margins: 12
                 text: SddmService.lastMessage
                 color: Theme.green
                 font.family: Theme.bodyFont
-                font.pixelSize: 9
+                font.pixelSize: Theme.fontSm
                 wrapMode: Text.WordWrap
             }
         }
@@ -255,7 +255,7 @@ Item {
                 text: Theme.glyphMonitor
                 color: Theme.alpha(Theme.text, 0.2)
                 font.family: Theme.nerdFont
-                font.pixelSize: 42
+                font.pixelSize: Math.round(Theme.fontXl * 2)
             }
 
             Text {
@@ -263,19 +263,19 @@ Item {
                 text: "SDDM não encontrado"
                 color: Theme.text
                 font.family: Theme.bodyFont
-                font.pixelSize: Theme.fontLg
+                font.pixelSize: Math.round(Theme.fontXl * 1.05)
                 font.weight: Font.DemiBold
             }
 
             Text {
                 Layout.fillWidth: true
-                Layout.maximumWidth: 420
+                Layout.maximumWidth: 520
                 Layout.alignment: Qt.AlignHCenter
                 horizontalAlignment: Text.AlignHCenter
                 text: "A tela de login só pode ser gerenciada quando o SDDM está instalado. O restante do Paraelio Shell funciona normalmente. Defina \"sddm\": { \"enabled\": true } para exibir esta seção mesmo assim."
                 color: Theme.alpha(Theme.text, 0.45)
                 font.family: Theme.bodyFont
-                font.pixelSize: 10
+                font.pixelSize: Theme.fontMd
                 wrapMode: Text.WordWrap
             }
 
@@ -288,7 +288,7 @@ Item {
             Layout.fillWidth: true
             Layout.fillHeight: true
             visible: SddmService.enabled
-            spacing: 12
+            spacing: 22
 
             ThemeGrid {
                 id: themeGrid
@@ -302,7 +302,7 @@ Item {
             }
 
             ThemeDetails {
-                Layout.preferredWidth: 320
+                Layout.preferredWidth: 400
                 Layout.fillHeight: true
                 theme: SddmService.selectedTheme
             }
