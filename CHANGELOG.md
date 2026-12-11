@@ -11,7 +11,8 @@ While the major version is `0`, a minor release may contain breaking changes.
 ### Added
 
 - Settings panel (`settings` surface and IPC target) with a **Tela de login**
-  section for SDDM themes.
+  section for SDDM themes. The panel is a regular floating window, not an
+  always-on-top overlay, and the greeter preview opens fullscreen.
 - Theme discovery in system and personal directories, `metadata.desktop`
   parsing, asynchronous thumbnails, validity warnings and manual greeter
   preview.
