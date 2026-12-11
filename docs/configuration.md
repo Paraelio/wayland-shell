@@ -13,7 +13,8 @@ with a warning, and the file is never created automatically.
   "launcher": { "shellHistory": true, "maxHistory": 200 },
   "wallpaper": { "directory": "", "applyCommand": "", "applyCommandPhase": "transition", "transitionDuration": 720 },
   "capture": { "screenshotDirectory": "", "videoDirectory": "" },
-  "notifications": { "expireTimeout": 8000, "maxToasts": 3, "historyLimit": 100, "animationDuration": 180 }
+  "notifications": { "expireTimeout": 8000, "maxToasts": 3, "historyLimit": 100, "animationDuration": 180 },
+  "sddm": { "enabled": "auto", "themeDirectories": [] }
 }
 ```
 
