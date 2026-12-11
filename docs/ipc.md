@@ -85,8 +85,9 @@ Query prefixes:
 | `←` / `→` | Select the previous or next theme in the same row |
 | `Esc` | Close the settings panel |
 
-The theme grid and the action buttons are pointer-driven; the greeter preview is
-a separate window and takes its own keyboard focus.
+The greeter preview opens fullscreen and takes its own keyboard focus. The
+settings panel is a regular floating toplevel and is not kept above spawned
+windows.
 
 ### Pickers
 
