@@ -361,9 +361,9 @@ QtObject {
     function stopPreview() {
         if (previewProc.running) {
             root._previewStopping = true;
+            // Keep the panel out of fullscreen until the greeter has exited.
             previewProc.running = false;
         }
-        root.previewRunning = false;
     }
 
     function statusJson() {
