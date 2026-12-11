@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Layouts
+import "../../../lib/sddm.js" as SddmLib
 import "../../../services"
 import "."
 
@@ -16,6 +17,53 @@ Item {
     readonly property real cellWidth: width / columns
     readonly property real cellHeight: Math.round(cellWidth * 0.62) + 54
 
+    function indexOfSelected(): int {
+        for (let i = 0; i < root.themes.length; i++) {
+            if (root.themes[i].id === root.selectedId)
+                return i;
+        }
+        return root.themes.length > 0 ? 0 : -1;
+    }
+
+    function revealIndex(index) {
+        if (index < 0 || index >= root.themes.length)
+            return;
+
+        grid.currentIndex = index;
+        grid.positionViewAtIndex(index, GridView.Contain);
+    }
+
+    function revealSelected() {
+        const index = root.indexOfSelected();
+        if (index < 0)
+            return;
+
+        root.revealIndex(index);
+    }
+
+    // Arrow keys move the current cell in visual grid order. Left and right
+    // stay within a row; up and down move by one row and stop at the edges.
+    function moveSelection(dx, dy) {
+        const count = root.themes.length;
+        if (count === 0)
+            return;
+
+        let index = root.indexOfSelected();
+        if (index < 0)
+            index = 0;
+
+        const next = SddmLib.gridNeighbor(index, dx, dy, root.columns, count);
+        if (next < 0)
+            return;
+
+        root.revealIndex(next);
+        root.selected(root.themes[next].id);
+    }
+
+    onSelectedIdChanged: Qt.callLater(root.revealSelected)
+    onThemesChanged: Qt.callLater(root.revealSelected)
+    Component.onCompleted: root.revealSelected()
+
     GridView {
         id: grid
 
@@ -26,6 +74,13 @@ Item {
         cellHeight: root.cellHeight
         model: root.themes
         visible: root.themes.length > 0
+        onCurrentIndexChanged: {
+            if (currentIndex < 0 || currentIndex >= root.themes.length)
+                return;
+            const id = root.themes[currentIndex].id;
+            if (id !== root.selectedId)
+                root.selected(id);
+        }
 
         delegate: ThemeCard {
             required property var modelData
