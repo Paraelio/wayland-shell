@@ -1,8 +1,6 @@
 import QtQuick
-import QtQuick.Effects
 import QtQuick.Layouts
 import Quickshell
-import Quickshell.Hyprland
 import "../../services"
 import "sddm"
 
@@ -12,96 +10,41 @@ FloatingWindow {
     property bool opened: false
     signal closeRequested
 
-    readonly property string windowTitle: "paraelio-shell-settings"
-    readonly property int shadowMargin: 16
+    readonly property bool externalWindowActive: SddmService.previewRunning || SddmService.busy
+    property bool _restoreFullscreen: false
 
-    property bool placementDone: false
-    property int placementAttempts: 0
-
-    title: root.windowTitle
-    color: "transparent"
+    title: "paraelio-shell-settings"
+    color: Theme.pill
     visible: opened
-    implicitWidth: 1080 + root.shadowMargin * 2
-    implicitHeight: 720 + root.shadowMargin * 2
-    minimumSize: Qt.size(820, 560)
+    implicitWidth: 1280
+    implicitHeight: 800
 
     onOpenedChanged: {
         if (root.opened) {
-            root.placementDone = false;
-            root.placementAttempts = 0;
+            root._restoreFullscreen = root.externalWindowActive;
+            root.fullscreen = !root.externalWindowActive;
             SddmService.refresh();
-            Hyprland.refreshToplevels();
-            Qt.callLater(() => {
-                content.forceActiveFocus();
-                root.placeWindow();
-            });
+            Qt.callLater(() => content.forceActiveFocus());
         } else {
+            root._restoreFullscreen = false;
+            root.fullscreen = false;
             SddmService.stopPreview();
-            root.placementDone = false;
         }
     }
 
     onClosed: root.closeRequested()
 
-    onBackingWindowVisibleChanged: {
-        if (root.backingWindowVisible)
-            root.placeWindow();
-    }
-
-    function toplevelForWindow() {
-        const values = Hyprland.toplevels?.values ?? [];
-        for (let i = 0; i < values.length; i++) {
-            if (values[i].title === root.windowTitle)
-                return values[i];
-        }
-        return null;
-    }
-
-    // FloatingWindow is a regular toplevel, so the compositor tiles it by
-    // default. Once the window exists, make it float, size it and center it.
-    function placeWindow() {
-        if (!root.opened || root.placementDone)
+    onExternalWindowActiveChanged: {
+        if (!root.opened)
             return;
 
-        const toplevel = root.toplevelForWindow();
-        if (toplevel === null)
-            return;
-
-        // Quickshell reports Hyprland addresses without the 0x prefix.
-        const address = (toplevel.address || "").replace(/^0x/, "");
-        const selector = address.length > 0 ? "address:0x" + address : "title:" + root.windowTitle;
-        if (Hyprland.usingLua) {
-            Hyprland.dispatch("hl.dsp.window.float({ action = \"set\", window = " + JSON.stringify(selector) + " })");
-            Hyprland.dispatch("hl.dsp.window.resize({ x = " + root.implicitWidth + ", y = " + root.implicitHeight + ", window = " + JSON.stringify(selector) + " })");
-            Hyprland.dispatch("hl.dsp.window.center({ window = " + JSON.stringify(selector) + " })");
-        } else {
-            const legacySelector = "title:" + root.windowTitle;
-            Hyprland.dispatch("setfloating " + legacySelector);
-            Hyprland.dispatch("focuswindow " + legacySelector);
-            Hyprland.dispatch("resizeactive exact " + root.implicitWidth + " " + root.implicitHeight);
-            Hyprland.dispatch("centerwindow");
-        }
-        root.placementDone = true;
-    }
-
-    Connections {
-        target: Hyprland.toplevels
-
-        function onValuesChanged() {
-            root.placeWindow();
-        }
-    }
-
-    // The compositor may announce the toplevel a moment after the backing
-    // window becomes visible, before its title reaches the Hyprland model.
-    Timer {
-        interval: 100
-        repeat: true
-        running: root.opened && !root.placementDone && root.placementAttempts < 30
-
-        onTriggered: {
-            root.placementAttempts++;
-            root.placeWindow();
+        // Yield to the fullscreen greeter or the Polkit authentication dialog.
+        if (root.externalWindowActive) {
+            root._restoreFullscreen = root.fullscreen;
+            root.fullscreen = false;
+        } else if (root._restoreFullscreen) {
+            root._restoreFullscreen = false;
+            root.fullscreen = true;
         }
     }
 
@@ -136,129 +79,104 @@ FloatingWindow {
             event.accepted = true;
         }
 
-        Rectangle {
-            id: card
-
+        RowLayout {
             anchors.fill: parent
-            anchors.margins: root.shadowMargin
-            radius: 18
-            color: Theme.pill
-            border.width: 1
-            border.color: Theme.pillBorder
+            spacing: 0
 
-            layer.enabled: true
-            layer.effect: MultiEffect {
-                shadowEnabled: true
-                shadowBlur: 0.7
-                shadowColor: Qt.rgba(0, 0, 0, 0.6)
-                shadowVerticalOffset: 8
-            }
+            Rectangle {
+                Layout.preferredWidth: 300
+                Layout.fillHeight: true
+                color: Theme.alpha(Theme.mantle, 0.65)
 
-            MouseArea {
-                anchors.fill: parent
-            }
+                ColumnLayout {
+                    anchors.fill: parent
+                    anchors.margins: 32
+                    spacing: 12
 
-            RowLayout {
-                anchors.fill: parent
-                spacing: 0
+                    Text {
+                        Layout.fillWidth: true
+                        text: "Configurações"
+                        color: Theme.text
+                        font.family: Theme.bodyFont
+                        font.pixelSize: Math.round(Theme.fontXl * 1.3)
+                        font.weight: Font.DemiBold
+                    }
 
-                Rectangle {
-                    Layout.preferredWidth: 224
-                    Layout.fillHeight: true
-                    radius: 18
-                    color: Theme.alpha(Theme.mantle, 0.65)
+                    Text {
+                        Layout.fillWidth: true
+                        text: "Paraelio Shell"
+                        color: Theme.alpha(Theme.text, 0.4)
+                        font.family: Theme.bodyFont
+                        font.pixelSize: Theme.fontSm
+                    }
 
-                    ColumnLayout {
-                        anchors.fill: parent
-                        anchors.margins: 18
-                        spacing: 6
+                    Rectangle {
+                        Layout.fillWidth: true
+                        Layout.topMargin: 24
+                        Layout.preferredHeight: 52
+                        radius: 12
+                        color: Theme.alpha(Theme.blue, 0.16)
 
-                        Text {
-                            Layout.fillWidth: true
-                            text: "Configurações"
-                            color: Theme.text
-                            font.family: Theme.bodyFont
-                            font.pixelSize: Theme.fontXl
-                            font.weight: Font.DemiBold
-                        }
+                        RowLayout {
+                            anchors.fill: parent
+                            anchors.leftMargin: 18
+                            anchors.rightMargin: 18
+                            spacing: 12
 
-                        Text {
-                            Layout.fillWidth: true
-                            text: "Paraelio Shell"
-                            color: Theme.alpha(Theme.text, 0.4)
-                            font.family: Theme.bodyFont
-                            font.pixelSize: 9
-                        }
+                            Text {
+                                text: Theme.glyphMonitor
+                                color: Theme.blue
+                                font.family: Theme.nerdFont
+                                font.pixelSize: Theme.fontLg
+                            }
 
-                        Rectangle {
-                            Layout.fillWidth: true
-                            Layout.topMargin: 14
-                            Layout.preferredHeight: 38
-                            radius: 8
-                            color: Theme.alpha(Theme.blue, 0.16)
-
-                            RowLayout {
-                                anchors.fill: parent
-                                anchors.leftMargin: 10
-                                anchors.rightMargin: 10
-                                spacing: 8
-
-                                Text {
-                                    text: Theme.glyphMonitor
-                                    color: Theme.blue
-                                    font.family: Theme.nerdFont
-                                    font.pixelSize: 13
-                                }
-
-                                Text {
-                                    Layout.fillWidth: true
-                                    text: "Tela de login"
-                                    color: Theme.text
-                                    font.family: Theme.bodyFont
-                                    font.pixelSize: 11
-                                    font.weight: Font.Medium
-                                }
+                            Text {
+                                Layout.fillWidth: true
+                                text: "Tela de login"
+                                color: Theme.text
+                                font.family: Theme.bodyFont
+                                font.pixelSize: Theme.fontMd
+                                font.weight: Font.Medium
                             }
                         }
+                    }
 
-                        Text {
-                            Layout.fillWidth: true
-                            Layout.topMargin: 8
-                            text: "Tema do greeter do SDDM. Alterações não reiniciam o serviço; o novo tema aparece na próxima tela de login."
-                            color: Theme.alpha(Theme.text, 0.35)
-                            font.family: Theme.bodyFont
-                            font.pixelSize: 9
-                            wrapMode: Text.WordWrap
-                        }
+                    Text {
+                        Layout.fillWidth: true
+                        Layout.topMargin: 10
+                        text: "Tema do greeter do SDDM. Alterações não reiniciam o serviço; o novo tema aparece na próxima tela de login."
+                        color: Theme.alpha(Theme.text, 0.4)
+                        font.family: Theme.bodyFont
+                        font.pixelSize: Theme.fontMd
+                        lineHeight: 1.2
+                        wrapMode: Text.WordWrap
+                    }
 
-                        Item {
-                            Layout.fillHeight: true
-                        }
+                    Item {
+                        Layout.fillHeight: true
+                    }
 
-                        Text {
-                            Layout.fillWidth: true
-                            text: SddmService.helperAvailable ? "Helper privilegiado disponível" : "Helper privilegiado ausente"
-                            color: SddmService.helperAvailable ? Theme.alpha(Theme.green, 0.75) : Theme.alpha(Theme.yellow, 0.8)
-                            font.family: Theme.bodyFont
-                            font.pixelSize: 8
-                            wrapMode: Text.WordWrap
-                        }
+                    Text {
+                        Layout.fillWidth: true
+                        text: SddmService.helperAvailable ? "Helper privilegiado disponível" : "Helper privilegiado ausente"
+                        color: SddmService.helperAvailable ? Theme.alpha(Theme.green, 0.75) : Theme.alpha(Theme.yellow, 0.8)
+                        font.family: Theme.bodyFont
+                        font.pixelSize: Theme.fontSm
+                        wrapMode: Text.WordWrap
                     }
                 }
+            }
 
-                Rectangle {
-                    Layout.fillWidth: true
-                    Layout.fillHeight: true
-                    Layout.leftMargin: 1
-                    color: Theme.alpha(Theme.text, 0.02)
-                    radius: 18
+            Rectangle {
+                Layout.fillWidth: true
+                Layout.fillHeight: true
+                color: Theme.alpha(Theme.text, 0.02)
 
-                    SddmSettings {
-                        id: sddmSettings
+                SddmSettings {
+                    id: sddmSettings
 
-                        anchors.fill: parent
-                        anchors.margins: 20
-                    }
+                    anchors.fill: parent
+                    anchors.margins: 28
                 }
             }
         }
