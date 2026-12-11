@@ -51,6 +51,22 @@ The right-side panel contains:
 
 `Esc` or a click outside closes it.
 
+## Settings
+
+```bash
+quickshell -c paraelio-shell ipc call settings toggle
+```
+
+The panel is an exclusive overlay with a sidebar. Its first section, **Tela de
+login**, manages SDDM themes: it lists system and personal themes with previews,
+shows the effective `Current`/`ThemeDir` and any configuration conflict, and
+offers apply, manual greeter preview, install and remove actions. Privileged
+actions use the optional `paraelio-sddm-helper` through Polkit.
+
+`Esc` or a click outside closes the panel. When SDDM is not installed the
+section explains that and the rest of the shell is unaffected. See
+[SDDM login themes](sddm.md) for setup and the security model.
+
 ## Launcher
 
 ```bash
