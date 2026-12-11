@@ -369,6 +369,7 @@ QtObject {
             "conflicts": conflicts,
             "externalOverrides": externalOverrides,
             "themes": themes.length,
+            "selected": selectedId,
             "active": activeTheme ? activeTheme.id : effective.current,
             "managedConfigPath": managedConfigPath
         });
