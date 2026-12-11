@@ -13,6 +13,7 @@ While the major version is `0`, a minor release may contain breaking changes.
 - Settings panel (`settings` surface and IPC target) with a **Tela de login**
   section for SDDM themes. The panel opens fullscreen by default and uses
   larger text and controls. The greeter preview has its own fullscreen window.
+  Press `Enter` to apply the selected theme or `Backspace` to preview it.
 - Theme discovery in system and personal directories, `metadata.desktop`
   parsing, asynchronous thumbnails, validity warnings and manual greeter
   preview.
