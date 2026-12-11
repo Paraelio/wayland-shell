@@ -35,6 +35,9 @@ keeps working.
 | `xdg-terminal-exec`, `$TERMINAL`, `foot`, `kitty`, `alacritty` or `wezterm` | Launcher command mode in a terminal |
 | `xdg-open` | Opening files from the launcher |
 | `find` | Launcher file search |
+| SDDM with `sddm-greeter-qt6` or `sddm-greeter-qt5` | Login-screen theme manager |
+| `pkexec` and a Polkit agent | Authenticating login-theme changes |
+| `paraelio-sddm-helper` + Polkit policy | Writing the managed SDDM configuration and installing themes |
 
 Screenshots use Quickshell's native region selector and do not need `grim` or
 `slurp`. The legacy helper `scripts/capture.sh` still uses them.
@@ -50,6 +53,26 @@ sudo pacman -S --needed quickshell pipewire networkmanager bluez bluez-utils \
 Quickshell releases. FiraCode Nerd Font Propo is distributed separately; install
 it with your font manager or distribution package. Other distributions provide
 equivalent packages.
+
+### Optional SDDM login-theme integration
+
+The settings panel can manage the SDDM login theme without affecting the rest of
+the shell. The unprivileged side works as soon as SDDM and a greeter are
+installed; apply/install/remove also need the small privileged helper:
+
+```bash
+cd tools/sddm-helper
+go test ./...
+go build -o paraelio-sddm-helper .
+sudo ./install.sh
+```
+
+The installer writes `/usr/bin/paraelio-sddm-helper` (`root:root`, `0755`) and
+`/usr/share/polkit-1/actions/io.github.paraelio.sddm.policy` (`root:root`,
+`0644`). It creates `/var/lib/paraelio-sddm` for the install manifest and never
+modifies `/etc/sddm.conf*` or restarts SDDM. See [SDDM login
+themes](sddm.md) for the security model, precedence rules and the helper
+contract.
 
 Check what the shell detected at runtime:
 
