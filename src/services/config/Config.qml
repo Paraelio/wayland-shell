@@ -54,6 +54,7 @@ QtObject {
     readonly property var media: value.media
     readonly property var capture: value.capture
     readonly property var notifications: value.notifications
+    readonly property var sddm: value.sddm
     property var _reported: ({
     })
     // The runtime directory holds short-lived handshake files. It must exist and
