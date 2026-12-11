@@ -1,11 +1,7 @@
 # Settings panel
 
-The settings panel is an exclusive floating window. It is a regular Wayland
-toplevel, not a layer-shell overlay, so windows it spawns (such as the
-fullscreen greeter preview) can be displayed above it. On Hyprland the shell
-floats, sizes and centers the window when it opens; other compositors manage it
-as a normal window. It hosts configuration sections that need more room than
-the control center.
+The settings panel opens fullscreen by default as a regular Wayland window.
+It hosts configuration sections that need more room than the control center.
 
 ## Opening
 
@@ -23,7 +19,9 @@ themes.
 
 The surface is registered as `settings` in `src/lib/surfaces.js`, so opening it
 closes any other exclusive surface. `Esc` or the compositor's close shortcut
-clears the surface state.
+clears the surface state. The panel yields fullscreen during a greeter preview
+or a privileged helper operation so the greeter or Polkit dialog can take focus.
+It returns to fullscreen afterward if it was fullscreen before.
 
 ## Layout
 
@@ -39,10 +37,6 @@ The panel is informational with respect to the effective SDDM configuration: it
 shows the values actually read from `/usr/lib/sddm/sddm.conf.d`,
 `/etc/sddm.conf.d` and `/etc/sddm.conf`, including files that win over the
 managed file.
-
-The panel is not kept above other windows. When the greeter preview opens
-fullscreen, the panel stays behind it and is available again when the greeter
-exits.
 
 ## States
 
