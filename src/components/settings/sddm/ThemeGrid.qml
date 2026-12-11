@@ -13,9 +13,9 @@ Item {
 
     signal selected(string id)
 
-    readonly property real columns: Math.max(1, Math.floor(width / 220))
+    readonly property real columns: Math.max(1, Math.floor(width / 270))
     readonly property real cellWidth: width / columns
-    readonly property real cellHeight: Math.round(cellWidth * 0.62) + 54
+    readonly property real cellHeight: Math.round(cellWidth * 0.62) + 96
 
     function indexOfSelected(): int {
         for (let i = 0; i < root.themes.length; i++) {
@@ -86,8 +86,8 @@ Item {
             required property var modelData
             required property int index
 
-            width: grid.cellWidth - 10
-            height: grid.cellHeight - 10
+            width: grid.cellWidth - 14
+            height: grid.cellHeight - 14
             themeData: modelData
             selected: modelData.id === root.selectedId
             opacity: root.busy ? 0.6 : 1
@@ -97,16 +97,16 @@ Item {
 
     ColumnLayout {
         anchors.centerIn: parent
-        width: Math.min(parent.width - 32, 320)
+        width: Math.min(parent.width - 64, 460)
         visible: root.themes.length === 0
-        spacing: 6
+        spacing: 10
 
         Text {
             Layout.alignment: Qt.AlignHCenter
             text: Theme.glyphMonitor
             color: Theme.alpha(Theme.text, 0.25)
             font.family: Theme.nerdFont
-            font.pixelSize: 30
+            font.pixelSize: Math.round(Theme.fontXl * 1.6)
         }
 
         Text {
@@ -115,7 +115,7 @@ Item {
             text: SddmService.scanning ? "Procurando temas..." : "Nenhum tema encontrado"
             color: Theme.alpha(Theme.text, 0.55)
             font.family: Theme.bodyFont
-            font.pixelSize: 12
+            font.pixelSize: Theme.fontLg
             wrapMode: Text.WordWrap
         }
 
@@ -126,7 +126,7 @@ Item {
             text: "Procure em /usr/share/sddm/themes, ~/.local/share/sddm/themes ou ~/.themes/sddm."
             color: Theme.alpha(Theme.text, 0.35)
             font.family: Theme.bodyFont
-            font.pixelSize: 9
+            font.pixelSize: Theme.fontSm
             wrapMode: Text.WordWrap
         }
     }
