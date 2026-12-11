@@ -150,18 +150,59 @@ func checkDirectoryNoSymlink(pathValue string) (os.FileInfo, error) {
 }
 
 func openNoFollow(pathValue string) (*os.File, error) {
-	file, err := os.OpenFile(pathValue, os.O_RDONLY|syscall.O_NOFOLLOW, 0)
+	expected, err := lstat(pathValue)
 	if err != nil {
-		switch {
-		case errors.Is(err, os.ErrNotExist):
-			return nil, fail("not_found", "not found: "+pathValue, exitNotFound)
-		case errors.Is(err, syscall.ELOOP):
-			return nil, fail("unsafe_symlink", "refusing to follow a symbolic link: "+pathValue, exitValidation)
-		default:
-			return nil, fail("io_error", "cannot open "+pathValue, exitIO)
-		}
+		return nil, err
 	}
+	absolute, err := filepath.Abs(pathValue)
+	if err != nil {
+		return nil, fail("invalid_path", "cannot resolve "+pathValue, exitValidation)
+	}
+	parent, err := os.Open("/")
+	if err != nil {
+		return nil, fail("io_error", "cannot open the filesystem root", exitIO)
+	}
+
+	// Resolve every component relative to an open directory. O_NOFOLLOW on
+	// the final file alone would still follow a replaced ancestor.
+	parts := strings.Split(strings.TrimPrefix(absolute, "/"), "/")
+	for _, part := range parts[:len(parts)-1] {
+		fd, err := syscall.Openat(int(parent.Fd()), part, syscall.O_RDONLY|syscall.O_DIRECTORY|syscall.O_NOFOLLOW|syscall.O_CLOEXEC, 0)
+		parent.Close()
+		if err != nil {
+			return nil, fileOpenError(pathValue, err)
+		}
+		parent = os.NewFile(uintptr(fd), part)
+	}
+	defer parent.Close()
+
+	fd, err := syscall.Openat(int(parent.Fd()), parts[len(parts)-1], syscall.O_RDONLY|syscall.O_NOFOLLOW|syscall.O_CLOEXEC|syscall.O_NONBLOCK, 0)
+	if err != nil {
+		return nil, fileOpenError(pathValue, err)
+	}
+	file := os.NewFile(uintptr(fd), pathValue)
+	info, err := file.Stat()
+	if err != nil {
+		file.Close()
+		return nil, fail("io_error", "cannot inspect "+pathValue, exitIO)
+	}
+	if !info.Mode().IsRegular() || !os.SameFile(info, expected) {
+		file.Close()
+		return nil, fail("unsafe_path", "the file changed before it could be opened", exitValidation, pathValue)
+	}
+
 	return file, nil
+}
+
+func fileOpenError(pathValue string, err error) error {
+	switch {
+	case errors.Is(err, os.ErrNotExist):
+		return fail("not_found", "not found: "+pathValue, exitNotFound)
+	case errors.Is(err, syscall.ELOOP), errors.Is(err, syscall.ENOTDIR):
+		return fail("unsafe_symlink", "refusing to follow a symbolic link or non-directory ancestor: "+pathValue, exitValidation)
+	default:
+		return fail("io_error", "cannot open "+pathValue, exitIO)
+	}
 }
 
 func readRegularFile(pathValue string, limit int64) (string, error) {
