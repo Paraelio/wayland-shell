@@ -818,6 +818,25 @@ function resolvePreviewExecutable(hasQt6, hasQt5) {
     return ""
 }
 
+// Returns the destination index for one arrow-key move in a uniform grid, or -1
+// when the move stays at a row or list edge. Horizontal moves stay inside the
+// current row; vertical moves by one row and never wrap.
+function gridNeighbor(index, dx, dy, columns, count) {
+    if (!Number.isInteger(index) || !Number.isInteger(columns) || !Number.isInteger(count))
+        return -1
+    if (index < 0 || index >= count || columns < 1)
+        return -1
+    if (dx < 0)
+        return index % columns > 0 ? index - 1 : -1
+    if (dx > 0)
+        return index % columns < columns - 1 && index + 1 < count ? index + 1 : -1
+    if (dy < 0)
+        return index - columns >= 0 ? index - columns : -1
+    if (dy > 0)
+        return index + columns < count ? index + columns : -1
+    return -1
+}
+
 if (typeof module !== "undefined" && module.exports) {
     module.exports = {
         "SYSTEM_THEME_DIR": SYSTEM_THEME_DIR,
@@ -857,6 +876,7 @@ if (typeof module !== "undefined" && module.exports) {
         "scanSpecs": scanSpecs,
         "themeById": themeById,
         "resolvePreviewExecutable": resolvePreviewExecutable,
+        "gridNeighbor": gridNeighbor,
         "hasControlCharacter": hasControlCharacter
     }
 }
