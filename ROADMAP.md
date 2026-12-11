@@ -763,3 +763,14 @@ The project is public-ready when:
 - No plugin system, no build system, no backend daemon.
 - No full native lock screen or video encoder in the required scope.
 - No arbitrary numeric performance targets before a baseline exists.
+
+### Hyprland Lua dispatcher compatibility
+
+- [x] Detect the active dispatcher mode using `Hyprland.usingLua`.
+- [x] Update logout dispatch in `PowerMenu.qml`.
+- [x] Update workspace selection in `BarWorkspaces.qml`.
+- [x] Update workspace scroll navigation in `BarWorkspaces.qml`.
+- [x] Preserve compatibility with legacy Hyprland dispatchers.
+- [x] Update technical documentation.
+- [x] Validate Lua-based Hyprland sessions.
+- [ ] Validate legacy Hyprland sessions.

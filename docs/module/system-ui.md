@@ -18,7 +18,13 @@ This page covers the remaining surfaces: OSD, menus, API hub, and capture.
 
 - Actions: lock, suspend, reboot, shutdown, logout, cancel.
 - Reboot and shutdown require a confirmation step.
-- Uses `hyprlock`/`loginctl`, `systemctl`, and `Hyprland.dispatch("exit")`.
+- Uses `hyprlock`/`loginctl` for session locking and `systemctl`
+  for suspend, reboot, and shutdown.
+- Logout supports both legacy and Lua-based Hyprland dispatchers:
+  - Legacy: `Hyprland.dispatch("exit")`.
+  - Lua: `Hyprland.dispatch("hl.dsp.exit()")`.
+- The dispatcher syntax is selected at runtime using `Hyprland.usingLua`,
+  preserving compatibility with both configuration modes.
 - Keys: arrows, `Enter`, `Esc`.
 
 ## Context menu

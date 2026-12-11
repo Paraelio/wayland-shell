@@ -25,7 +25,16 @@ Item {
         }
         return ids
     }
+    function switchWorkspace(target): void {
+    const workspace = String(target);
 
+    Hyprland.dispatch(
+        Hyprland.usingLua
+            ? "hl.dsp.focus({ workspace = " 
+                + JSON.stringify(workspace) + " })"
+            : "workspace " + workspace
+    );
+}
     Row {
         id: contentRow
         anchors.fill: parent
@@ -86,7 +95,7 @@ Item {
                     anchors.fill: parent
                     hoverEnabled: true
                     cursorShape: Qt.PointingHandCursor
-                    onClicked: Hyprland.dispatch("workspace " + modelData)
+                    onClicked: root.switchWorkspace(modelData)
                 }
             }
         }
@@ -96,7 +105,9 @@ Item {
         anchors.fill: parent
         acceptedButtons: Qt.NoButton
         onWheel: (wheel) => {
-            Hyprland.dispatch("workspace " + (wheel.angleDelta.y > 0 ? "e+1" : "e-1"))
+            root.switchWorkspace(
+    wheel.angleDelta.y > 0 ? "e+1" : "e-1"
+)
         }
     }
 }
