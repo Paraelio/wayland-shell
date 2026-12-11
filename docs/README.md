@@ -15,6 +15,8 @@ quick start. The documents below go deeper.
 - [Configuration reference](config/README.md) — every `config.json` field,
   default, accepted range and validation rule.
 - [IPC and keyboard reference](ipc.md) — all IPC targets, actions and keys.
+- [SDDM login themes](sddm.md) — optional theme manager, helper installation and
+  security model.
 
 ## Technical reference
 
