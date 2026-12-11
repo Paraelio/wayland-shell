@@ -2,35 +2,106 @@ import QtQuick
 import QtQuick.Effects
 import QtQuick.Layouts
 import Quickshell
-import Quickshell.Wayland
+import Quickshell.Hyprland
 import "../../services"
 import "sddm"
 
-PanelWindow {
+FloatingWindow {
     id: root
 
     property bool opened: false
     signal closeRequested
 
-    anchors {
-        top: true
-        left: true
-        right: true
-        bottom: true
-    }
+    readonly property string windowTitle: "paraelio-shell-settings"
+    readonly property int shadowMargin: 16
+
+    property bool placementDone: false
+    property int placementAttempts: 0
+
+    title: root.windowTitle
     color: "transparent"
-    exclusionMode: ExclusionMode.Ignore
-    WlrLayershell.layer: WlrLayer.Overlay
-    WlrLayershell.namespace: "paraelio-shell-settings"
-    WlrLayershell.keyboardFocus: opened ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
     visible: opened
+    implicitWidth: 1080 + root.shadowMargin * 2
+    implicitHeight: 720 + root.shadowMargin * 2
+    minimumSize: Qt.size(820, 560)
 
     onOpenedChanged: {
         if (root.opened) {
+            root.placementDone = false;
+            root.placementAttempts = 0;
             SddmService.refresh();
-            Qt.callLater(() => content.forceActiveFocus());
+            Hyprland.refreshToplevels();
+            Qt.callLater(() => {
+                content.forceActiveFocus();
+                root.placeWindow();
+            });
         } else {
             SddmService.stopPreview();
+            root.placementDone = false;
+        }
+    }
+
+    onClosed: root.closeRequested()
+
+    onBackingWindowVisibleChanged: {
+        if (root.backingWindowVisible)
+            root.placeWindow();
+    }
+
+    function toplevelForWindow() {
+        const values = Hyprland.toplevels?.values ?? [];
+        for (let i = 0; i < values.length; i++) {
+            if (values[i].title === root.windowTitle)
+                return values[i];
+        }
+        return null;
+    }
+
+    // FloatingWindow is a regular toplevel, so the compositor tiles it by
+    // default. Once the window exists, make it float, size it and center it.
+    function placeWindow() {
+        if (!root.opened || root.placementDone)
+            return;
+
+        const toplevel = root.toplevelForWindow();
+        if (toplevel === null)
+            return;
+
+        // Quickshell reports Hyprland addresses without the 0x prefix.
+        const address = (toplevel.address || "").replace(/^0x/, "");
+        const selector = address.length > 0 ? "address:0x" + address : "title:" + root.windowTitle;
+        if (Hyprland.usingLua) {
+            Hyprland.dispatch("hl.dsp.window.float({ action = \"set\", window = " + JSON.stringify(selector) + " })");
+            Hyprland.dispatch("hl.dsp.window.resize({ x = " + root.implicitWidth + ", y = " + root.implicitHeight + ", window = " + JSON.stringify(selector) + " })");
+            Hyprland.dispatch("hl.dsp.window.center({ window = " + JSON.stringify(selector) + " })");
+        } else {
+            const legacySelector = "title:" + root.windowTitle;
+            Hyprland.dispatch("setfloating " + legacySelector);
+            Hyprland.dispatch("focuswindow " + legacySelector);
+            Hyprland.dispatch("resizeactive exact " + root.implicitWidth + " " + root.implicitHeight);
+            Hyprland.dispatch("centerwindow");
+        }
+        root.placementDone = true;
+    }
+
+    Connections {
+        target: Hyprland.toplevels
+
+        function onValuesChanged() {
+            root.placeWindow();
+        }
+    }
+
+    // The compositor may announce the toplevel a moment after the backing
+    // window becomes visible, before its title reaches the Hyprland model.
+    Timer {
+        interval: 100
+        repeat: true
+        running: root.opened && !root.placementDone && root.placementAttempts < 30
+
+        onTriggered: {
+            root.placementAttempts++;
+            root.placeWindow();
         }
     }
 
@@ -65,17 +136,11 @@ PanelWindow {
             event.accepted = true;
         }
 
-        MouseArea {
-            anchors.fill: parent
-            onClicked: root.closeRequested()
-        }
-
         Rectangle {
             id: card
 
-            anchors.centerIn: parent
-            width: Math.min(parent.width - 80, 1080)
-            height: Math.min(parent.height - 80, 720)
+            anchors.fill: parent
+            anchors.margins: root.shadowMargin
             radius: 18
             color: Theme.pill
             border.width: 1
