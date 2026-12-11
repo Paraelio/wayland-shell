@@ -12,8 +12,8 @@ Rectangle {
 
     signal clicked
 
-    implicitHeight: 34
-    radius: 8
+    implicitHeight: 46
+    radius: 10
     color: {
         if (!root.enabled)
             return Theme.alpha(Theme.text, 0.04);
@@ -38,7 +38,7 @@ Rectangle {
 
     Row {
         anchors.centerIn: parent
-        spacing: 6
+        spacing: 10
 
         Text {
             visible: root.glyph.length > 0
@@ -46,7 +46,7 @@ Rectangle {
             text: root.glyph
             color: root.primary ? Theme.crust : (root.danger ? Theme.red : Theme.text)
             font.family: Theme.nerdFont
-            font.pixelSize: 11
+            font.pixelSize: Theme.fontMd
         }
 
         Text {
@@ -54,7 +54,7 @@ Rectangle {
             text: root.label
             color: root.primary ? Theme.crust : Theme.text
             font.family: Theme.bodyFont
-            font.pixelSize: 11
+            font.pixelSize: Theme.fontMd
             font.weight: Font.Medium
         }
     }
