@@ -384,3 +384,28 @@ test("a greeter executable is chosen without assuming Qt 6", () => {
     assert.equal(Sddm.resolvePreviewExecutable(false, true), "sddm-greeter-qt5")
     assert.equal(Sddm.resolvePreviewExecutable(false, false), "")
 })
+
+test("arrow navigation stays inside grid rows and list edges", () => {
+    // Five items in two columns:
+    //   0 1
+    //   2 3
+    //   4
+    assert.equal(Sddm.gridNeighbor(0, 1, 0, 2, 5), 1)
+    assert.equal(Sddm.gridNeighbor(1, 1, 0, 2, 5), -1)
+    assert.equal(Sddm.gridNeighbor(1, -1, 0, 2, 5), 0)
+    assert.equal(Sddm.gridNeighbor(0, -1, 0, 2, 5), -1)
+    assert.equal(Sddm.gridNeighbor(0, 0, 1, 2, 5), 2)
+    assert.equal(Sddm.gridNeighbor(2, 0, 1, 2, 5), 4)
+    assert.equal(Sddm.gridNeighbor(4, 0, 1, 2, 5), -1)
+    assert.equal(Sddm.gridNeighbor(0, 0, -1, 2, 5), -1)
+    assert.equal(Sddm.gridNeighbor(4, 1, 0, 2, 5), -1)
+})
+
+test("arrow navigation rejects invalid indexes and column counts", () => {
+    assert.equal(Sddm.gridNeighbor(-1, 0, 1, 2, 5), -1)
+    assert.equal(Sddm.gridNeighbor(5, 0, 1, 2, 5), -1)
+    assert.equal(Sddm.gridNeighbor(0, 0, 1, 0, 5), -1)
+    assert.equal(Sddm.gridNeighbor(0, 0, 0, 2, 5), -1)
+    assert.equal(Sddm.gridNeighbor(0.5, 1, 0, 2, 5), -1)
+    assert.equal(Sddm.gridNeighbor(0, 0, 1, 2, 0), -1)
+})
