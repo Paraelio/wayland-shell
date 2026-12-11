@@ -83,6 +83,8 @@ Query prefixes:
 |-----|--------|
 | `↑` / `↓` | Select the theme one row above or below |
 | `←` / `→` | Select the previous or next theme in the same row |
+| `Enter` | Apply the selected theme through Polkit |
+| `Backspace` | Start or stop the selected theme's preview while the panel has focus |
 | `Esc` | Close the settings panel |
 
 The settings panel opens fullscreen by default. The greeter preview takes
