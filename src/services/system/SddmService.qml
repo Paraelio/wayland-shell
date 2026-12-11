@@ -65,6 +65,7 @@ QtObject {
 
     property bool previewRunning: false
     property string previewError: ""
+    property bool _previewStopping: false
 
     property var _rawThemes: []
     property string _helperStdout: ""
@@ -314,12 +315,14 @@ QtObject {
         running: false
         command: []
         onStarted: {
+            root._previewStopping = false;
             root.previewRunning = true;
             root.previewError = "";
         }
         onExited: (exitCode, exitStatus) => {
             root.previewRunning = false;
-            Qt.callLater(() => root.finishPreview(exitCode));
+            if (!root._previewStopping)
+                Qt.callLater(() => root.finishPreview(exitCode));
         }
 
         stderr: StdioCollector {
@@ -328,7 +331,7 @@ QtObject {
     }
 
     function finishPreview(exitCode) {
-        if (exitCode === 0 || root.previewError.length > 0)
+        if (root._previewStopping || previewProc.running || exitCode === 0 || root.previewError.length > 0)
             return;
 
         const message = (root._previewStderr || "").trim();
@@ -345,8 +348,10 @@ QtObject {
             root.previewError = "Nenhum sddm-greeter-qt6 ou sddm-greeter-qt5 foi encontrado.";
             return false;
         }
-        if (previewProc.running)
+        if (previewProc.running) {
+            root._previewStopping = true;
             previewProc.running = false;
+        }
         root.previewError = "";
         previewProc.command = SddmLib.previewArguments(theme.path, root.greeterExecutable);
         previewProc.running = true;
@@ -354,8 +359,10 @@ QtObject {
     }
 
     function stopPreview() {
-        if (previewProc.running)
+        if (previewProc.running) {
+            root._previewStopping = true;
             previewProc.running = false;
+        }
         root.previewRunning = false;
     }
 
