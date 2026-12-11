@@ -15,7 +15,7 @@ and no support for other display managers.
 |------|----------------|
 | `src/lib/sddm.js` | Pure metadata, INI, precedence, conflict and scan parsing. No QML imports; covered by Node tests. |
 | `src/services/system/SddmService.qml` | Unprivileged discovery, effective configuration, selected theme, preview process and pkexec calls. |
-| `src/components/settings/SettingsPanel.qml` | Settings surface (`settings` surface), a floating toplevel that hosts the section. |
+| `src/components/settings/SettingsPanel.qml` | Settings surface (`settings` surface), a fullscreen toplevel that hosts the section. |
 | `src/components/settings/sddm/` | Theme grid, theme card, details pane and actions. |
 | `tools/sddm-helper/` | Go helper, Polkit policy, installer and Go tests. |
 
@@ -248,7 +248,8 @@ sddm-greeter-qt6 --test-mode --theme /usr/share/sddm/themes/amadeus
 ```
 
 `sddm-greeter-qt5` is used when Qt 6 is unavailable. The greeter opens its own
-fullscreen window above the settings panel. The preview never runs
+fullscreen window above the settings panel; the panel leaves fullscreen while
+the preview runs and is restored when the greeter exits. The preview never runs
 automatically, including after installing a personal theme. Stopping the preview
 or closing the panel terminates that child process; the real greeter service is
 not touched. A missing greeter, a non-zero exit or an invalid theme is reported
