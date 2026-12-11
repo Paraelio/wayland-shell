@@ -47,6 +47,11 @@
       "title": "Notifications",
       "description": "Toast lifetime, toast stack size, history size and animation speed.",
       "$ref": "#/$defs/notifications"
+    },
+    "sddm": {
+      "title": "SDDM login theme",
+      "description": "Optional login-screen theme manager. The shell works normally without SDDM.",
+      "$ref": "#/$defs/sddm"
     }
   },
   "$defs": {
@@ -366,6 +371,33 @@
           "maximum": 5000,
           "default": 180,
           "examples": [0, 120, 180, 300]
+        }
+      }
+    },
+    "sddm": {
+      "title": "SDDM login theme",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "enabled": {
+          "title": "Enable the login theme panel",
+          "description": "true always exposes the settings section, false hides it, and \"auto\" exposes it only when SDDM or an SDDM greeter is detected.",
+          "$ref": "#/$defs/autoBool",
+          "default": "auto",
+          "examples": ["auto", true, false]
+        },
+        "themeDirectories": {
+          "title": "Additional theme directories",
+          "description": "Extra directories scanned for personal themes, in addition to /usr/share/sddm/themes, ~/.local/share/sddm/themes and ~/.themes/sddm. Entries support ~, $VAR and ${VAR}. At most 16 entries; empty and duplicate entries are ignored.",
+          "type": "array",
+          "maxItems": 16,
+          "default": [],
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1024
+          },
+          "examples": [[], ["~/themes/sddm"]]
         }
       }
     }
