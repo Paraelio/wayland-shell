@@ -19,6 +19,8 @@ test("defaults are stable and versioned", () => {
     assert.equal(value.notifications.maxToasts, 3)
     assert.equal(value.notifications.historyLimit, 100)
     assert.equal(value.notifications.animationDuration, 180)
+    assert.equal(value.sddm.enabled, "auto")
+    assert.deepEqual(value.sddm.themeDirectories, [])
 })
 
 test("notification settings validate, round and clamp their ranges", () => {
@@ -67,6 +69,31 @@ test("empty input returns defaults without errors", () => {
         assert.deepEqual(result.errors, [])
         assert.deepEqual(result.value, Config.defaults())
     }
+})
+
+test("sddm settings validate, trim, de-duplicate and bound the directory list", () => {
+    const accepted = Config.validate({
+        sddm: {
+            enabled: true,
+            themeDirectories: ["~/themes/sddm", " /opt/sddm-themes ", "~/themes/sddm", ""]
+        }
+    })
+    assert.equal(accepted.value.sddm.enabled, true)
+    assert.deepEqual(accepted.value.sddm.themeDirectories, ["~/themes/sddm", "/opt/sddm-themes"])
+    assert.equal(accepted.errors.length, 1)
+
+    const invalid = Config.validate({
+        sddm: { enabled: "sometimes", themeDirectories: "nope" }
+    })
+    assert.equal(invalid.value.sddm.enabled, "auto")
+    assert.deepEqual(invalid.value.sddm.themeDirectories, [])
+    assert.equal(invalid.errors.length, 2)
+
+    const tooMany = Config.validate({
+        sddm: { themeDirectories: Array.from({ length: 20 }, (_, index) => "/t/" + index) }
+    })
+    assert.equal(tooMany.value.sddm.themeDirectories.length, 16)
+    assert.equal(tooMany.errors.length, 1)
 })
 
 test("wallpaper command phase defaults to the transition and rejects unknown values", () => {
