@@ -8,6 +8,11 @@ Item {
 
     readonly property string activeName: SddmService.activeTheme !== null ? SddmService.activeTheme.name : (SddmService.effective.current.length > 0 ? SddmService.effective.current : "padrão do SDDM")
 
+    function moveSelection(dx, dy) {
+        if (SddmService.enabled)
+            themeGrid.moveSelection(dx, dy);
+    }
+
     ColumnLayout {
         anchors.fill: parent
         spacing: 10
@@ -36,6 +41,14 @@ Item {
                     font.pixelSize: 9
                     elide: Text.ElideMiddle
                 }
+            }
+
+            Text {
+                visible: SddmService.enabled
+                text: "Setas navegam"
+                color: Theme.alpha(Theme.text, 0.3)
+                font.family: Theme.bodyFont
+                font.pixelSize: 8
             }
 
             ActionButton {
@@ -278,6 +291,8 @@ Item {
             spacing: 12
 
             ThemeGrid {
+                id: themeGrid
+
                 Layout.fillWidth: true
                 Layout.fillHeight: true
                 themes: SddmService.themes
