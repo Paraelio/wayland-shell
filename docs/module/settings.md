@@ -48,6 +48,12 @@ managed file.
 | Invalid theme | The card shows an `inválido` label, the details explain why, and **Aplicar tema** is disabled. |
 | Conflict | A red banner names the winning files; the helper also refuses to apply. |
 
+## Keyboard
+
+While the panel is open, `←` and `→` move the selection inside the current theme
+row and `↑` and `↓` move by one row. The selection scrolls into view and updates
+the details pane. `Esc` closes the panel.
+
 ## Actions
 
 | Action | Effect |
