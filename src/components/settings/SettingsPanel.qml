@@ -45,6 +45,26 @@ PanelWindow {
             event.accepted = true;
         }
 
+        Keys.onLeftPressed: event => {
+            sddmSettings.moveSelection(-1, 0);
+            event.accepted = true;
+        }
+
+        Keys.onRightPressed: event => {
+            sddmSettings.moveSelection(1, 0);
+            event.accepted = true;
+        }
+
+        Keys.onUpPressed: event => {
+            sddmSettings.moveSelection(0, -1);
+            event.accepted = true;
+        }
+
+        Keys.onDownPressed: event => {
+            sddmSettings.moveSelection(0, 1);
+            event.accepted = true;
+        }
+
         MouseArea {
             anchors.fill: parent
             onClicked: root.closeRequested()
@@ -169,6 +189,8 @@ PanelWindow {
                     radius: 18
 
                     SddmSettings {
+                        id: sddmSettings
+
                         anchors.fill: parent
                         anchors.margins: 20
                     }
