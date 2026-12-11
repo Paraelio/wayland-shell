@@ -54,7 +54,9 @@ managed file.
 
 While the panel is open, `←` and `→` move the selection inside the current theme
 row and `↑` and `↓` move by one row. The selection scrolls into view and updates
-the details pane. `Esc` closes the panel.
+the details pane. `Enter` applies the selected theme through Polkit.
+`Backspace` starts the preview, or stops it if the settings panel has focus
+while the preview is running. `Esc` closes the panel.
 
 ## Actions
 
