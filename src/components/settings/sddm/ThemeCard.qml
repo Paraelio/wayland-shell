@@ -40,7 +40,7 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        radius: 12
+        radius: 14
         color: root.selected ? Theme.alpha(Theme.blue, 0.14) : (hover.hovered ? Theme.alpha(Theme.text, 0.08) : Theme.alpha(Theme.text, 0.04))
         border.width: 1
         border.color: root.selected ? Theme.alpha(Theme.blue, 0.65) : Theme.alpha(Theme.text, 0.08)
@@ -54,13 +54,13 @@ Item {
 
     ColumnLayout {
         anchors.fill: parent
-        anchors.margins: 8
-        spacing: 6
+        anchors.margins: 14
+        spacing: 12
 
         ClippingRectangle {
             Layout.fillWidth: true
-            Layout.preferredHeight: Math.round((root.width - 16) * 9 / 16)
-            radius: 8
+            Layout.preferredHeight: Math.round((root.width - 28) * 9 / 16)
+            radius: 10
             color: Theme.mantle
 
             Image {
@@ -93,14 +93,14 @@ Item {
             ColumnLayout {
                 anchors.centerIn: parent
                 visible: root.previewSource.length === 0
-                spacing: 4
+                spacing: 8
 
                 Text {
                     Layout.alignment: Qt.AlignHCenter
                     text: Theme.glyphImage
                     color: Theme.alpha(Theme.text, 0.28)
                     font.family: Theme.nerdFont
-                    font.pixelSize: 26
+                    font.pixelSize: Math.round(Theme.fontXl * 1.8)
                 }
 
                 Text {
@@ -108,7 +108,7 @@ Item {
                     text: "Sem prévia"
                     color: Theme.alpha(Theme.text, 0.4)
                     font.family: Theme.bodyFont
-                    font.pixelSize: 10
+                    font.pixelSize: Theme.fontMd
                 }
             }
 
@@ -116,10 +116,10 @@ Item {
                 visible: root.isActive
                 anchors.top: parent.top
                 anchors.left: parent.left
-                anchors.margins: 6
-                height: 20
-                width: activeLabel.implicitWidth + 14
-                radius: 10
+                anchors.margins: 10
+                height: 32
+                width: activeLabel.implicitWidth + 26
+                radius: 16
                 color: Theme.alpha(Theme.blue, 0.9)
 
                 Text {
@@ -128,7 +128,7 @@ Item {
                     text: "Ativo"
                     color: Theme.crust
                     font.family: Theme.bodyFont
-                    font.pixelSize: 9
+                    font.pixelSize: Theme.fontSm
                     font.weight: Font.DemiBold
                 }
             }
@@ -137,10 +137,10 @@ Item {
                 visible: root.warningCount > 0
                 anchors.top: parent.top
                 anchors.right: parent.right
-                anchors.margins: 6
-                width: 20
-                height: 20
-                radius: 10
+                anchors.margins: 10
+                width: 32
+                height: 32
+                radius: 16
                 color: Theme.alpha(Theme.yellow, 0.9)
 
                 Text {
@@ -148,7 +148,7 @@ Item {
                     text: Theme.glyphWarning
                     color: Theme.crust
                     font.family: Theme.nerdFont
-                    font.pixelSize: 10
+                    font.pixelSize: Theme.fontMd
                 }
             }
         }
@@ -162,7 +162,7 @@ Item {
                 text: root.themeData !== null ? root.themeData.name : ""
                 color: Theme.text
                 font.family: Theme.bodyFont
-                font.pixelSize: 12
+                font.pixelSize: Theme.fontLg
                 font.weight: Font.DemiBold
                 elide: Text.ElideRight
             }
@@ -171,7 +171,7 @@ Item {
                 text: root.sourceGlyph
                 color: Theme.alpha(Theme.text, 0.45)
                 font.family: Theme.nerdFont
-                font.pixelSize: 10
+                font.pixelSize: Theme.fontMd
             }
         }
 
@@ -190,7 +190,7 @@ Item {
             }
             color: root.themeData !== null && !root.themeData.valid ? Theme.red : Theme.alpha(Theme.text, 0.45)
             font.family: Theme.bodyFont
-            font.pixelSize: 9
+            font.pixelSize: Theme.fontSm
             elide: Text.ElideRight
         }
     }
