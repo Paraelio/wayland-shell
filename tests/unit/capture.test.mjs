@@ -15,7 +15,7 @@ test("capture passes geometry, output and fallback file as arguments", () => {
     assert.equal(argv[1], "-c")
     assert.ok(!argv[2].includes("200x150"))
     assert.ok(!argv[2].includes("quote"))
-    assert.equal(argv[4], "200x150+100+100")
+	assert.equal(argv[4], "200x150+100+100")
     assert.equal(argv[5], "/home/user/Videos/paraelio-shell 'quote'.mp4")
     assert.equal(argv[6], "/run/user/1000/paraelio-shell/geometry file")
 })

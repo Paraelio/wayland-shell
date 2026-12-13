@@ -62,7 +62,7 @@ Item {
                     }
                     const gx = Math.round(win.modelData.x + win.selX);
                     const gy = Math.round(win.modelData.y + win.selY);
-                    const geometry = Math.round(win.selW) + "x" + Math.round(win.selH) + "+" + gx + "+" + gy;
+					const geometry = `${gx},${gy} ${Math.round(win.selW)}x${Math.round(win.selH)}`;
                     root.finish(path, geometry);
                 });
             }
